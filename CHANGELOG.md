@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10 (2026-12-31)
+
+- Fixed: pictures in a subfolder of a ZIP (or other archive) showed a generic icon instead of their thumbnail and preview.
+- Inside an archive, the command bar no longer offers *Set as desktop background* or *Rotate* (they only work on real files).
+- New screenshots and a README that walks through every feature, each with its picture.
+
 ## 0.1.9 (2026-12-31)
 
 - In the icons view, files keep their normal Windows icon or thumbnail, with a small Material-style badge of the file type in

@@ -100,3 +100,25 @@ de columnas, deshacer (intercambios y mayúsculas), la paleta
 de vídeo. Y lo nuevo: cambiar ZIP, 7z, tar, tar.gz y tar.bz2 (añadir, quitar, renombrar, carpetas
 y choques de nombres), el formato `$I` de la Papelera de Windows, las marcas al comparar los dos
 lados y las diferencias línea a línea.
+
+## Capturas para la documentación
+
+Las capturas de `docs/capturas/` se hacen sin tocar el ratón ni el teclado: con la variable
+`LINCE_CAPTURAS` el explorador hace solo los pasos que diga (`src/app/demo.rs`), separados por `;`:
+
+- `sel:a.jpg|b.jpg` elige archivos de la carpeta abierta.
+- `act:NOMBRE` abre una herramienta: `vistazo`, `mapa`, `duplicados`, `doble`, `comparar`,
+  `sincronizar`, `telefono`, `telefono_qr`, `avanzada`, `comprimir`, `renombrar`, `tamaños`,
+  `etiqueta0`…`etiqueta6`, o cambia de vista (`lista`, `iconos`, `columnas`, `galeria`).
+- `menu:NOMBRE` abre un menú (`herramientas`, `mas`, `nuevo`, `ordenar`, `ver`, `vermas`).
+- `buscar:texto`, `paleta:texto`, `dir:texto` (barra de direcciones), `ajustes:N` (pestaña de
+  Configuración), `pestaña:RUTA`, `activa:N`, `ir:RUTA` y `espera:N` (fotogramas).
+
+Por ejemplo, con `EXPLORADOR_CONFIG` apuntando a una carpeta de configuración de prueba:
+
+```
+set LINCE_CAPTURAS=pestaña:D:\Demo\b;activa:0;act:doble;act:comparar
+lince.exe D:\Demo\a
+```
+
+Sin la variable no hace nada.

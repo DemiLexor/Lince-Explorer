@@ -64,32 +64,165 @@
 > Beim ersten Start meldet Windows SmartScreen eventuell „Der Computer wurde durch Windows geschützt“, weil die App noch nicht signiert ist: Klicke auf
 > **Weitere Informationen** und dann auf **Trotzdem ausführen**.
 
-## Neu in 0.1.0
+## Neu in 0.1.9
 
-Die erste öffentliche Version:
-
-- **Sofortige Suche** über ganze Laufwerke mit eigenem Namensindex, der über das NTFS-Änderungsjournal aktuell gehalten wird, dazu Filter (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, reguläre Ausdrücke mit `re:`) und gespeicherte Suchen.
-- **Vier Ansichten**: Symbole mit Miniaturen, Liste, Spalten und Galerie, mit Tabs, Seitenleiste, Farbmarkierungen und hellem oder dunklem Modus.
-- **Vorschau** im Seitenbereich und Quick Look per <kbd>Leertaste</kbd>: Bilder, Video und Audio mit Ton, PDF, Word, Excel und PowerPoint, **Code mit Syntaxfarben**, **Schriftarten** ohne Installation und **3D-Modelle** (STL und OBJ), die sich mit der Maus drehen.
-- **Archive als Ordner**: ZIP, 7z, RAR, tar und ISO. ZIP, 7z und tar lassen sich direkt bearbeiten; ZIP oder 7z mit AES-256-Passwort erstellen.
-- **Zwei-Fenster-Ansicht**, um zwei Ordner zu vergleichen und **in einem Schritt zu synchronisieren** (in eine Richtung, in die andere, in beide oder als Spiegelung).
-- **Kopierwarteschlange** mit Pause, Geschwindigkeit und Konfliktbehandlung, und **Rückgängig** (<kbd>Strg</kbd>+<kbd>Z</kbd>) für fast alles.
-- **Duplikatsuche**, **Speicherbelegungskarte** und **Dateien vom und zum Handy senden** über das lokale Netzwerk per QR-Code.
-- **Jedes Tastenkürzel lässt sich ändern**, und Screenreader (Sprachausgabe, NVDA) können die Oberfläche vorlesen.
+- **Windows-11-Layout**: Tabs ganz oben, eine **Adressleiste**, in die du tippen kannst, mit deinen zuletzt besuchten Ordnern und Ordnervorschlägen, und eine **Befehlsleiste** mit Neu, Ausschneiden, Kopieren, Einfügen, Umbenennen, Teilen, Löschen, Sortieren und Ansicht.
+- **Symbolgrößen wie in Windows** (von klein bis extra groß) und stufenloser Zoom mit <kbd>Strg</kbd> + Mausrad.
+- **3D-Miniaturen** für glTF/GLB, FBX und 3MF, zusätzlich zu STL und OBJ.
+- **Dateityp-Abzeichen**: Jede Datei behält ihr Windows-Symbol oder ihre Miniatur, mit einem kleinen Symbol ihres Typs in der Ecke.
 
 Die vollständige Liste steht in [CHANGELOG.md](../../CHANGELOG.md).
 
-## Screenshots
+## Funktionen
 
-| | |
-|---|---|
-| ![Liste mit Vorschau](../../docs/capturas/principal.png) **Liste** mit Vorschaubereich | ![Symbole mit Miniaturen](../../docs/capturas/iconos.png) **Symbole** mit Miniaturen |
-| ![Galerie](../../docs/capturas/galeria.png) **Galerie**: eine große Vorschau und eine Miniaturleiste | ![Spalten](../../docs/capturas/columnas.png) **Spalten**, wie im Finder |
-| ![Dunkler Modus mit Code](../../docs/capturas/oscuro-codigo.png) **Dunkler Modus** und farbiger Code | ![Quick Look](../../docs/capturas/vista-rapida-codigo.png) **Quick Look** per <kbd>Leertaste</kbd> |
-| ![3D-Modell](../../docs/capturas/modelo-3d.png) **3D-Modelle**, die sich mit der Maus drehen | ![Video](../../docs/capturas/video.png) **Video**, das man per Mausbewegung durchspult |
-| ![Vergleichen](../../docs/capturas/comparar.png) **Zwei-Fenster-Ansicht** beim Vergleich zweier Ordner | ![Synchronisieren](../../docs/capturas/sincronizar.png) **Synchronisieren** in einem Schritt |
-| ![Duplikate](../../docs/capturas/duplicados.png) **Duplikate** nach Name, Größe und Inhalt | ![Speicherkarte](../../docs/capturas/mapa.png) **Speicherbelegungskarte** |
-| ![Befehlspalette](../../docs/capturas/paleta.png) **Befehlspalette** (<kbd>Strg</kbd>+<kbd>P</kbd>) | ![Tastenkürzel](../../docs/capturas/atajos.png) **Anpassbare Tastenkürzel** |
+### Sieht aus und fühlt sich an wie Windows 11
+
+Die Tabs sitzen ganz oben, die Symbolleiste erstreckt sich über das ganze Fenster und die Seitenleiste enthält deine Favoriten, Laufwerke (mit einem Balken, der zeigt, wie voll sie sind), das Netzwerk und Farbmarkierungen. Heller Modus, dunkler Modus oder das, was Windows gerade verwendet.
+
+**Adressleiste.** Klicke auf den Ordnernamen (oder drücke <kbd>Strg</kbd>+<kbd>L</kbd>) und tippe einen Pfad ein. Deine zuletzt besuchten Ordner klappen auf, und während du tippst, schlägt sie passende Unterordner vor: <kbd>↑</kbd>/<kbd>↓</kbd> zum Auswählen, <kbd>Tab</kbd> zum Vervollständigen, <kbd>Eingabe</kbd> zum Öffnen. Sie versteht auch `%VARIABLES%`, Netzwerkpfade und Befehle wie `cmd` oder `code .`.
+
+![Adressleiste mit zuletzt besuchten Ordnern und Vorschlägen](../capturas/barra-direcciones.png)
+
+**Befehlsleiste.** Neuer Ordner oder Textdokument, Ausschneiden, Kopieren, Einfügen, Umbenennen, Teilen und Löschen, dazu die Menüs **Sortieren** und **Ansicht**. Je nach Auswahl kommen eigene Aktionen hinzu, wie in Windows: *Als Desktophintergrund festlegen* und *Nach links/rechts drehen* für Bilder, *Alle extrahieren* für Archive.
+
+![Befehlsleiste mit dem Menü Sortieren](../capturas/barra-comandos.png)
+
+### Vier Arten, einen Ordner anzuzeigen
+
+**Liste** mit sortierbaren, in der Breite anpassbaren Spalten und dem Detailbereich rechts.
+
+![Listenansicht mit dem Detailbereich](../capturas/principal.png)
+
+**Symbole** mit echten Miniaturen: Fotos, Videos, PDF, Office-Dokumente und 3D-Modelle. Jede Datei behält ihr gewohntes Symbol oder ihre Miniatur, mit einem kleinen Abzeichen in der Ecke, das ihren Typ auf einen Blick zeigt (über 1.100 Dateiendungen, im Stil von Material Icon Theme).
+
+![Symbole mit Miniaturen und Dateityp-Abzeichen](../capturas/iconos.png)
+
+**Symbolgrößen wie in Windows**: extra groß, groß, mittel und klein, über das Menü Ansicht, oder jede Größe dazwischen mit <kbd>Strg</kbd> + Mausrad oder dem Schieberegler in der Statusleiste.
+
+![Extra große Symbole und das Menü Ansicht](../capturas/tamanos-iconos.png)
+
+**Spalten**, wie im Finder von macOS: Jeder Ordner öffnet sich in der nächsten Spalte, und die letzte zeigt eine Vorschau der Datei.
+
+![Spaltenansicht mit der Vorschau einer JSON-Datei](../capturas/columnas.png)
+
+**Galerie**: oben eine große Vorschau und darunter eine Miniaturleiste, um mit <kbd>←</kbd> und <kbd>→</kbd> durch Fotos zu blättern.
+
+![Galerieansicht](../capturas/galeria.png)
+
+### Vorschau für fast alles, ohne eine andere App zu öffnen
+
+Der Detailbereich zeigt die Datei, und die <kbd>Leertaste</kbd> öffnet sie groß (Quick Look). Es muss kein weiteres Programm installiert sein.
+
+**3D-Modelle** (glTF/GLB, FBX, 3MF, STL und OBJ) drehen sich, wenn du die Maus darüber bewegst. 3MF-Dateien aus Bambu Studio, PrusaSlicer oder Cura zeigen das Bild, das sie enthalten.
+
+![Ein 3D-Modell im Detailbereich](../capturas/modelo-3d.png)
+
+**PDF** mit allen Seiten, dazu Word, Excel und PowerPoint.
+
+![Ein PDF im Detailbereich](../capturas/pdf.png)
+
+**Video und Audio** werden mit Ton abgespielt; in der Symbolansicht spulst du durch ein Video, indem du die Maus darüber bewegst, wie bei YouTube.
+
+![Ein Video im Detailbereich](../capturas/video.png)
+
+**Code mit Syntaxfarben** (rund 30 Sprachen) und Text, im Detailbereich oder per <kbd>Leertaste</kbd>.
+
+![Quick Look für eine JavaScript-Datei](../capturas/vista-rapida-codigo.png)
+
+**Schriftarten** ohne Installation, mit Name und Urheber.
+
+![Vorschau einer Schriftart](../capturas/fuente.png)
+
+### Archive öffnen sich wie Ordner
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) und ISO öffnen sich per Doppelklick und lassen sich wie jeder andere Ordner durchsuchen, mit Miniaturen und Vorschau im Inneren. ZIP, 7z und tar lassen sich direkt bearbeiten: einfügen, umbenennen, löschen oder einen Ordner hinzufügen. Passwortgeschützte Archive fragen nur einmal nach dem Passwort.
+
+![In einem ZIP, mit Miniaturen](../capturas/zip.png)
+
+RAR wird von einem in Rust geschriebenen Leser gelesen; WinRAR ist nicht nötig.
+
+![In einem RAR, mit einer Code-Vorschau](../capturas/rar.png)
+
+**Komprimieren** als ZIP oder 7z, optional mit AES-256-Passwort.
+
+![Drei Fotos komprimieren](../capturas/comprimir.png)
+
+### Suche
+
+**Sofortige Suche** über ganze Laufwerke: Lince führt einen eigenen Index der Dateinamen (wie Everything) und hält ihn über das NTFS-Änderungsjournal aktuell. Suche in diesem Ordner, in seinen Unterordnern oder überall.
+
+![Suchergebnisse](../capturas/buscar.png)
+
+**Erweiterte Suche** über die Filter-Schaltfläche im Suchfeld (oder <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd>): Typ, Größe, Datum, Pfad, Text in Dateien und reguläre Ausdrücke, als Chips zum Anklicken oder als Wörter zum Eintippen (`tipo:imagen tamaño:>60kb`). Eine gespeicherte Suche bleibt in der Seitenleiste.
+
+![Erweiterte Suche mit Filtern](../capturas/busqueda-avanzada.png)
+
+### Werkzeuge
+
+Alles ist mit einem Klick im Menü **Werkzeuge** (der Schraubenschlüssel) erreichbar, jeweils mit einer Zeile, die erklärt, was es tut.
+
+![Das Menü Werkzeuge](../capturas/herramientas.png)
+
+**Zwei-Fenster-Ansicht und Vergleich.** Zwei Ordner nebeneinander (<kbd>Strg</kbd>+<kbd>D</kbd>), um zwischen ihnen zu kopieren oder zu verschieben. *Vergleichen* markiert, was nur auf einer Seite liegt oder sich unterscheidet.
+
+![Zwei Ordner vergleichen](../capturas/comparar.png)
+
+**Synchronisieren** in einem Schritt: von links nach rechts, von rechts nach links, in beide Richtungen oder als Spiegelung. Vorher wird angezeigt, was kopiert wird.
+
+![Zwei Ordner synchronisieren](../capturas/sincronizar.png)
+
+**Duplikatsuche**: Dateien mit gleichem Namen, gleicher Größe und gleichem Inhalt, gruppiert nach dem Speicherplatz, den du zurückgewinnen würdest. Behalte die älteste oder die neueste Kopie und schicke den Rest in den Papierkorb.
+
+![Duplikate](../capturas/duplicados.png)
+
+**Speicherbelegungskarte**: Rechtecke so groß wie der belegte Platz, nach Typ eingefärbt, mit Legende. Klicke auf einen Ordner, um hineinzugehen.
+
+![Speicherbelegungskarte](../capturas/mapa.png)
+
+**Ordnergrößen** auf Wunsch in der Liste (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>).
+
+![Ordnergrößen in der Liste](../capturas/tamanos-carpetas.png)
+
+**Handy per WLAN.** Scanne den QR-Code mit dem Handy und schicke Fotos und Videos an den PC, oder wähle Dateien auf dem PC aus, um sie auf das Handy herunterzuladen. Nichts geht über das Internet, und auf dem Handy ist keine App nötig.
+
+![Dateien vom Handy empfangen](../capturas/telefono.png)
+
+**Farbmarkierungen** für jede Datei und jeden Ordner, in der Seitenleiste aufgelistet, um alle Dateien mit einer Markierung zu sehen.
+
+![Farbmarkierungen](../capturas/etiquetas.png)
+
+**Massenumbenennung** (<kbd>F2</kbd> bei mehreren ausgewählten Dateien): Suchen und Ersetzen, vorn oder hinten anfügen, nummerieren, mit einer Vorschau jedes neuen Namens.
+
+![Massenumbenennung](../capturas/renombrar.png)
+
+### Alle Befehle und Tastenkürzel
+
+**Befehlspalette** (<kbd>Strg</kbd>+<kbd>P</kbd>, oder <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Leertaste</kbd> aus jeder App): Tippe ein, was du tun möchtest.
+
+![Befehlspalette](../capturas/paleta.png)
+
+**Einstellungen**: Darstellung, Fensterschaltflächen rechts oder links, Dateisymbole, Standardansicht, Suche, Handy und Windows-Integration.
+
+![Einstellungen](../capturas/ajustes.png)
+
+**Jedes Tastenkürzel lässt sich ändern**, und ein Befehl kann mehrere haben.
+
+![Tastenkürzel](../capturas/atajos.png)
+
+### Dunkler Modus
+
+![Dunkler Modus](../capturas/oscuro.png)
+
+### Außerdem
+
+- **Rückgängig und Wiederholen** (<kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd>) für Kopieren, Verschieben, Umbenennen, Löschen, neue Ordner und Archive.
+- **Kopierwarteschlange** mit Pause, Geschwindigkeit und Konfliktbehandlung.
+- **Tabs**, die sich anheften, umbenennen und umsortieren lassen, sowie Zurück und Vorwärts mit den Seitentasten der Maus.
+- **Netzwerk**: Computer in deinem Netzwerk und freigegebene Ordner, oder verbinde dich mit `\\server` (<kbd>Strg</kbd>+<kbd>K</kbd>).
+- **Das vollständige Windows-Kontextmenü** (7-Zip, Git, Virenschutz, „Senden an“…) und Drag & Drop mit jeder anderen App.
+- **Windows-Integration** (optional): „In Lince öffnen“ im Kontextmenü, <kbd>Win</kbd>+<kbd>E</kbd> und das Öffnen aller Ordner mit Lince Explorer. Es ändert nur `HKEY_CURRENT_USER` und lässt sich in den Einstellungen rückgängig machen.
+- **Immer bereit**: Beim Schließen bleibt das Fenster mit sehr wenig Arbeitsspeicher versteckt und öffnet sich daher fast sofort wieder.
+- **Screenreader** (Sprachausgabe, NVDA) können die Oberfläche vorlesen.
 
 ## Wie schnell
 
@@ -151,22 +284,10 @@ Fenster / fertig / Arbeitsspeicher (Wert aus dem Task-Manager). Der Laufwerksind
 
 </details>
 
-## Was es kann
-
-- **Navigation.** Tabs, die sich anheften, umbenennen und umsortieren lassen, Zurück und Vorwärts mit den Seitentasten der Maus, Zwei-Fenster-Ansicht, Symbole, Liste, Spalten
-  und Galerie, ein Vorschaubereich, Farbmarkierungen, „Dieser PC“, der Papierkorb und Netzwerkfreigaben.
-- **Suche.** Ein Namensindex deiner Laufwerke (wie Everything), über das NTFS-Journal aktuell gehalten, mit Filtern nach Typ, Größe,
-  Datum, Pfad, Inhalt und regulären Ausdrücken sowie gespeicherten Suchen in der Seitenleiste.
-- **Dateien.** Rückgängig und Wiederholen, Massenumbenennung mit Vorschau, Ordnergrößen auf Wunsch, das vollständige Windows-Kontextmenü, Drag & Drop mit
-  jeder anderen App und eine Kopierwarteschlange mit Pause und Konfliktbehandlung.
-- **Archive.** ZIP, 7z, RAR, tar und ISO öffnen sich wie Ordner; ZIP, 7z und tar lassen sich direkt bearbeiten.
-- **Werkzeuge.** Zwei Ordner vergleichen und synchronisieren, Duplikate finden, eine Speicherbelegungskarte und Dateien per WLAN vom und zum Handy senden.
-- **Windows.** Optional „In Lince öffnen“ im Kontextmenü, <kbd>Win</kbd>+<kbd>E</kbd> und das Öffnen aller Ordner mit Lince
-  Explorer. Es ändert nur `HKEY_CURRENT_USER` und lässt sich in den Einstellungen rückgängig machen.
-- **Hintergrund.** Beim Schließen bleibt das Fenster mit sehr wenig Arbeitsspeicher versteckt und öffnet sich daher fast sofort wieder.
+## Tastatur
 
 <details>
-<summary><b>Tastatur</b></summary>
+<summary><b>Alle Tastenkürzel anzeigen</b></summary>
 
 Jedes Tastenkürzel lässt sich unter Einstellungen › Tastenkürzel ändern.
 

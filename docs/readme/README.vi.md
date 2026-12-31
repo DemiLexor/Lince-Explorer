@@ -64,32 +64,165 @@
 > Lần đầu chạy, Windows SmartScreen có thể báo "Windows đã bảo vệ PC của bạn" vì ứng dụng chưa được ký mã: hãy bấm
 > **Thông tin thêm**, rồi bấm **Vẫn chạy**.
 
-## Có gì mới trong 0.1.0
+## Có gì mới trong 0.1.9
 
-Bản phát hành công khai đầu tiên:
-
-- **Tìm kiếm tức thì** trên toàn bộ ổ đĩa bằng chỉ mục tên riêng, luôn được cập nhật nhờ nhật ký thay đổi NTFS, kèm bộ lọc (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, biểu thức chính quy `re:`) và tìm kiếm đã lưu.
-- **Bốn kiểu xem**: biểu tượng có hình thu nhỏ, danh sách, cột và thư viện ảnh, cùng với thẻ, thanh bên, nhãn màu và chế độ sáng hoặc tối.
-- **Xem trước** trong ngăn bên và Xem nhanh bằng <kbd>Space</kbd>: ảnh, video và âm thanh có tiếng, PDF, Word, Excel và PowerPoint, **mã nguồn có tô màu cú pháp**, **phông chữ** mà không cần cài đặt và **mô hình 3D** (STL và OBJ) xoay theo chuyển động chuột.
-- **Tệp nén như thư mục**: ZIP, 7z, RAR, tar và ISO. ZIP, 7z và tar có thể chỉnh sửa trực tiếp bên trong; tạo ZIP hoặc 7z có mật khẩu AES-256.
-- **Hai ngăn** để so sánh hai thư mục và **đồng bộ chỉ trong một bước** (một chiều, chiều ngược lại, hai chiều hoặc nhân bản).
-- **Hàng đợi sao chép** có tạm dừng, tốc độ và xử lý xung đột, cùng **hoàn tác** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) cho hầu hết mọi thao tác.
-- **Tìm tệp trùng lặp**, **bản đồ dung lượng ổ đĩa** và **gửi tệp qua lại với điện thoại** qua mạng nội bộ bằng mã QR.
-- **Mọi phím tắt đều có thể thay đổi**, và trình đọc màn hình (Trình tường thuật, NVDA) đọc được giao diện.
+- **Bố cục Windows 11**: thẻ nằm trên cùng, **thanh địa chỉ** có thể gõ vào, kèm các thư mục gần đây và gợi ý thư mục, cùng **thanh lệnh** với Mới, cắt, sao chép, dán, đổi tên, chia sẻ, xóa, Sắp xếp và Xem.
+- **Kích thước biểu tượng giống Windows** (từ nhỏ đến cực lớn), và thu phóng mượt bằng <kbd>Ctrl</kbd> + con lăn chuột.
+- **Hình thu nhỏ 3D** cho glTF/GLB, FBX và 3MF, bên cạnh STL và OBJ.
+- **Huy hiệu loại tệp**: mỗi tệp giữ nguyên biểu tượng Windows hoặc hình thu nhỏ của nó, kèm một biểu tượng nhỏ cho biết loại tệp ở góc.
 
 Danh sách đầy đủ có trong [CHANGELOG.md](../../CHANGELOG.md).
 
-## Ảnh chụp màn hình
+## Tính năng
 
-| | |
-|---|---|
-| ![Danh sách có xem trước](../../docs/capturas/principal.png) **Danh sách** với ngăn xem trước | ![Biểu tượng có hình thu nhỏ](../../docs/capturas/iconos.png) **Biểu tượng** có hình thu nhỏ |
-| ![Thư viện ảnh](../../docs/capturas/galeria.png) **Thư viện ảnh**: một ảnh xem trước lớn và một dải hình thu nhỏ | ![Cột](../../docs/capturas/columnas.png) **Cột**, giống Finder |
-| ![Chế độ tối với mã nguồn](../../docs/capturas/oscuro-codigo.png) **Chế độ tối** và mã nguồn có màu | ![Xem nhanh](../../docs/capturas/vista-rapida-codigo.png) **Xem nhanh** bằng <kbd>Space</kbd> |
-| ![Mô hình 3D](../../docs/capturas/modelo-3d.png) **Mô hình 3D** xoay theo chuột | ![Video](../../docs/capturas/video.png) **Video** tua bằng cách di chuột |
-| ![So sánh](../../docs/capturas/comparar.png) **Hai ngăn** so sánh hai thư mục | ![Đồng bộ](../../docs/capturas/sincronizar.png) **Đồng bộ** trong một bước |
-| ![Tệp trùng lặp](../../docs/capturas/duplicados.png) **Tệp trùng lặp** theo tên, kích thước và nội dung | ![Bản đồ ổ đĩa](../../docs/capturas/mapa.png) **Bản đồ dung lượng ổ đĩa** |
-| ![Bảng lệnh](../../docs/capturas/paleta.png) **Bảng lệnh** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Phím tắt](../../docs/capturas/atajos.png) **Phím tắt tùy chỉnh được** |
+### Giao diện và cảm giác như Windows 11
+
+Thẻ nằm trên cùng, thanh công cụ trải dài hết cửa sổ và thanh bên chứa mục yêu thích, các ổ đĩa (với thanh cho biết ổ đã đầy bao nhiêu), mạng và nhãn màu. Chế độ sáng, chế độ tối hoặc theo Windows.
+
+**Thanh địa chỉ.** Nhấp vào tên thư mục (hoặc nhấn <kbd>Ctrl</kbd>+<kbd>L</kbd>) rồi gõ một đường dẫn. Các thư mục gần đây hiện ra trong danh sách thả xuống, và khi bạn gõ, các thư mục con khớp sẽ được gợi ý: <kbd>↑</kbd>/<kbd>↓</kbd> để chọn, <kbd>Tab</kbd> để hoàn tất, <kbd>Enter</kbd> để đi tới. Thanh này cũng nhận `%VARIABLES%`, đường dẫn mạng và các lệnh như `cmd` hoặc `code .`.
+
+![Thanh địa chỉ với thư mục gần đây và gợi ý](../capturas/barra-direcciones.png)
+
+**Thanh lệnh.** Thư mục hoặc tài liệu văn bản mới, cắt, sao chép, dán, đổi tên, chia sẻ và xóa, cùng các menu **Sắp xếp** và **Xem**. Mục bạn chọn sẽ thêm các thao tác riêng của nó, giống Windows: *Đặt làm hình nền màn hình* và *Xoay trái/phải* cho ảnh, *Giải nén tất cả* cho tệp nén.
+
+![Thanh lệnh với menu Sắp xếp](../capturas/barra-comandos.png)
+
+### Bốn cách xem một thư mục
+
+**Danh sách** với các cột có thể sắp xếp và đổi kích thước, cùng ngăn chi tiết ở bên phải.
+
+![Kiểu xem danh sách với ngăn chi tiết](../capturas/principal.png)
+
+**Biểu tượng** với hình thu nhỏ thật: ảnh, video, PDF, tài liệu Office và mô hình 3D. Mỗi tệp giữ nguyên biểu tượng hoặc hình thu nhỏ quen thuộc, với một huy hiệu nhỏ ở góc cho biết loại tệp chỉ trong một cái nhìn (hơn 1.100 phần mở rộng, theo phong cách Material Icon Theme).
+
+![Biểu tượng với hình thu nhỏ và huy hiệu loại tệp](../capturas/iconos.png)
+
+**Kích thước biểu tượng giống Windows**: cực lớn, lớn, vừa và nhỏ, từ menu Xem, hoặc bất kỳ kích thước nào ở giữa bằng <kbd>Ctrl</kbd> + con lăn chuột hay thanh trượt trên thanh trạng thái.
+
+![Biểu tượng cực lớn và menu Xem](../capturas/tamanos-iconos.png)
+
+**Cột**, giống Finder trên macOS: mỗi thư mục mở ra ở cột kế tiếp, và cột cuối cùng xem trước tệp.
+
+![Kiểu xem cột với bản xem trước JSON](../capturas/columnas.png)
+
+**Thư viện ảnh**: bản xem trước lớn ở trên và một dải hình thu nhỏ ở dưới, để lướt qua ảnh bằng <kbd>←</kbd> và <kbd>→</kbd>.
+
+![Kiểu xem thư viện ảnh](../capturas/galeria.png)
+
+### Xem trước gần như mọi thứ, không cần mở ứng dụng khác
+
+Ngăn chi tiết hiển thị tệp, còn <kbd>Space</kbd> mở nó ở kích thước lớn (Xem nhanh, Quick Look). Không cần cài thêm chương trình nào khác.
+
+**Mô hình 3D** (glTF/GLB, FBX, 3MF, STL và OBJ) xoay khi bạn di chuột qua. Tệp 3MF từ Bambu Studio, PrusaSlicer hoặc Cura hiển thị hình ảnh đi kèm bên trong.
+
+![Mô hình 3D trong ngăn chi tiết](../capturas/modelo-3d.png)
+
+**PDF** với đầy đủ các trang, cùng Word, Excel và PowerPoint.
+
+![Một tệp PDF trong ngăn chi tiết](../capturas/pdf.png)
+
+**Video và âm thanh** phát có tiếng; trong kiểu xem biểu tượng, di chuột qua một video sẽ tua qua nội dung, giống trên YouTube.
+
+![Một video trong ngăn chi tiết](../capturas/video.png)
+
+**Mã nguồn có tô màu cú pháp** (khoảng 30 ngôn ngữ) và văn bản, trong ngăn hoặc bằng <kbd>Space</kbd>.
+
+![Xem nhanh một tệp JavaScript](../capturas/vista-rapida-codigo.png)
+
+**Phông chữ** mà không cần cài đặt, kèm tên và tác giả.
+
+![Xem trước phông chữ](../capturas/fuente.png)
+
+### Tệp nén mở ra như thư mục
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) và ISO mở bằng nhấp đúp và bạn duyệt chúng như mọi thư mục khác, có hình thu nhỏ và xem trước bên trong. ZIP, 7z và tar có thể thay đổi trực tiếp bên trong: dán, đổi tên, xóa hoặc thêm thư mục. Tệp nén có mật khẩu chỉ hỏi một lần.
+
+![Bên trong một tệp ZIP, có hình thu nhỏ](../capturas/zip.png)
+
+RAR được đọc bằng một trình đọc viết bằng Rust; không cần WinRAR.
+
+![Bên trong một tệp RAR, có xem trước mã nguồn](../capturas/rar.png)
+
+**Nén** thành ZIP hoặc 7z, với mật khẩu AES-256 tùy chọn.
+
+![Nén ba bức ảnh](../capturas/comprimir.png)
+
+### Tìm kiếm
+
+**Tìm kiếm tức thì** trên toàn bộ ổ đĩa: Lince giữ chỉ mục tên tệp riêng (giống Everything) và cập nhật nó từ nhật ký thay đổi NTFS. Tìm trong thư mục này, trong các thư mục con hoặc ở mọi nơi.
+
+![Kết quả tìm kiếm](../capturas/buscar.png)
+
+**Tìm kiếm nâng cao** bằng nút lọc trong ô tìm kiếm (hoặc <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): loại, kích thước, ngày, đường dẫn, văn bản bên trong tệp và biểu thức chính quy, dưới dạng các thẻ lọc để nhấp hoặc từ khóa để gõ (`tipo:imagen tamaño:>60kb`). Lưu một tìm kiếm và nó sẽ nằm lại trên thanh bên.
+
+![Tìm kiếm nâng cao với bộ lọc](../capturas/busqueda-avanzada.png)
+
+### Công cụ
+
+Mọi thứ chỉ cách một cú nhấp trong menu **Công cụ** (biểu tượng cờ lê), mỗi mục có một dòng mô tả công dụng.
+
+![Menu Công cụ](../capturas/herramientas.png)
+
+**Hai ngăn và so sánh.** Hai thư mục đặt cạnh nhau (<kbd>Ctrl</kbd>+<kbd>D</kbd>), để sao chép hoặc di chuyển qua lại. *So sánh* đánh dấu những gì chỉ có ở một bên hoặc khác nhau.
+
+![So sánh hai thư mục](../capturas/comparar.png)
+
+**Đồng bộ** chỉ trong một bước: trái sang phải, phải sang trái, hai chiều hoặc nhân bản. Ứng dụng cho thấy những gì sẽ được sao chép trước khi thực hiện.
+
+![Đồng bộ hai thư mục](../capturas/sincronizar.png)
+
+**Tìm tệp trùng lặp**: các tệp có cùng tên, kích thước và nội dung, được nhóm theo dung lượng bạn sẽ lấy lại được. Giữ bản cũ nhất hoặc mới nhất và chuyển phần còn lại vào Thùng rác.
+
+![Tệp trùng lặp](../capturas/duplicados.png)
+
+**Bản đồ dung lượng ổ đĩa**: các hình chữ nhật to bằng dung lượng chúng chiếm, tô màu theo loại, kèm chú giải. Nhấp vào một thư mục để đi vào.
+
+![Bản đồ dung lượng ổ đĩa](../capturas/mapa.png)
+
+**Kích thước thư mục** khi cần, ngay trong danh sách (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Kích thước thư mục trong danh sách](../capturas/tamanos-carpetas.png)
+
+**Điện thoại qua Wi-Fi.** Quét mã QR bằng điện thoại và gửi ảnh, video sang PC, hoặc chọn tệp trên PC để tải về điện thoại. Không có gì đi qua internet và không cần cài ứng dụng nào trên điện thoại.
+
+![Nhận tệp từ điện thoại](../capturas/telefono.png)
+
+**Nhãn màu** cho bất kỳ tệp hay thư mục nào, được liệt kê trên thanh bên để xem tất cả tệp mang một nhãn.
+
+![Nhãn màu](../capturas/etiquetas.png)
+
+**Đổi tên hàng loạt** (<kbd>F2</kbd> khi đã chọn nhiều tệp): tìm và thay thế, thêm vào trước hoặc sau, đánh số, có xem trước từng tên mới.
+
+![Đổi tên hàng loạt](../capturas/renombrar.png)
+
+### Mọi lệnh và phím tắt
+
+**Bảng lệnh** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, hoặc <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> từ bất kỳ ứng dụng nào): gõ điều bạn muốn làm.
+
+![Bảng lệnh](../capturas/paleta.png)
+
+**Cài đặt**: giao diện, nút cửa sổ ở bên phải hoặc bên trái, biểu tượng tệp, kiểu xem mặc định, tìm kiếm, điện thoại và tích hợp Windows.
+
+![Cài đặt](../capturas/ajustes.png)
+
+**Mọi phím tắt đều có thể thay đổi**, và một lệnh có thể có nhiều phím tắt.
+
+![Phím tắt](../capturas/atajos.png)
+
+### Chế độ tối
+
+![Chế độ tối](../capturas/oscuro.png)
+
+### Và còn nữa
+
+- **Hoàn tác và làm lại** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) cho sao chép, di chuyển, đổi tên, xóa, thư mục mới và tệp nén.
+- **Hàng đợi sao chép** có tạm dừng, tốc độ và xử lý xung đột.
+- **Thẻ** có thể ghim, đổi tên và sắp xếp lại, cùng lùi và tiến bằng nút bên của chuột.
+- **Mạng**: các máy tính trong mạng của bạn và thư mục chia sẻ, hoặc kết nối tới `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Menu chuột phải đầy đủ của Windows** (7-Zip, Git, phần mềm diệt virus, "Gửi tới"…) và kéo thả với mọi ứng dụng khác.
+- **Tích hợp Windows** (tùy chọn): "Mở bằng Lince" trong menu chuột phải, <kbd>Win</kbd>+<kbd>E</kbd> và mở mọi thư mục bằng Lince Explorer. Chỉ thay đổi `HKEY_CURRENT_USER` và có thể hoàn tác trong Cài đặt.
+- **Luôn sẵn sàng**: đóng cửa sổ thì ứng dụng vẫn ẩn với rất ít bộ nhớ, nên mở lại gần như ngay lập tức.
+- **Trình đọc màn hình** (Trình tường thuật, NVDA) đọc được giao diện.
 
 ## Nhanh đến mức nào
 
@@ -151,22 +284,10 @@ Cửa sổ / sẵn sàng / bộ nhớ (số liệu của Trình quản lý tác 
 
 </details>
 
-## Ứng dụng làm được gì
-
-- **Duyệt tệp.** Thẻ có thể ghim, đổi tên và sắp xếp lại, lùi và tiến bằng nút bên của chuột, hai ngăn, kiểu xem biểu tượng, danh sách, cột
-  và thư viện ảnh, ngăn xem trước, nhãn màu, "This PC", Thùng rác và thư mục chia sẻ qua mạng.
-- **Tìm kiếm.** Chỉ mục tên cho các ổ đĩa (giống Everything), luôn cập nhật nhờ nhật ký NTFS, với bộ lọc theo loại, kích thước,
-  ngày, đường dẫn, nội dung và biểu thức chính quy, cùng các tìm kiếm đã lưu trên thanh bên.
-- **Tệp.** Hoàn tác và làm lại, đổi tên hàng loạt có xem trước, tính kích thước thư mục khi cần, menu chuột phải đầy đủ của Windows, kéo thả với
-  mọi ứng dụng khác và hàng đợi sao chép có tạm dừng và xử lý xung đột.
-- **Tệp nén.** ZIP, 7z, RAR, tar và ISO mở ra như thư mục; ZIP, 7z và tar có thể chỉnh sửa trực tiếp bên trong.
-- **Công cụ.** So sánh và đồng bộ hai thư mục, tìm tệp trùng lặp, bản đồ dung lượng ổ đĩa và gửi tệp qua lại với điện thoại qua Wi-Fi.
-- **Windows.** Tùy chọn thêm "Mở bằng Lince" vào menu chuột phải, <kbd>Win</kbd>+<kbd>E</kbd> và mở mọi thư mục bằng Lince
-  Explorer. Chỉ thay đổi `HKEY_CURRENT_USER` và có thể hoàn tác trong Cài đặt.
-- **Chạy nền.** Đóng cửa sổ thì ứng dụng vẫn ẩn với rất ít bộ nhớ, nên mở lại gần như ngay lập tức.
+## Bàn phím
 
 <details>
-<summary><b>Bàn phím</b></summary>
+<summary><b>Hiện tất cả phím tắt</b></summary>
 
 Mọi phím tắt đều có thể thay đổi trong Cài đặt › Phím tắt.
 

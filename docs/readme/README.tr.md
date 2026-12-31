@@ -64,32 +64,165 @@
 > Uygulama henüz kod imzalı olmadığı için Windows SmartScreen ilk seferde "Windows bilgisayarınızı korudu" diyebilir:
 > **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın.
 
-## 0.1.0'daki yenilikler
+## 0.1.9'daki yenilikler
 
-İlk herkese açık sürüm:
-
-- NTFS değişiklik günlüğüyle güncel tutulan kendi ad diziniyle tüm sürücülerde **anında arama**, ayrıca filtreler (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, `re:` düzenli ifadeleri) ve kayıtlı aramalar.
-- **Dört görünüm**: küçük resimli simgeler, liste, sütunlar ve galeri; bunlara ek olarak sekmeler, kenar çubuğu, renkli etiketler ve açık ya da koyu mod.
-- Yan panelde **önizleme** ve <kbd>Space</kbd> ile Hızlı Bakış: resimler, sesli video ve ses, PDF, Word, Excel ve PowerPoint, **sözdizimi renkli kod**, yüklemeden **yazı tipleri** ve fareyi oynattıkça dönen **3B modeller** (STL ve OBJ).
-- **Klasör gibi arşivler**: ZIP, 7z, RAR, tar ve ISO. ZIP, 7z ve tar içeriden düzenlenebilir; AES-256 parolalı ZIP veya 7z oluşturulabilir.
-- İki klasörü karşılaştırmak ve **tek adımda eşitlemek** için **çift panel** (tek yönlü, diğer yönde, iki yönlü veya ayna).
-- Duraklatma, hız ve çakışma yönetimiyle **kopyalama kuyruğu** ve neredeyse her şey için **geri alma** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>).
-- **Yinelenen dosya bulucu**, **disk kullanım haritası** ve QR kodla yerel ağ üzerinden **telefonunuza dosya gönderme ve telefonunuzdan dosya alma**.
-- **Her klavye kısayolu değiştirilebilir** ve ekran okuyucular (Ekran Okuyucusu, NVDA) arayüzü okuyabilir.
+- **Windows 11 düzeni**: en üstte sekmeler; son klasörleriniz ve klasör önerileriyle içine yazabileceğiniz bir **adres çubuğu**; Yeni, kes, kopyala, yapıştır, yeniden adlandır, paylaş, sil, Sırala ve Görünüm içeren bir **komut çubuğu**.
+- **Windows'taki gibi simge boyutları** (küçükten çok büyüğe) ve <kbd>Ctrl</kbd> + fare tekerleğiyle akıcı yakınlaştırma.
+- STL ve OBJ'nin yanı sıra glTF/GLB, FBX ve 3MF için **3B küçük resimler**.
+- **Dosya türü rozetleri**: her dosya Windows simgesini veya küçük resmini korur, köşesinde de türünü gösteren küçük bir simge bulunur.
 
 Tam liste [CHANGELOG.md](../../CHANGELOG.md) dosyasında.
 
-## Ekran görüntüleri
+## Özellikler
 
-| | |
-|---|---|
-| ![Önizlemeli liste](../../docs/capturas/principal.png) Önizleme panelli **liste** | ![Küçük resimli simgeler](../../docs/capturas/iconos.png) Küçük resimli **simgeler** |
-| ![Galeri](../../docs/capturas/galeria.png) **Galeri**: büyük bir önizleme ve küçük resim şeridi | ![Sütunlar](../../docs/capturas/columnas.png) Finder'daki gibi **sütunlar** |
-| ![Kodlu koyu mod](../../docs/capturas/oscuro-codigo.png) **Koyu mod** ve renkli kod | ![Hızlı Bakış](../../docs/capturas/vista-rapida-codigo.png) <kbd>Space</kbd> ile **Hızlı Bakış** |
-| ![3B model](../../docs/capturas/modelo-3d.png) Fareyle dönen **3B modeller** | ![Video](../../docs/capturas/video.png) Fareyi oynatarak ileri geri sardığınız **video** |
-| ![Karşılaştırma](../../docs/capturas/comparar.png) İki klasörü karşılaştıran **çift panel** | ![Eşitleme](../../docs/capturas/sincronizar.png) Tek adımda **eşitleme** |
-| ![Yinelenenler](../../docs/capturas/duplicados.png) Ada, boyuta ve içeriğe göre **yinelenenler** | ![Disk haritası](../../docs/capturas/mapa.png) **Disk kullanım haritası** |
-| ![Komut paleti](../../docs/capturas/paleta.png) **Komut paleti** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Kısayollar](../../docs/capturas/atajos.png) **Yapılandırılabilir kısayollar** |
+### Windows 11 gibi görünür, Windows 11 gibi hissettirir
+
+Sekmeler en üstte durur, araç çubuğu pencere boyunca uzanır ve kenar çubuğunda sık kullanılanlarınız, sürücüleriniz (ne kadar dolu olduklarını gösteren bir çubukla), ağ ve renkli etiketler bulunur. Açık mod, koyu mod ya da Windows hangisini kullanıyorsa o.
+
+**Adres çubuğu.** Klasör adına tıklayın (veya <kbd>Ctrl</kbd>+<kbd>L</kbd> tuşlarına basın) ve bir yol yazın. Son klasörleriniz açılır ve siz yazdıkça eşleşen alt klasörleri önerir: seçmek için <kbd>↑</kbd>/<kbd>↓</kbd>, tamamlamak için <kbd>Tab</kbd>, gitmek için <kbd>Enter</kbd>. `%VARIABLES%`, ağ yolları ve `cmd` ya da `code .` gibi komutları da kabul eder.
+
+![Son klasörler ve önerilerle adres çubuğu](../capturas/barra-direcciones.png)
+
+**Komut çubuğu.** Yeni klasör veya metin belgesi, kes, kopyala, yapıştır, yeniden adlandır, paylaş ve sil, ayrıca **Sırala** ve **Görünüm** menüleri. Seçtiğiniz şey, Windows'taki gibi kendi eylemlerini ekler: resimler için *Masaüstü arka planı olarak ayarla* ve *Sola/Sağa döndür*, arşivler için *Tümünü ayıkla*.
+
+![Sırala menüsü açık komut çubuğu](../capturas/barra-comandos.png)
+
+### Bir klasörü görmenin dört yolu
+
+Sıralanabilir, yeniden boyutlandırılabilir sütunlar ve sağda ayrıntılar paneliyle **liste**.
+
+![Ayrıntılar panelli liste görünümü](../capturas/principal.png)
+
+Gerçek küçük resimlerle **simgeler**: fotoğraflar, videolar, PDF, Office belgeleri ve 3B modeller. Her dosya alışılmış simgesini veya küçük resmini korur, köşesindeki küçük bir rozet de türünü bir bakışta gösterir (1.100'den fazla uzantı, Material Icon Theme tarzında).
+
+![Küçük resimler ve dosya türü rozetleriyle simgeler](../capturas/iconos.png)
+
+**Windows'taki gibi simge boyutları**: Görünüm menüsünden çok büyük, büyük, orta ve küçük ya da <kbd>Ctrl</kbd> + fare tekerleği veya durum çubuğundaki kaydırıcıyla aradaki herhangi bir boyut.
+
+![Çok büyük simgeler ve Görünüm menüsü](../capturas/tamanos-iconos.png)
+
+macOS Finder'daki gibi **sütunlar**: her klasör bir sonraki sütunda açılır ve sonuncusu dosyanın önizlemesini gösterir.
+
+![JSON önizlemeli sütun görünümü](../capturas/columnas.png)
+
+**Galeri**: üstte büyük bir önizleme, altta bir küçük resim şeridi; fotoğraflar arasında <kbd>←</kbd> ve <kbd>→</kbd> ile gezinin.
+
+![Galeri görünümü](../capturas/galeria.png)
+
+### Başka bir uygulama açmadan neredeyse her şeyin önizlemesi
+
+Ayrıntılar paneli dosyayı gösterir, <kbd>Space</kbd> ise onu büyük açar (Quick Look). Başka bir program yüklemeniz gerekmez.
+
+**3B modeller** (glTF/GLB, FBX, 3MF, STL ve OBJ) fareyi üzerlerinde gezdirdikçe döner. Bambu Studio, PrusaSlicer veya Cura'dan gelen 3MF dosyaları içlerindeki resmi gösterir.
+
+![Ayrıntılar panelinde bir 3B model](../capturas/modelo-3d.png)
+
+Tüm sayfalarıyla **PDF**, ayrıca Word, Excel ve PowerPoint.
+
+![Ayrıntılar panelinde bir PDF](../capturas/pdf.png)
+
+**Video ve ses** sesli oynatılır; simge görünümünde fareyi bir videonun üzerinde gezdirmek, YouTube'daki gibi videoyu ileri geri sarar.
+
+![Ayrıntılar panelinde bir video](../capturas/video.png)
+
+**Sözdizimi renkli kod** (yaklaşık 30 dil) ve metin, panelde veya <kbd>Space</kbd> ile.
+
+![Bir JavaScript dosyasında Hızlı Bakış](../capturas/vista-rapida-codigo.png)
+
+Yüklemeden, adı ve tasarımcısıyla birlikte **yazı tipleri**.
+
+![Bir yazı tipi önizlemesi](../capturas/fuente.png)
+
+### Arşivler klasör gibi açılır
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) ve ISO çift tıklamayla açılır; içlerinde, küçük resimler ve önizlemelerle, herhangi bir klasördeki gibi gezinirsiniz. ZIP, 7z ve tar içeriden değiştirilebilir: yapıştırma, yeniden adlandırma, silme veya klasör ekleme. Parolalı arşivler parolayı bir kez sorar.
+
+![Küçük resimlerle bir ZIP'in içi](../capturas/zip.png)
+
+RAR, Rust ile yazılmış bir okuyucuyla okunur; WinRAR gerekmez.
+
+![Kod önizlemesiyle bir RAR'ın içi](../capturas/rar.png)
+
+İsteğe bağlı AES-256 parolasıyla ZIP veya 7z olarak **sıkıştırma**.
+
+![Üç fotoğrafı sıkıştırma](../capturas/comprimir.png)
+
+### Arama
+
+Tüm sürücülerde **anında arama**: Lince kendi dosya adı dizinini tutar (Everything gibi) ve onu NTFS değişiklik günlüğünden günceller. Bu klasörde, alt klasörlerinde veya her yerde arayın.
+
+![Arama sonuçları](../capturas/buscar.png)
+
+Arama kutusundaki filtre düğmesiyle (veya <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) **gelişmiş arama**: tür, boyut, tarih, yol, dosyaların içindeki metin ve düzenli ifadeler; tıkladığınız çipler ya da yazdığınız sözcükler olarak (`tipo:imagen tamaño:>60kb`). Bir aramayı kaydedin, kenar çubuğunda kalsın.
+
+![Filtrelerle gelişmiş arama](../capturas/busqueda-avanzada.png)
+
+### Araçlar
+
+Her şey **Araçlar** menüsünde (İngiliz anahtarı) bir tık uzağınızda; her birinde ne yaptığını anlatan bir satır var.
+
+![Araçlar menüsü](../capturas/herramientas.png)
+
+**Çift panel ve karşılaştırma.** Aralarında kopyalamak veya taşımak için yan yana iki klasör (<kbd>Ctrl</kbd>+<kbd>D</kbd>). *Karşılaştır*, yalnızca bir tarafta olanı veya farklı olanı işaretler.
+
+![İki klasörü karşılaştırma](../capturas/comparar.png)
+
+Tek adımda **eşitleme**: soldan sağa, sağdan sola, iki yönlü veya ayna. Yapmadan önce neyin kopyalanacağını gösterir.
+
+![İki klasörü eşitleme](../capturas/sincronizar.png)
+
+**Yinelenen dosya bulucu**: aynı ada, boyuta ve içeriğe sahip dosyalar, geri kazanacağınız alana göre gruplanır. En eski veya en yeni kopyayı tutun, gerisini Geri Dönüşüm Kutusu'na gönderin.
+
+![Yinelenenler](../capturas/duplicados.png)
+
+**Disk kullanım haritası**: kapladıkları alan kadar büyük, türe göre renklendirilmiş dikdörtgenler ve bir gösterge. İçine girmek için bir klasöre tıklayın.
+
+![Disk kullanım haritası](../capturas/mapa.png)
+
+Listede istek üzerine **klasör boyutları** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Listede klasör boyutları](../capturas/tamanos-carpetas.png)
+
+**Wi-Fi üzerinden telefon.** QR kodunu telefonunuzla tarayıp fotoğraf ve videoları bilgisayara gönderin ya da bilgisayarda dosyaları seçip telefona indirin. Hiçbir şey internetten geçmez ve telefonda uygulama gerekmez.
+
+![Telefondan dosya alma](../capturas/telefono.png)
+
+Herhangi bir dosya veya klasör için **renkli etiketler**; bir etikete sahip tüm dosyaları görmek için kenar çubuğunda listelenir.
+
+![Renkli etiketler](../capturas/etiquetas.png)
+
+**Toplu yeniden adlandırma** (birkaç dosya seçiliyken <kbd>F2</kbd>): bul ve değiştir, başa veya sona ekle, numaralandır; her yeni adın önizlemesiyle.
+
+![Toplu yeniden adlandırma](../capturas/renombrar.png)
+
+### Her komut ve kısayol
+
+**Komut paleti** (<kbd>Ctrl</kbd>+<kbd>P</kbd> veya herhangi bir uygulamadan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>): ne yapmak istediğinizi yazın.
+
+![Komut paleti](../capturas/paleta.png)
+
+**Ayarlar**: görünüm, sağda veya solda pencere düğmeleri, dosya simgeleri, varsayılan görünüm, arama, telefon ve Windows tümleştirmesi.
+
+![Ayarlar](../capturas/ajustes.png)
+
+**Her klavye kısayolu değiştirilebilir** ve bir komutun birden fazla kısayolu olabilir.
+
+![Klavye kısayolları](../capturas/atajos.png)
+
+### Koyu mod
+
+![Koyu mod](../capturas/oscuro.png)
+
+### Ve ayrıca
+
+- Kopyalama, taşıma, yeniden adlandırma, silme, yeni klasörler ve arşivler için **geri alma ve yineleme** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>).
+- Duraklatma, hız ve çakışma yönetimiyle **kopyalama kuyruğu**.
+- Sabitleyebileceğiniz, yeniden adlandırabileceğiniz ve sıralayabileceğiniz **sekmeler**; farenin yan tuşlarıyla geri ve ileri.
+- **Ağ**: ağınızdaki bilgisayarlar ve paylaşılan klasörler ya da `\\server` adresine bağlanma (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Windows'un tam bağlam menüsü** (7-Zip, Git, virüsten koruma, "Gönder"…) ve diğer tüm uygulamalarla sürükle ve bırak.
+- **Windows tümleştirmesi** (isteğe bağlı): bağlam menüsünde "Lince'te aç", <kbd>Win</kbd>+<kbd>E</kbd> ve tüm klasörleri Lince Explorer ile açma. Yalnızca `HKEY_CURRENT_USER`'a dokunur ve Ayarlar'dan geri alınır.
+- **Her zaman hazır**: pencereyi kapatmak onu çok az bellekle gizli tutar, böylece neredeyse anında yeniden açılır.
+- **Ekran okuyucular** (Ekran Okuyucusu, NVDA) arayüzü okuyabilir.
 
 ## Ne kadar hızlı
 
@@ -151,22 +284,10 @@ Pencere / hazır / bellek (Görev Yöneticisi'ndeki değer). Soğuk başlatmada 
 
 </details>
 
-## Neler yapar
-
-- **Gezinme.** Sabitleyebileceğiniz, yeniden adlandırabileceğiniz ve sıralayabileceğiniz sekmeler, farenin yan tuşlarıyla geri ve ileri, çift panel, simgeler, liste, sütunlar
-  ve galeri, önizleme paneli, renkli etiketler, "Bu bilgisayar", Geri Dönüşüm Kutusu ve ağ paylaşımları.
-- **Arama.** NTFS günlüğüyle güncel tutulan, sürücülerinizin ad dizini (Everything gibi); tür, boyut,
-  tarih, yol, içerik ve düzenli ifade filtreleri ile kenar çubuğunda kayıtlı aramalar.
-- **Dosyalar.** Geri alma ve yineleme, önizlemeli toplu yeniden adlandırma, istek üzerine klasör boyutları, Windows'un tam bağlam menüsü, diğer tüm uygulamalarla
-  sürükle ve bırak, duraklatma ve çakışma yönetimli kopyalama kuyruğu.
-- **Arşivler.** ZIP, 7z, RAR, tar ve ISO klasör gibi açılır; ZIP, 7z ve tar içeriden düzenlenebilir.
-- **Araçlar.** İki klasörü karşılaştırma ve eşitleme, yinelenenleri bulma, disk kullanım haritası ve Wi-Fi üzerinden telefonunuza dosya gönderip alma.
-- **Windows.** İsteğe bağlı olarak bağlam menüsünde "Lince'te aç", <kbd>Win</kbd>+<kbd>E</kbd> ve tüm klasörleri Lince
-  Explorer ile açma. Yalnızca `HKEY_CURRENT_USER`'a dokunur ve Ayarlar'dan geri alınır.
-- **Arka plan.** Pencereyi kapatmak onu çok az bellekle gizli tutar, böylece neredeyse anında yeniden açılır.
+## Klavye
 
 <details>
-<summary><b>Klavye</b></summary>
+<summary><b>Tüm kısayolları göster</b></summary>
 
 Her kısayol Ayarlar › Kısayollar bölümünden değiştirilebilir.
 

@@ -1111,10 +1111,13 @@ impl ExplorerApp {
                     let one = sel.len() == 1;
                     let in_trash = matches!(t.mode, Mode::Trash);
                     let ext = |p: &PathBuf| p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-                    let images = has_sel && sel.iter().all(|p| matches!(ext(p).as_str(), "jpg" | "jpeg" | "png" | "bmp" | "tif" | "tiff" | "gif"));
+                    let images = has_sel && !crate::archive::is_inside(&here) && sel.iter().all(|p| matches!(ext(p).as_str(), "jpg" | "jpeg" | "png" | "bmp" | "tif" | "tiff" | "gif"));
                     let archive = one && crate::archive::is_archive_path(&sel[0]) && !sel[0].is_dir();
 
                     let r = cmd_button(ui, &pal, '\u{E710}', Some("Nuevo"), true, folder);
+                    if self.demo_menu("nuevo") {
+                        egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+                    }
                     egui::Popup::menu(&r).show(|ui| {
                         ui.set_min_width(220.0);
                         if menu_glyph(ui, &pal, '\u{E8B7}', "Carpeta", "Ctrl+Mayús+N") {
@@ -1148,6 +1151,9 @@ impl ExplorerApp {
                     cmd_sep(ui, &pal);
 
                     let r = cmd_button(ui, &pal, '\u{E8CB}', Some("Ordenar"), true, true);
+                    if self.demo_menu("ordenar") {
+                        egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+                    }
                     egui::Popup::menu(&r).show(|ui| {
                         ui.set_min_width(220.0);
                         let (col, asc) = self.tabs[self.active].sort;
@@ -1170,6 +1176,9 @@ impl ExplorerApp {
                         }
                     });
                     let r = cmd_button(ui, &pal, '\u{E8A9}', Some("Ver"), true, true);
+                    if self.demo_menu("ver") {
+                        egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+                    }
                     egui::Popup::menu(&r).show(|ui| {
                         ui.set_min_width(240.0);
                         self.icon_size_items(ui, actions);
@@ -1222,6 +1231,9 @@ impl ExplorerApp {
                     }
                     cmd_sep(ui, &pal);
                     let r = cmd_button(ui, &pal, '\u{E712}', None, false, true).on_hover_text("Ver más");
+                    if self.demo_menu("vermas") {
+                        egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+                    }
                     egui::Popup::menu(&r).show(|ui| {
                         ui.set_min_width(250.0);
                         if menu_glyph(ui, &pal, '\u{E8B3}', "Seleccionar todo", "Ctrl+A") {
@@ -1370,6 +1382,9 @@ impl ExplorerApp {
     fn tools_menu(&mut self, ui: &mut Ui, actions: &mut Vec<Action>) {
         let pal = self.pal.clone();
         let r = glyph_button(ui, &pal, '\u{E90F}', true, 34.0).on_hover_text("Herramientas");
+        if self.demo_menu("herramientas") {
+            egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+        }
         let here = self.tab().path.clone();
         let split = self.split.is_some();
         egui::Popup::menu(&r).show(|ui| {
@@ -1406,6 +1421,9 @@ impl ExplorerApp {
     fn more_menu(&mut self, ui: &mut Ui, actions: &mut Vec<Action>) {
         let pal = self.pal.clone();
         let r = tool_button(ui, &pal, Ico::More, true, false, 34.0).on_hover_text("Más opciones");
+        if self.demo_menu("mas") {
+            egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+        }
         egui::Popup::menu(&r).show(|ui| {
             ui.set_min_width(230.0);
             let here = self.tabs[self.active].path.clone();

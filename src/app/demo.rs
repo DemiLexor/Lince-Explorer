@@ -1,0 +1,140 @@
+//! Modo de capturas para la documentación: con la variable `LINCE_CAPTURAS="paso;paso;…"` el
+//! explorador hace solo lo que diga cada paso (elegir archivos, abrir una herramienta, un menú…),
+//! sin tocar el ratón ni el teclado. Sin la variable no hace nada.
+//!
+//! Pasos: `sel:a|b`, `act:NOMBRE`, `paleta:texto`, `ajustes:N`, `buscar:texto`, `dir:texto`,
+//! `menu:NOMBRE`, `pestaña:RUTA`, `ir:RUTA`, `activa:N`, `espera:N` (fotogramas).
+
+use std::collections::VecDeque;
+use std::path::PathBuf;
+
+use super::{Action, ExplorerApp};
+
+#[derive(Default)]
+pub struct Demo {
+    steps: VecDeque<String>,
+    frames: u32,
+    /// Menú que se abre solo en el siguiente dibujo («herramientas», «mas», «ver», «ordenar», «nuevo»).
+    pub menu: Option<String>,
+}
+
+impl Demo {
+    pub fn from_env() -> Option<Demo> {
+        let s = std::env::var("LINCE_CAPTURAS").ok()?;
+        Some(Demo { steps: s.split(';').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect(), ..Default::default() })
+    }
+}
+
+impl ExplorerApp {
+    pub(super) fn demo_tick(&mut self) {
+        let loading = self.tab().loading;
+        let Some(d) = self.demo.as_mut() else { return };
+        if d.steps.is_empty() {
+            return;
+        }
+        self.ctx.request_repaint();
+        d.frames += 1;
+        if d.frames < 10 || loading {
+            return;
+        }
+        if let Some(n) = d.steps.front().and_then(|s| s.strip_prefix("espera:")).and_then(|n| n.parse::<u32>().ok()) {
+            if d.frames < n {
+                return;
+            }
+        }
+        d.frames = 0;
+        let step = d.steps.pop_front().unwrap();
+        let (cmd, arg) = step.split_once(':').unwrap_or((step.as_str(), ""));
+        let arg = arg.to_string();
+        match cmd {
+            "sel" => {
+                let names: Vec<String> = arg.split('|').map(|s| s.to_lowercase()).collect();
+                let t = self.tab_mut();
+                t.selected.clear();
+                let hits: Vec<u32> = t.view.iter().copied().filter(|&i| names.contains(&t.items[i as usize].entry.name.to_lowercase())).collect();
+                for i in hits {
+                    t.selected.insert(i);
+                    t.cursor = Some(i);
+                    t.scroll_to = t.row_of(i);
+                }
+            }
+            "act" => {
+                let here = self.tab().path.clone();
+                let a = match arg.as_str() {
+                    "vistazo" => {
+                        self.quicklook = true;
+                        None
+                    }
+                    "mapa" => Some(Action::DiskMap(here)),
+                    "duplicados" => Some(Action::FindDuplicatesHere),
+                    "doble" => Some(Action::ToggleSplit),
+                    "comparar" => Some(Action::Compare),
+                    "sincronizar" => Some(Action::SyncSides),
+                    "telefono" => Some(Action::PhoneReceive),
+                    "telefono_qr" => {
+                        self.phone.open = true;
+                        self.phone_start();
+                        None
+                    }
+                    "avanzada" => Some(Action::AdvancedSearch),
+                    "comprimir" => Some(Action::CompressDialog),
+                    "renombrar" => Some(Action::StartRename),
+                    "tamaños" => Some(Action::FolderSizes),
+                    "lista" => Some(Action::SetView(crate::settings::ViewMode::List)),
+                    "iconos" => Some(Action::SetView(crate::settings::ViewMode::Icons)),
+                    "columnas" => Some(Action::SetView(crate::settings::ViewMode::Columns)),
+                    "galeria" => Some(Action::SetView(crate::settings::ViewMode::Gallery)),
+                    "abrir" => Some(Action::OpenSelected),
+                    "servidor" => Some(Action::ConnectServer),
+                    x if x.starts_with("etiqueta") => x[8..].parse().ok().map(Action::ToggleTag),
+                    _ => None,
+                };
+                if let Some(a) = a {
+                    self.apply(a);
+                }
+            }
+            "paleta" => self.apply(Action::Palette(arg)),
+            "ajustes" => {
+                self.prefs.open = true;
+                self.prefs.tab = arg.parse().unwrap_or(0);
+            }
+            "buscar" => {
+                self.tab_mut().filter = arg;
+                self.filter_changed();
+                if self.settings.scope != crate::settings::Scope::ThisFolder {
+                    self.apply(Action::RunSearch);
+                }
+            }
+            "dir" => {
+                self.address_edit = Some(arg);
+                self.focus_address = true;
+            }
+            "menu" => d_menu(self, arg),
+            "pestaña" => self.apply(Action::NewTabAt(PathBuf::from(arg))),
+            "ir" => self.apply(Action::Navigate(PathBuf::from(arg))),
+            "activa" => {
+                if let Ok(i) = arg.parse::<usize>() {
+                    self.apply(Action::SelectTab(i));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// ¿Hay que abrir solo este menú ahora? (una vez).
+    pub(super) fn demo_menu(&mut self, name: &str) -> bool {
+        match self.demo.as_mut() {
+            Some(d) if d.menu.as_deref() == Some(name) => {
+                d.menu = None;
+                true
+            }
+            _ => false,
+        }
+    }
+}
+
+fn d_menu(app: &mut ExplorerApp, name: String) {
+    if let Some(d) = app.demo.as_mut() {
+        d.menu = Some(name);
+    }
+}

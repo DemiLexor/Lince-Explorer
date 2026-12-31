@@ -64,32 +64,165 @@
 > Saat pertama kali dijalankan, Windows SmartScreen mungkin menampilkan "Windows protected your PC" karena aplikasi ini belum ditandatangani secara digital: klik
 > **More info**, lalu **Run anyway**.
 
-## Yang baru di 0.1.0
+## Yang baru di 0.1.9
 
-Rilis publik pertama:
-
-- **Pencarian instan** di seluruh drive dengan indeks nama miliknya sendiri, yang selalu diperbarui lewat jurnal perubahan NTFS, ditambah filter (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, ekspresi reguler `re:`) dan pencarian tersimpan.
-- **Empat tampilan**: ikon dengan thumbnail, daftar, kolom, dan galeri, lengkap dengan tab, bilah samping, tag warna, serta mode terang atau gelap.
-- **Pratinjau** di panel samping dan Quick Look dengan <kbd>Space</kbd>: gambar, video dan audio bersuara, PDF, Word, Excel dan PowerPoint, **kode dengan pewarnaan sintaks**, **font** tanpa perlu menginstalnya, serta **model 3D** (STL dan OBJ) yang berputar mengikuti gerakan mouse.
-- **Arsip sebagai folder**: ZIP, 7z, RAR, tar, dan ISO. ZIP, 7z, dan tar bisa diedit langsung di dalamnya; buat ZIP atau 7z dengan kata sandi AES-256.
-- **Panel ganda** untuk membandingkan dua folder dan **menyinkronkannya dalam satu langkah** (satu arah, arah sebaliknya, dua arah, atau mirror).
-- **Antrean salin** dengan jeda, kecepatan, dan penanganan konflik, serta **urungkan** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) untuk hampir semua tindakan.
-- **Pencari file duplikat**, **peta penggunaan disk**, dan **kirim file ke dan dari ponsel** melalui jaringan lokal dengan kode QR.
-- **Semua pintasan keyboard bisa diubah**, dan pembaca layar (Narator, NVDA) dapat membaca antarmukanya.
+- **Tata letak Windows 11**: tab di bagian paling atas, **bilah alamat** yang bisa Anda ketik, lengkap dengan folder terbaru dan saran folder, serta **bilah perintah** dengan Baru, potong, salin, tempel, ganti nama, bagikan, hapus, Urutkan, dan Tampilan.
+- **Ukuran ikon seperti Windows** (dari kecil sampai ekstra besar), dan zoom halus dengan <kbd>Ctrl</kbd> + roda mouse.
+- **Thumbnail 3D** untuk glTF/GLB, FBX, dan 3MF, selain STL dan OBJ.
+- **Lencana jenis file**: setiap file tetap memakai ikon Windows atau thumbnail-nya, dengan ikon kecil jenisnya di pojok.
 
 Daftar lengkapnya ada di [CHANGELOG.md](../../CHANGELOG.md).
 
-## Tangkapan layar
+## Fitur
 
-| | |
-|---|---|
-| ![Daftar dengan pratinjau](../../docs/capturas/principal.png) **Daftar** dengan panel pratinjau | ![Ikon dengan thumbnail](../../docs/capturas/iconos.png) **Ikon** dengan thumbnail |
-| ![Galeri](../../docs/capturas/galeria.png) **Galeri**: pratinjau besar dan deretan thumbnail | ![Kolom](../../docs/capturas/columnas.png) **Kolom**, seperti Finder |
-| ![Mode gelap dengan kode](../../docs/capturas/oscuro-codigo.png) **Mode gelap** dan kode berwarna | ![Quick Look](../../docs/capturas/vista-rapida-codigo.png) **Quick Look** dengan <kbd>Space</kbd> |
-| ![Model 3D](../../docs/capturas/modelo-3d.png) **Model 3D** yang berputar dengan mouse | ![Video](../../docs/capturas/video.png) **Video** yang bisa digeser dengan menggerakkan mouse |
-| ![Bandingkan](../../docs/capturas/comparar.png) **Panel ganda** membandingkan dua folder | ![Sinkronisasi](../../docs/capturas/sincronizar.png) **Sinkronisasi** dalam satu langkah |
-| ![Duplikat](../../docs/capturas/duplicados.png) **Duplikat** berdasarkan nama, ukuran, dan isi | ![Peta disk](../../docs/capturas/mapa.png) **Peta penggunaan disk** |
-| ![Palet perintah](../../docs/capturas/paleta.png) **Palet perintah** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Pintasan](../../docs/capturas/atajos.png) **Pintasan yang bisa diatur** |
+### Tampilan dan nuansa Windows 11
+
+Tab berada di bagian paling atas, bilah alat membentang selebar jendela, dan bilah samping memuat favorit, drive (dengan bilah yang menunjukkan seberapa penuh isinya), jaringan, dan tag warna. Mode terang, mode gelap, atau mengikuti Windows.
+
+**Bilah alamat.** Klik nama folder (atau tekan <kbd>Ctrl</kbd>+<kbd>L</kbd>) lalu ketik sebuah path. Folder terbaru Anda muncul di daftar tarik-turun, dan saat Anda mengetik, subfolder yang cocok akan disarankan: <kbd>↑</kbd>/<kbd>↓</kbd> untuk memilih, <kbd>Tab</kbd> untuk melengkapi, <kbd>Enter</kbd> untuk membuka. Bilah ini juga menerima `%VARIABLES%`, path jaringan, dan perintah seperti `cmd` atau `code .`.
+
+![Bilah alamat dengan folder terbaru dan saran](../capturas/barra-direcciones.png)
+
+**Bilah perintah.** Folder atau dokumen teks baru, potong, salin, tempel, ganti nama, bagikan, dan hapus, ditambah menu **Urutkan** dan **Tampilan**. Apa yang Anda pilih menambahkan tindakannya sendiri, seperti di Windows: *Jadikan latar belakang desktop* dan *Putar ke kiri/kanan* untuk gambar, *Ekstrak semua* untuk arsip.
+
+![Bilah perintah dengan menu Urutkan](../capturas/barra-comandos.png)
+
+### Empat cara melihat folder
+
+**Daftar** dengan kolom yang bisa diurutkan dan diubah ukurannya, serta panel detail di sebelah kanan.
+
+![Tampilan daftar dengan panel detail](../capturas/principal.png)
+
+**Ikon** dengan thumbnail sungguhan: foto, video, PDF, dokumen Office, dan model 3D. Setiap file tetap memakai ikon atau thumbnail biasanya, dengan lencana kecil di pojok yang langsung menunjukkan jenisnya (lebih dari 1.100 ekstensi, dengan gaya Material Icon Theme).
+
+![Ikon dengan thumbnail dan lencana jenis file](../capturas/iconos.png)
+
+**Ukuran ikon seperti Windows**: ekstra besar, besar, sedang, dan kecil, dari menu Tampilan, atau ukuran apa pun di antaranya dengan <kbd>Ctrl</kbd> + roda mouse atau penggeser di bilah status.
+
+![Ikon ekstra besar dan menu Tampilan](../capturas/tamanos-iconos.png)
+
+**Kolom**, seperti Finder di macOS: setiap folder terbuka di kolom berikutnya, dan kolom terakhir menampilkan pratinjau file.
+
+![Tampilan kolom dengan pratinjau JSON](../capturas/columnas.png)
+
+**Galeri**: pratinjau besar di atas dan deretan thumbnail di bawah, untuk menelusuri foto dengan <kbd>←</kbd> dan <kbd>→</kbd>.
+
+![Tampilan galeri](../capturas/galeria.png)
+
+### Pratinjau hampir apa saja, tanpa membuka aplikasi lain
+
+Panel detail menampilkan file, dan <kbd>Space</kbd> membukanya dalam ukuran besar (Quick Look). Tidak perlu menginstal program lain.
+
+**Model 3D** (glTF/GLB, FBX, 3MF, STL, dan OBJ) berputar saat Anda menggerakkan mouse di atasnya. File 3MF dari Bambu Studio, PrusaSlicer, atau Cura menampilkan gambar yang dibawanya.
+
+![Model 3D di panel detail](../capturas/modelo-3d.png)
+
+**PDF** dengan semua halamannya, ditambah Word, Excel, dan PowerPoint.
+
+![PDF di panel detail](../capturas/pdf.png)
+
+**Video dan audio** diputar dengan suara; di tampilan ikon, menggerakkan mouse di atas video akan menggulirnya maju-mundur, seperti di YouTube.
+
+![Video di panel detail](../capturas/video.png)
+
+**Kode dengan pewarnaan sintaks** (sekitar 30 bahasa) dan teks, di panel atau dengan <kbd>Space</kbd>.
+
+![Quick Look pada file JavaScript](../capturas/vista-rapida-codigo.png)
+
+**Font** tanpa perlu menginstalnya, lengkap dengan nama dan pembuatnya.
+
+![Pratinjau font](../capturas/fuente.png)
+
+### Arsip terbuka seperti folder
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2), dan ISO terbuka dengan klik ganda dan bisa dijelajahi seperti folder biasa, dengan thumbnail dan pratinjau di dalamnya. ZIP, 7z, dan tar bisa diubah langsung di dalamnya: tempel, ganti nama, hapus, atau tambah folder. Arsip berkata sandi hanya memintanya sekali.
+
+![Di dalam ZIP, dengan thumbnail](../capturas/zip.png)
+
+RAR dibaca oleh pembaca yang ditulis dengan Rust; tidak perlu WinRAR.
+
+![Di dalam RAR, dengan pratinjau kode](../capturas/rar.png)
+
+**Kompres** ke ZIP atau 7z, dengan kata sandi AES-256 opsional.
+
+![Mengompres tiga foto](../capturas/comprimir.png)
+
+### Pencarian
+
+**Pencarian instan** di seluruh drive: Lince menyimpan indeks nama file miliknya sendiri (seperti Everything) dan memperbaruinya dari jurnal perubahan NTFS. Cari di folder ini, di subfoldernya, atau di mana saja.
+
+![Hasil pencarian](../capturas/buscar.png)
+
+**Pencarian lanjutan** dengan tombol filter di kotak pencarian (atau <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): jenis, ukuran, tanggal, path, teks di dalam file, dan ekspresi reguler, sebagai chip yang bisa diklik atau kata yang Anda ketik (`tipo:imagen tamaño:>60kb`). Simpan sebuah pencarian dan pencarian itu tetap ada di bilah samping.
+
+![Pencarian lanjutan dengan filter](../capturas/busqueda-avanzada.png)
+
+### Alat
+
+Semuanya hanya sejauh satu klik di menu **Alat** (ikon kunci pas), masing-masing dengan satu baris yang menjelaskan fungsinya.
+
+![Menu Alat](../capturas/herramientas.png)
+
+**Panel ganda dan perbandingan.** Dua folder berdampingan (<kbd>Ctrl</kbd>+<kbd>D</kbd>), untuk menyalin atau memindahkan di antara keduanya. *Bandingkan* menandai apa yang hanya ada di satu sisi atau yang berbeda.
+
+![Membandingkan dua folder](../capturas/comparar.png)
+
+**Sinkronisasi** dalam satu langkah: kiri ke kanan, kanan ke kiri, dua arah, atau mirror. Apa yang akan disalin ditampilkan sebelum dijalankan.
+
+![Menyinkronkan dua folder](../capturas/sincronizar.png)
+
+**Pencari file duplikat**: file dengan nama, ukuran, dan isi yang sama, dikelompokkan menurut ruang yang bisa Anda kosongkan. Simpan salinan terlama atau terbaru dan kirim sisanya ke Recycle Bin.
+
+![Duplikat](../capturas/duplicados.png)
+
+**Peta penggunaan disk**: persegi panjang seukuran ruang yang dipakainya, diwarnai menurut jenis, dengan legenda. Klik sebuah folder untuk masuk ke dalamnya.
+
+![Peta penggunaan disk](../capturas/mapa.png)
+
+**Ukuran folder** sesuai permintaan di daftar (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Ukuran folder di daftar](../capturas/tamanos-carpetas.png)
+
+**Ponsel lewat Wi-Fi.** Pindai kode QR dengan ponsel Anda lalu kirim foto dan video ke PC, atau pilih file di PC untuk diunduh di ponsel. Tidak ada yang melewati internet dan tidak perlu aplikasi apa pun di ponsel.
+
+![Menerima file dari ponsel](../capturas/telefono.png)
+
+**Tag warna** untuk file atau folder apa pun, tercantum di bilah samping untuk melihat semua file dengan tag tertentu.
+
+![Tag warna](../capturas/etiquetas.png)
+
+**Ganti nama massal** (<kbd>F2</kbd> dengan beberapa file terpilih): cari dan ganti, tambahkan di depan atau di belakang, beri nomor, dengan pratinjau setiap nama baru.
+
+![Ganti nama massal](../capturas/renombrar.png)
+
+### Semua perintah dan pintasan
+
+**Palet perintah** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, atau <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> dari aplikasi mana pun): ketik apa yang ingin Anda lakukan.
+
+![Palet perintah](../capturas/paleta.png)
+
+**Pengaturan**: tampilan, tombol jendela di kanan atau kiri, ikon file, tampilan bawaan, pencarian, ponsel, dan integrasi Windows.
+
+![Pengaturan](../capturas/ajustes.png)
+
+**Semua pintasan keyboard bisa diubah**, dan satu perintah bisa memiliki beberapa pintasan.
+
+![Pintasan keyboard](../capturas/atajos.png)
+
+### Mode gelap
+
+![Mode gelap](../capturas/oscuro.png)
+
+### Dan juga
+
+- **Urungkan dan ulangi** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) untuk salin, pindah, ganti nama, hapus, folder baru, dan arsip.
+- **Antrean salin** dengan jeda, kecepatan, dan penanganan konflik.
+- **Tab** yang bisa disematkan, diganti nama, dan diurutkan ulang, serta mundur dan maju dengan tombol samping mouse.
+- **Jaringan**: komputer di jaringan Anda dan folder berbagi, atau sambungkan ke `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Menu konteks Windows lengkap** (7-Zip, Git, antivirus, "Kirim ke"…) dan seret dan lepas dengan semua aplikasi lain.
+- **Integrasi Windows** (opsional): "Buka di Lince" di menu konteks, <kbd>Win</kbd>+<kbd>E</kbd>, dan membuka semua folder dengan Lince Explorer. Hanya mengubah `HKEY_CURRENT_USER` dan bisa dibatalkan dari Pengaturan.
+- **Selalu siap**: menutup jendela membuatnya tetap tersembunyi dengan memori yang sangat kecil, jadi bisa terbuka lagi hampir seketika.
+- **Pembaca layar** (Narator, NVDA) dapat membaca antarmukanya.
 
 ## Seberapa cepat
 
@@ -151,22 +284,10 @@ Jendela / siap / memori (angka dari Task Manager). Indeks drive tidak dimuat saa
 
 </details>
 
-## Apa yang bisa dilakukannya
-
-- **Menjelajah.** Tab yang bisa disematkan, diganti nama, dan diurutkan ulang, mundur dan maju dengan tombol samping mouse, panel ganda, ikon, daftar, kolom,
-  dan galeri, panel pratinjau, tag warna, "This PC", Recycle Bin, dan folder berbagi jaringan.
-- **Pencarian.** Indeks nama untuk drive Anda (seperti Everything), yang selalu diperbarui lewat jurnal NTFS, dengan filter jenis, ukuran,
-  tanggal, path, isi, dan ekspresi reguler, serta pencarian tersimpan di bilah samping.
-- **File.** Urungkan dan ulangi, ganti nama massal dengan pratinjau, ukuran folder sesuai permintaan, menu konteks Windows lengkap, seret dan lepas dengan
-  semua aplikasi lain, dan antrean salin dengan jeda dan penanganan konflik.
-- **Arsip.** ZIP, 7z, RAR, tar, dan ISO terbuka seperti folder; ZIP, 7z, dan tar bisa diedit langsung di dalamnya.
-- **Alat.** Bandingkan dan sinkronkan dua folder, cari duplikat, peta penggunaan disk, dan kirim file ke dan dari ponsel lewat Wi-Fi.
-- **Windows.** Opsional: "Buka di Lince" di menu konteks, <kbd>Win</kbd>+<kbd>E</kbd>, dan membuka semua folder dengan Lince
-  Explorer. Hanya mengubah `HKEY_CURRENT_USER` dan bisa dibatalkan dari Pengaturan.
-- **Latar belakang.** Menutup jendela membuatnya tetap tersembunyi dengan memori yang sangat kecil, jadi bisa terbuka lagi hampir seketika.
+## Keyboard
 
 <details>
-<summary><b>Keyboard</b></summary>
+<summary><b>Tampilkan semua pintasan</b></summary>
 
 Semua pintasan bisa diubah di Pengaturan › Pintasan.
 

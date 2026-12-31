@@ -64,32 +64,165 @@
 > Na primeira vez, o Windows SmartScreen pode dizer "O Windows protegeu o computador", porque o app ainda não tem assinatura de código: clique em
 > **Mais informações** e depois em **Executar assim mesmo**.
 
-## Novidades da 0.1.0
+## Novidades da 0.1.9
 
-A primeira versão pública:
-
-- **Busca instantânea** em unidades inteiras com um índice de nomes próprio, sempre atualizado pelo diário de alterações do NTFS, além de filtros (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, expressões regulares com `re:`) e buscas salvas.
-- **Quatro modos de exibição**: ícones com miniaturas, lista, colunas e galeria, com abas, barra lateral, etiquetas coloridas e modo claro ou escuro.
-- **Pré-visualização** no painel lateral e Quick Look com <kbd>Espaço</kbd>: imagens, vídeo e áudio com som, PDF, Word, Excel e PowerPoint, **código com cores de sintaxe**, **fontes** sem precisar instalá-las e **modelos 3D** (STL e OBJ) que giram conforme você move o mouse.
-- **Arquivos compactados como pastas**: ZIP, 7z, RAR, tar e ISO. ZIP, 7z e tar podem ser editados por dentro; crie ZIP ou 7z com senha AES-256.
-- **Painel duplo** para comparar duas pastas e **sincronizá-las em um passo** (num sentido, no outro, nos dois ou em espelho).
-- **Fila de cópia** com pausa, velocidade e conflitos, e **desfazer** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) para quase tudo.
-- **Localizador de duplicados**, **mapa de uso do disco** e **envio de arquivos de e para o celular** pela rede local com um QR code.
-- **Todos os atalhos de teclado podem ser alterados**, e leitores de tela (Narrador, NVDA) conseguem ler a interface.
+- **Layout do Windows 11**: abas bem no topo, uma **barra de endereços** em que você pode digitar, com suas pastas recentes e sugestões de pastas, e uma **barra de comandos** com Novo, recortar, copiar, colar, renomear, compartilhar, excluir, Classificar e Exibir.
+- **Tamanhos de ícone como no Windows** (de pequenos a extra grandes) e zoom suave com <kbd>Ctrl</kbd> + roda do mouse.
+- **Miniaturas 3D** para glTF/GLB, FBX e 3MF, além de STL e OBJ.
+- **Selos de tipo de arquivo**: cada arquivo mantém seu ícone ou miniatura do Windows, com um pequeno ícone do seu tipo no canto.
 
 A lista completa está em [CHANGELOG.md](../../CHANGELOG.md).
 
-## Capturas de tela
+## Recursos
 
-| | |
-|---|---|
-| ![Lista com pré-visualização](../../docs/capturas/principal.png) **Lista** com o painel de pré-visualização | ![Ícones com miniaturas](../../docs/capturas/iconos.png) **Ícones** com miniaturas |
-| ![Galeria](../../docs/capturas/galeria.png) **Galeria**: uma pré-visualização grande e uma faixa de miniaturas | ![Colunas](../../docs/capturas/columnas.png) **Colunas**, como no Finder |
-| ![Modo escuro com código](../../docs/capturas/oscuro-codigo.png) **Modo escuro** e código colorido | ![Quick Look](../../docs/capturas/vista-rapida-codigo.png) **Quick Look** com <kbd>Espaço</kbd> |
-| ![Modelo 3D](../../docs/capturas/modelo-3d.png) **Modelos 3D** que giram com o mouse | ![Vídeo](../../docs/capturas/video.png) **Vídeo** que você percorre movendo o mouse |
-| ![Comparar](../../docs/capturas/comparar.png) **Painel duplo** comparando duas pastas | ![Sincronizar](../../docs/capturas/sincronizar.png) **Sincronização** em um passo |
-| ![Duplicados](../../docs/capturas/duplicados.png) **Duplicados** por nome, tamanho e conteúdo | ![Mapa do disco](../../docs/capturas/mapa.png) **Mapa de uso do disco** |
-| ![Paleta de comandos](../../docs/capturas/paleta.png) **Paleta de comandos** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Atalhos](../../docs/capturas/atajos.png) **Atalhos configuráveis** |
+### A cara e o jeito do Windows 11
+
+As abas ficam bem no topo, a barra de ferramentas ocupa toda a largura da janela e a barra lateral reúne seus favoritos, as unidades (com uma barra que mostra o quanto estão cheias), a rede e as etiquetas coloridas. Modo claro, modo escuro ou o que o Windows estiver usando.
+
+**Barra de endereços.** Clique no nome da pasta (ou pressione <kbd>Ctrl</kbd>+<kbd>L</kbd>) e digite um caminho. Suas pastas recentes aparecem numa lista e, enquanto você digita, ela sugere as subpastas correspondentes: <kbd>↑</kbd>/<kbd>↓</kbd> para escolher, <kbd>Tab</kbd> para completar, <kbd>Enter</kbd> para ir. Ela também aceita `%VARIABLES%`, caminhos de rede e comandos como `cmd` ou `code .`.
+
+![Barra de endereços com pastas recentes e sugestões](../capturas/barra-direcciones.png)
+
+**Barra de comandos.** Nova pasta ou documento de texto, recortar, copiar, colar, renomear, compartilhar e excluir, além dos menus **Classificar** e **Exibir**. O que você seleciona acrescenta ações próprias, como no Windows: *Definir como plano de fundo da área de trabalho* e *Girar para a esquerda/direita* para imagens, *Extrair tudo* para arquivos compactados.
+
+![Barra de comandos com o menu Classificar](../capturas/barra-comandos.png)
+
+### Quatro jeitos de ver uma pasta
+
+**Lista** com colunas ordenáveis e redimensionáveis e o painel de detalhes à direita.
+
+![Modo lista com o painel de detalhes](../capturas/principal.png)
+
+**Ícones** com miniaturas de verdade: fotos, vídeos, PDF, documentos do Office e modelos 3D. Cada arquivo mantém seu ícone ou miniatura de sempre, com um pequeno selo no canto que mostra o tipo num relance (mais de 1.100 extensões, no estilo do Material Icon Theme).
+
+![Ícones com miniaturas e selos de tipo de arquivo](../capturas/iconos.png)
+
+**Tamanhos de ícone como no Windows**: extra grandes, grandes, médios e pequenos, pelo menu Exibir, ou qualquer tamanho intermediário com <kbd>Ctrl</kbd> + roda do mouse ou com o controle deslizante da barra de status.
+
+![Ícones extra grandes e o menu Exibir](../capturas/tamanos-iconos.png)
+
+**Colunas**, como no Finder do macOS: cada pasta abre na coluna seguinte, e a última mostra a pré-visualização do arquivo.
+
+![Modo colunas com a pré-visualização de um JSON](../capturas/columnas.png)
+
+**Galeria**: uma pré-visualização grande em cima e uma faixa de miniaturas embaixo, para passar as fotos com <kbd>←</kbd> e <kbd>→</kbd>.
+
+![Modo galeria](../capturas/galeria.png)
+
+### Pré-visualização de quase tudo, sem abrir outro app
+
+O painel de detalhes mostra o arquivo, e <kbd>Espaço</kbd> o abre em tamanho grande (Quick Look). Não é preciso instalar nenhum outro programa.
+
+**Modelos 3D** (glTF/GLB, FBX, 3MF, STL e OBJ) giram conforme você passa o mouse sobre eles. Arquivos 3MF do Bambu Studio, PrusaSlicer ou Cura mostram a imagem que trazem.
+
+![Um modelo 3D no painel de detalhes](../capturas/modelo-3d.png)
+
+**PDF** com todas as páginas, além de Word, Excel e PowerPoint.
+
+![Um PDF no painel de detalhes](../capturas/pdf.png)
+
+**Vídeo e áudio** tocam com som; no modo ícones, passar o mouse sobre um vídeo percorre o conteúdo, como no YouTube.
+
+![Um vídeo no painel de detalhes](../capturas/video.png)
+
+**Código com cores de sintaxe** (cerca de 30 linguagens) e texto, no painel ou com <kbd>Espaço</kbd>.
+
+![Quick Look de um arquivo JavaScript](../capturas/vista-rapida-codigo.png)
+
+**Fontes** sem precisar instalá-las, com nome e autor.
+
+![Pré-visualização de uma fonte](../capturas/fuente.png)
+
+### Arquivos compactados abrem como pastas
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) e ISO abrem com um clique duplo e você navega por eles como em qualquer pasta, com miniaturas e pré-visualizações lá dentro. ZIP, 7z e tar podem ser alterados por dentro: colar, renomear, excluir ou adicionar uma pasta. Arquivos com senha pedem a senha uma única vez.
+
+![Dentro de um ZIP, com miniaturas](../capturas/zip.png)
+
+O RAR é lido por um leitor escrito em Rust; não precisa do WinRAR.
+
+![Dentro de um RAR, com a pré-visualização de um código](../capturas/rar.png)
+
+**Compactar** em ZIP ou 7z, com senha AES-256 opcional.
+
+![Compactar três fotos](../capturas/comprimir.png)
+
+### Busca
+
+**Busca instantânea** em unidades inteiras: o Lince mantém seu próprio índice de nomes de arquivo (como o Everything) e o atualiza a partir do diário de alterações do NTFS. Busque nesta pasta, nas subpastas dela ou em todo lugar.
+
+![Resultados da busca](../capturas/buscar.png)
+
+**Busca avançada** com o botão de filtro na caixa de busca (ou <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): tipo, tamanho, data, caminho, texto dentro dos arquivos e expressões regulares, como chips em que você clica ou como palavras que você digita (`tipo:imagen tamaño:>60kb`). Salve uma busca e ela fica na barra lateral.
+
+![Busca avançada com filtros](../capturas/busqueda-avanzada.png)
+
+### Ferramentas
+
+Tudo fica a um clique no menu **Ferramentas** (a chave inglesa), cada uma com uma linha que explica o que faz.
+
+![O menu Ferramentas](../capturas/herramientas.png)
+
+**Painel duplo e comparação.** Duas pastas lado a lado (<kbd>Ctrl</kbd>+<kbd>D</kbd>), para copiar ou mover entre elas. *Comparar* marca o que existe só de um lado ou é diferente.
+
+![Comparando duas pastas](../capturas/comparar.png)
+
+**Sincronizar** em um passo: da esquerda para a direita, da direita para a esquerda, nos dois sentidos ou em espelho. Ele mostra o que será copiado antes de fazer.
+
+![Sincronizar duas pastas](../capturas/sincronizar.png)
+
+**Localizador de duplicados**: arquivos com o mesmo nome, tamanho e conteúdo, agrupados pelo espaço que você recuperaria. Mantenha a cópia mais antiga ou a mais recente e mande o resto para a Lixeira.
+
+![Duplicados](../capturas/duplicados.png)
+
+**Mapa de uso do disco**: retângulos do tamanho do espaço que ocupam, coloridos por tipo, com legenda. Clique numa pasta para entrar nela.
+
+![Mapa de uso do disco](../capturas/mapa.png)
+
+**Tamanho das pastas** sob demanda na lista (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Tamanho das pastas na lista](../capturas/tamanos-carpetas.png)
+
+**Celular pelo Wi-Fi.** Escaneie o QR code com o celular e envie fotos e vídeos para o PC, ou escolha arquivos no PC para baixá-los no celular. Nada passa pela internet e não é preciso nenhum app no celular.
+
+![Receber arquivos do celular](../capturas/telefono.png)
+
+**Etiquetas coloridas** para qualquer arquivo ou pasta, listadas na barra lateral para ver todos os arquivos com uma etiqueta.
+
+![Etiquetas coloridas](../capturas/etiquetas.png)
+
+**Renomeação em lote** (<kbd>F2</kbd> com vários arquivos selecionados): localizar e substituir, adicionar antes ou depois, numerar, com uma pré-visualização de cada nome novo.
+
+![Renomeação em lote](../capturas/renombrar.png)
+
+### Todos os comandos e atalhos
+
+**Paleta de comandos** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, ou <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espaço</kbd> a partir de qualquer app): digite o que você quer fazer.
+
+![Paleta de comandos](../capturas/paleta.png)
+
+**Configurações**: aparência, botões da janela à direita ou à esquerda, ícones de arquivo, modo de exibição padrão, busca, celular e integração com o Windows.
+
+![Configurações](../capturas/ajustes.png)
+
+**Todos os atalhos de teclado podem ser alterados**, e um comando pode ter vários.
+
+![Atalhos de teclado](../capturas/atajos.png)
+
+### Modo escuro
+
+![Modo escuro](../capturas/oscuro.png)
+
+### E mais
+
+- **Desfazer e refazer** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) para copiar, mover, renomear, excluir, novas pastas e arquivos compactados.
+- **Fila de cópia** com pausa, velocidade e tratamento de conflitos.
+- **Abas** que você pode fixar, renomear e reordenar, e voltar e avançar com os botões laterais do mouse.
+- **Rede**: os computadores da sua rede e as pastas compartilhadas, ou conecte-se a `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **O menu de contexto completo do Windows** (7-Zip, Git, antivírus, "Enviar para"…) e arrastar e soltar com qualquer outro app.
+- **Integração com o Windows** (opcional): "Abrir no Lince" no menu de contexto, <kbd>Win</kbd>+<kbd>E</kbd> e abrir todas as pastas com o Lince Explorer. Ele só mexe em `HKEY_CURRENT_USER` e tudo é desfeito nas Configurações.
+- **Sempre pronto**: fechar a janela a mantém oculta usando pouquíssima memória, então ela abre de novo quase na hora.
+- **Leitores de tela** (Narrador, NVDA) conseguem ler a interface.
 
 ## Quão rápido
 
@@ -151,22 +284,10 @@ Janela / pronto / memória (o valor do Gerenciador de Tarefas). O índice das un
 
 </details>
 
-## O que ele faz
-
-- **Navegação.** Abas que você pode fixar, renomear e reordenar, voltar e avançar com os botões laterais do mouse, painel duplo, ícones, lista, colunas
-  e galeria, painel de pré-visualização, etiquetas coloridas, "Este Computador", a Lixeira e compartilhamentos de rede.
-- **Busca.** Um índice de nomes das suas unidades (como o Everything), sempre atualizado pelo diário do NTFS, com filtros por tipo, tamanho,
-  data, caminho, conteúdo e expressões regulares, e buscas salvas na barra lateral.
-- **Arquivos.** Desfazer e refazer, renomeação em lote com pré-visualização, tamanho de pastas sob demanda, o menu de contexto completo do Windows, arrastar e soltar com
-  qualquer outro app e uma fila de cópia com pausa e tratamento de conflitos.
-- **Arquivos compactados.** ZIP, 7z, RAR, tar e ISO abrem como pastas; ZIP, 7z e tar podem ser editados por dentro.
-- **Ferramentas.** Comparar e sincronizar duas pastas, encontrar duplicados, um mapa de uso do disco e enviar arquivos de e para o celular pelo Wi-Fi.
-- **Windows.** Opcionalmente, "Abrir no Lince" no menu de contexto, <kbd>Win</kbd>+<kbd>E</kbd> e abrir todas as pastas com o Lince
-  Explorer. Ele só mexe em `HKEY_CURRENT_USER` e tudo é desfeito nas Configurações.
-- **Segundo plano.** Fechar a janela a mantém oculta usando pouquíssima memória, então ela abre de novo quase na hora.
+## Teclado
 
 <details>
-<summary><b>Teclado</b></summary>
+<summary><b>Mostrar todos os atalhos</b></summary>
 
 Todos os atalhos podem ser alterados em Configurações › Atalhos.
 

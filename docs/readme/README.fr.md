@@ -64,32 +64,165 @@
 > La première fois, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur », car l'application n'est pas encore signée : cliquez sur
 > **Informations complémentaires**, puis sur **Exécuter quand même**.
 
-## Nouveautés de la 0.1.0
+## Nouveautés de la 0.1.9
 
-La première version publique :
-
-- **Recherche instantanée** sur des disques entiers grâce à son propre index de noms, tenu à jour par le journal des modifications NTFS, avec des filtres (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, expressions régulières avec `re:`) et des recherches enregistrées.
-- **Quatre affichages** : icônes avec miniatures, liste, colonnes et galerie, avec onglets, barre latérale, étiquettes de couleur et mode clair ou sombre.
-- **Aperçu** dans le volet latéral et Coup d'œil avec <kbd>Espace</kbd> : images, vidéo et audio avec le son, PDF, Word, Excel et PowerPoint, **code avec coloration syntaxique**, **polices** sans les installer et **modèles 3D** (STL et OBJ) qui tournent quand vous bougez la souris.
-- **Archives comme des dossiers** : ZIP, 7z, RAR, tar et ISO. Les ZIP, 7z et tar sont modifiables de l'intérieur ; créez des ZIP ou 7z protégés par mot de passe AES-256.
-- **Double volet** pour comparer deux dossiers et **les synchroniser en une étape** (dans un sens, dans l'autre, dans les deux ou en miroir).
-- **File de copie** avec pause, vitesse et gestion des conflits, et **annulation** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) pour presque tout.
-- **Recherche de doublons**, **carte d'occupation du disque** et **envoi de fichiers vers et depuis votre téléphone** sur le réseau local via un QR code.
-- **Tous les raccourcis clavier sont modifiables**, et les lecteurs d'écran (Narrateur, NVDA) peuvent lire l'interface.
+- **Disposition Windows 11** : les onglets tout en haut, une **barre d'adresse** dans laquelle vous pouvez taper, avec vos dossiers récents et des suggestions de dossiers, et une **barre de commandes** avec Nouveau, couper, copier, coller, renommer, partager, supprimer, Trier et Affichage.
+- **Tailles d'icônes comme dans Windows** (de petites à très grandes), et un zoom fluide avec <kbd>Ctrl</kbd> + molette de la souris.
+- **Miniatures 3D** pour glTF/GLB, FBX et 3MF, en plus de STL et OBJ.
+- **Badges de type de fichier** : chaque fichier garde son icône ou sa miniature Windows, avec une petite icône de son type dans le coin.
 
 La liste complète se trouve dans [CHANGELOG.md](../../CHANGELOG.md).
 
-## Captures d'écran
+## Fonctionnalités
 
-| | |
-|---|---|
-| ![Liste avec aperçu](../../docs/capturas/principal.png) **Liste** avec le volet d'aperçu | ![Icônes avec miniatures](../../docs/capturas/iconos.png) **Icônes** avec miniatures |
-| ![Galerie](../../docs/capturas/galeria.png) **Galerie** : un grand aperçu et une bande de miniatures | ![Colonnes](../../docs/capturas/columnas.png) **Colonnes**, comme dans le Finder |
-| ![Mode sombre avec du code](../../docs/capturas/oscuro-codigo.png) **Mode sombre** et code en couleurs | ![Coup d'œil](../../docs/capturas/vista-rapida-codigo.png) **Coup d'œil** avec <kbd>Espace</kbd> |
-| ![Modèle 3D](../../docs/capturas/modelo-3d.png) **Modèles 3D** qui tournent avec la souris | ![Vidéo](../../docs/capturas/video.png) **Vidéo** que l'on parcourt en bougeant la souris |
-| ![Comparer](../../docs/capturas/comparar.png) **Double volet** comparant deux dossiers | ![Synchroniser](../../docs/capturas/sincronizar.png) **Synchronisation** en une étape |
-| ![Doublons](../../docs/capturas/duplicados.png) **Doublons** par nom, taille et contenu | ![Carte du disque](../../docs/capturas/mapa.png) **Carte d'occupation du disque** |
-| ![Palette de commandes](../../docs/capturas/paleta.png) **Palette de commandes** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Raccourcis](../../docs/capturas/atajos.png) **Raccourcis configurables** |
+### L'allure et le confort de Windows 11
+
+Les onglets sont tout en haut, la barre d'outils occupe toute la largeur de la fenêtre et la barre latérale regroupe vos favoris, vos disques (avec une barre qui indique leur taux de remplissage), le réseau et les étiquettes de couleur. Mode clair, mode sombre ou celui de Windows.
+
+**Barre d'adresse.** Cliquez sur le nom du dossier (ou appuyez sur <kbd>Ctrl</kbd>+<kbd>L</kbd>) et tapez un chemin. Vos dossiers récents s'affichent et, au fil de la frappe, elle suggère les sous-dossiers correspondants : <kbd>↑</kbd>/<kbd>↓</kbd> pour choisir, <kbd>Tab</kbd> pour compléter, <kbd>Entrée</kbd> pour y aller. Elle accepte aussi les `%VARIABLES%`, les chemins réseau et des commandes comme `cmd` ou `code .`.
+
+![Barre d'adresse avec les dossiers récents et des suggestions](../capturas/barra-direcciones.png)
+
+**Barre de commandes.** Nouveau dossier ou document texte, couper, copier, coller, renommer, partager et supprimer, plus les menus **Trier** et **Affichage**. La sélection ajoute ses propres actions, comme dans Windows : *Choisir comme arrière-plan du Bureau* et *Faire pivoter à gauche/à droite* pour les images, *Extraire tout* pour les archives.
+
+![Barre de commandes avec le menu Trier](../capturas/barra-comandos.png)
+
+### Quatre façons d'afficher un dossier
+
+**Liste** avec des colonnes triables et redimensionnables, et le volet de détails à droite.
+
+![Affichage liste avec le volet de détails](../capturas/principal.png)
+
+**Icônes** avec de vraies miniatures : photos, vidéos, PDF, documents Office et modèles 3D. Chaque fichier garde son icône ou sa miniature habituelle, avec un petit badge dans le coin qui indique son type d'un coup d'œil (plus de 1 100 extensions, dans le style de Material Icon Theme).
+
+![Icônes avec miniatures et badges de type de fichier](../capturas/iconos.png)
+
+**Tailles d'icônes comme dans Windows** : très grandes, grandes, moyennes et petites, depuis le menu Affichage, ou n'importe quelle taille intermédiaire avec <kbd>Ctrl</kbd> + molette de la souris ou le curseur de la barre d'état.
+
+![Très grandes icônes et le menu Affichage](../capturas/tamanos-iconos.png)
+
+**Colonnes**, comme dans le Finder de macOS : chaque dossier s'ouvre dans la colonne suivante, et la dernière affiche l'aperçu du fichier.
+
+![Affichage en colonnes avec l'aperçu d'un JSON](../capturas/columnas.png)
+
+**Galerie** : un grand aperçu en haut et une bande de miniatures en dessous, pour parcourir les photos avec <kbd>←</kbd> et <kbd>→</kbd>.
+
+![Affichage galerie](../capturas/galeria.png)
+
+### Un aperçu de presque tout, sans ouvrir une autre appli
+
+Le volet de détails affiche le fichier, et <kbd>Espace</kbd> l'ouvre en grand (Coup d'œil). Aucun autre programme n'a besoin d'être installé.
+
+**Modèles 3D** (glTF/GLB, FBX, 3MF, STL et OBJ) qui tournent quand vous passez la souris dessus. Les fichiers 3MF de Bambu Studio, PrusaSlicer ou Cura affichent l'image qu'ils contiennent.
+
+![Un modèle 3D dans le volet de détails](../capturas/modelo-3d.png)
+
+**PDF** avec toutes les pages, ainsi que Word, Excel et PowerPoint.
+
+![Un PDF dans le volet de détails](../capturas/pdf.png)
+
+**Vidéo et audio** se lisent avec le son ; dans l'affichage icônes, passer la souris sur une vidéo la fait défiler, comme sur YouTube.
+
+![Une vidéo dans le volet de détails](../capturas/video.png)
+
+**Code avec coloration syntaxique** (une trentaine de langages) et texte, dans le volet ou avec <kbd>Espace</kbd>.
+
+![Coup d'œil sur un fichier JavaScript](../capturas/vista-rapida-codigo.png)
+
+**Polices** sans les installer, avec leur nom et leur auteur.
+
+![Aperçu d'une police](../capturas/fuente.png)
+
+### Les archives s'ouvrent comme des dossiers
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) et ISO s'ouvrent d'un double clic et se parcourent comme n'importe quel dossier, avec miniatures et aperçus à l'intérieur. Les ZIP, 7z et tar sont modifiables de l'intérieur : coller, renommer, supprimer ou ajouter un dossier. Les archives protégées par mot de passe ne le demandent qu'une fois.
+
+![Dans un ZIP, avec des miniatures](../capturas/zip.png)
+
+Les RAR sont lus par un lecteur écrit en Rust ; WinRAR n'est pas nécessaire.
+
+![Dans un RAR, avec l'aperçu d'un code](../capturas/rar.png)
+
+**Compresser** en ZIP ou 7z, avec un mot de passe AES-256 en option.
+
+![Compresser trois photos](../capturas/comprimir.png)
+
+### Recherche
+
+**Recherche instantanée** sur des disques entiers : Lince tient son propre index des noms de fichiers (comme Everything) et le met à jour à partir du journal des modifications NTFS. Cherchez dans ce dossier, dans ses sous-dossiers ou partout.
+
+![Résultats de recherche](../capturas/buscar.png)
+
+**Recherche avancée** avec le bouton de filtre de la zone de recherche (ou <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F</kbd>) : type, taille, date, chemin, texte contenu dans les fichiers et expressions régulières, sous forme de pastilles à cliquer ou de mots à taper (`tipo:imagen tamaño:>60kb`). Enregistrez une recherche et elle reste dans la barre latérale.
+
+![Recherche avancée avec des filtres](../capturas/busqueda-avanzada.png)
+
+### Outils
+
+Tout est à un clic dans le menu **Outils** (la clé à molette), chacun avec une ligne qui explique ce qu'il fait.
+
+![Le menu Outils](../capturas/herramientas.png)
+
+**Double volet et comparaison.** Deux dossiers côte à côte (<kbd>Ctrl</kbd>+<kbd>D</kbd>), pour copier ou déplacer de l'un à l'autre. *Comparer* signale ce qui n'existe que d'un côté ou ce qui diffère.
+
+![Comparaison de deux dossiers](../capturas/comparar.png)
+
+**Synchroniser** en une étape : de gauche à droite, de droite à gauche, dans les deux sens ou en miroir. Ce qui va être copié est affiché avant de le faire.
+
+![Synchroniser deux dossiers](../capturas/sincronizar.png)
+
+**Recherche de doublons** : les fichiers de même nom, même taille et même contenu, regroupés selon l'espace que vous récupéreriez. Gardez la copie la plus ancienne ou la plus récente et envoyez le reste à la Corbeille.
+
+![Doublons](../capturas/duplicados.png)
+
+**Carte d'occupation du disque** : des rectangles aussi grands que la place qu'ils occupent, colorés par type, avec une légende. Cliquez sur un dossier pour y entrer.
+
+![Carte d'occupation du disque](../capturas/mapa.png)
+
+**Taille des dossiers** à la demande dans la liste (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd>).
+
+![Taille des dossiers dans la liste](../capturas/tamanos-carpetas.png)
+
+**Téléphone en Wi-Fi.** Scannez le QR code avec votre téléphone et envoyez des photos et des vidéos vers le PC, ou choisissez des fichiers sur le PC pour les télécharger sur le téléphone. Rien ne passe par Internet et aucune appli n'est nécessaire sur le téléphone.
+
+![Recevoir des fichiers depuis le téléphone](../capturas/telefono.png)
+
+**Étiquettes de couleur** pour n'importe quel fichier ou dossier, listées dans la barre latérale pour voir tous les fichiers portant une étiquette.
+
+![Étiquettes de couleur](../capturas/etiquetas.png)
+
+**Renommage par lot** (<kbd>F2</kbd> avec plusieurs fichiers sélectionnés) : rechercher et remplacer, ajouter avant ou après, numéroter, avec un aperçu de chaque nouveau nom.
+
+![Renommage par lot](../capturas/renombrar.png)
+
+### Toutes les commandes et tous les raccourcis
+
+**Palette de commandes** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, ou <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> depuis n'importe quelle appli) : tapez ce que vous voulez faire.
+
+![Palette de commandes](../capturas/paleta.png)
+
+**Paramètres** : apparence, boutons de la fenêtre à droite ou à gauche, icônes de fichiers, affichage par défaut, recherche, téléphone et intégration à Windows.
+
+![Paramètres](../capturas/ajustes.png)
+
+**Tous les raccourcis clavier sont modifiables**, et une même commande peut en avoir plusieurs.
+
+![Raccourcis clavier](../capturas/atajos.png)
+
+### Mode sombre
+
+![Mode sombre](../capturas/oscuro.png)
+
+### Et aussi
+
+- **Annuler et rétablir** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) pour la copie, le déplacement, le renommage, la suppression, les nouveaux dossiers et les archives.
+- **File de copie** avec pause, vitesse et gestion des conflits.
+- **Onglets** que l'on peut épingler, renommer et réordonner, et précédent et suivant avec les boutons latéraux de la souris.
+- **Réseau** : les ordinateurs de votre réseau et leurs dossiers partagés, ou connectez-vous à `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Le menu contextuel complet de Windows** (7-Zip, Git, antivirus, « Envoyer vers »…) et le glisser-déposer avec n'importe quelle autre appli.
+- **Intégration à Windows** (en option) : « Ouvrir dans Lince » dans le menu contextuel, <kbd>Win</kbd>+<kbd>E</kbd>, et l'ouverture de tous les dossiers avec Lince Explorer. Il ne touche qu'à `HKEY_CURRENT_USER` et tout s'annule depuis les Paramètres.
+- **Toujours prêt** : fermer la fenêtre la garde masquée avec très peu de mémoire, si bien qu'elle se rouvre presque instantanément.
+- **Les lecteurs d'écran** (Narrateur, NVDA) peuvent lire l'interface.
 
 ## Quelle vitesse
 
@@ -151,22 +284,10 @@ Fenêtre / prêt / mémoire (la valeur du Gestionnaire des tâches). L'index des
 
 </details>
 
-## Ce qu'il fait
-
-- **Navigation.** Onglets que l'on peut épingler, renommer et réordonner, précédent et suivant avec les boutons latéraux de la souris, double volet, icônes, liste, colonnes
-  et galerie, volet d'aperçu, étiquettes de couleur, « Ce PC », la Corbeille et les partages réseau.
-- **Recherche.** Un index des noms de vos disques (comme Everything), tenu à jour par le journal NTFS, avec des filtres par type, taille,
-  date, chemin, contenu et expressions régulières, et des recherches enregistrées dans la barre latérale.
-- **Fichiers.** Annuler et rétablir, renommage par lot avec aperçu, taille des dossiers à la demande, le menu contextuel complet de Windows, glisser-déposer avec
-  n'importe quelle autre appli, et une file de copie avec pause et gestion des conflits.
-- **Archives.** ZIP, 7z, RAR, tar et ISO s'ouvrent comme des dossiers ; les ZIP, 7z et tar sont modifiables de l'intérieur.
-- **Outils.** Comparer et synchroniser deux dossiers, trouver les doublons, une carte d'occupation du disque, et envoyer des fichiers vers et depuis votre téléphone en Wi-Fi.
-- **Windows.** En option, « Ouvrir dans Lince » dans le menu contextuel, <kbd>Win</kbd>+<kbd>E</kbd>, et l'ouverture de tous les dossiers avec Lince
-  Explorer. Il ne touche qu'à `HKEY_CURRENT_USER` et tout s'annule depuis les Paramètres.
-- **Arrière-plan.** Fermer la fenêtre la garde masquée avec très peu de mémoire, si bien qu'elle se rouvre presque instantanément.
+## Clavier
 
 <details>
-<summary><b>Clavier</b></summary>
+<summary><b>Afficher tous les raccourcis</b></summary>
 
 Tous les raccourcis sont modifiables dans Paramètres › Raccourcis.
 

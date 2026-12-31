@@ -64,32 +64,165 @@
 > Windows SmartScreen may say "Windows protected your PC" the first time, because the app isn't code-signed yet: click
 > **More info**, then **Run anyway**.
 
-## What's new in 0.1.0
+## What's new in 0.1.9
 
-The first public release:
-
-- **Instant search** across whole drives with its own name index, kept up to date with the NTFS change journal, plus filters (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, `re:` regular expressions) and saved searches.
-- **Four views**: icons with thumbnails, list, columns and gallery, with tabs, a sidebar, colour tags and light or dark mode.
-- **Preview** in the side panel and Quick Look on <kbd>Space</kbd>: pictures, video and audio with sound, PDF, Word, Excel and PowerPoint, **code with syntax colours**, **fonts** without installing them and **3D models** (STL and OBJ) that turn as you move the mouse.
-- **Archives as folders**: ZIP, 7z, RAR, tar and ISO. ZIP, 7z and tar can be edited inside; create ZIP or 7z with AES-256 passwords.
-- **Dual pane** to compare two folders and **sync them in one step** (one way, the other way, both ways or mirror).
-- **Copy queue** with pause, speed and conflicts, and **undo** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) for almost everything.
-- **Duplicate finder**, **disk usage map** and **send files to and from your phone** over the local network with a QR code.
-- **Every keyboard shortcut can be changed**, and screen readers (Narrator, NVDA) can read the interface.
+- **Windows 11 layout**: tabs at the very top, an **address bar** you can type in with your recent folders and folder suggestions, and a **command bar** with New, cut, copy, paste, rename, share, delete, Sort and View.
+- **Icon sizes like Windows** (small to extra large), and smooth zoom with <kbd>Ctrl</kbd> + mouse wheel.
+- **3D thumbnails** for glTF/GLB, FBX and 3MF, besides STL and OBJ.
+- **File-type badges**: every file keeps its Windows icon or thumbnail, with a small icon of its type in the corner.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 
-## Screenshots
+## Features
 
-| | |
-|---|---|
-| ![List with preview](docs/capturas/principal.png) **List** with the preview pane | ![Icons with thumbnails](docs/capturas/iconos.png) **Icons** with thumbnails |
-| ![Gallery](docs/capturas/galeria.png) **Gallery**: a big preview and a strip of thumbnails | ![Columns](docs/capturas/columnas.png) **Columns**, like the Finder |
-| ![Dark mode with code](docs/capturas/oscuro-codigo.png) **Dark mode** and code with colours | ![Quick Look](docs/capturas/vista-rapida-codigo.png) **Quick Look** on <kbd>Space</kbd> |
-| ![3D model](docs/capturas/modelo-3d.png) **3D models** that turn with the mouse | ![Video](docs/capturas/video.png) **Video** you scrub by moving the mouse |
-| ![Compare](docs/capturas/comparar.png) **Dual pane** comparing two folders | ![Sync](docs/capturas/sincronizar.png) **Sync** in one step |
-| ![Duplicates](docs/capturas/duplicados.png) **Duplicates** by name, size and content | ![Disk map](docs/capturas/mapa.png) **Disk usage map** |
-| ![Command palette](docs/capturas/paleta.png) **Command palette** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Shortcuts](docs/capturas/atajos.png) **Configurable shortcuts** |
+### Looks and feels like Windows 11
+
+Tabs sit at the very top, the toolbar spans the window and the sidebar holds your favourites, drives (with a bar showing how full they are), network and colour tags. Light mode, dark mode or whatever Windows uses.
+
+**Address bar.** Click the folder name (or press <kbd>Ctrl</kbd>+<kbd>L</kbd>) and type a path. Your recent folders drop down, and as you type it suggests the subfolders that match: <kbd>↑</kbd>/<kbd>↓</kbd> to pick, <kbd>Tab</kbd> to complete, <kbd>Enter</kbd> to go. It also takes `%VARIABLES%`, network paths and commands like `cmd` or `code .`.
+
+![Address bar with recent folders and suggestions](docs/capturas/barra-direcciones.png)
+
+**Command bar.** New folder or text document, cut, copy, paste, rename, share and delete, plus **Sort** and **View** menus. What you select adds its own actions, like Windows: *Set as desktop background* and *Rotate left/right* for pictures, *Extract all* for archives.
+
+![Command bar with the Sort menu](docs/capturas/barra-comandos.png)
+
+### Four ways to see a folder
+
+**List** with sortable, resizable columns and the details pane on the right.
+
+![List view with the details pane](docs/capturas/principal.png)
+
+**Icons** with real thumbnails: photos, videos, PDF, Office documents and 3D models. Every file keeps its usual icon or thumbnail, with a small badge in the corner that tells you its type at a glance (over 1,100 extensions, in the style of Material Icon Theme).
+
+![Icons with thumbnails and file-type badges](docs/capturas/iconos.png)
+
+**Icon sizes like Windows**: extra large, large, medium and small, from the View menu, or any size in between with <kbd>Ctrl</kbd> + mouse wheel or the slider in the status bar.
+
+![Extra large icons and the View menu](docs/capturas/tamanos-iconos.png)
+
+**Columns**, like the macOS Finder: each folder opens in the next column, and the last one previews the file.
+
+![Columns view with a JSON preview](docs/capturas/columnas.png)
+
+**Gallery**: a big preview on top and a strip of thumbnails below, to go through photos with <kbd>←</kbd> and <kbd>→</kbd>.
+
+![Gallery view](docs/capturas/galeria.png)
+
+### Preview almost anything, without opening another app
+
+The details pane shows the file, and <kbd>Space</kbd> opens it big (Quick Look). No other program needs to be installed.
+
+**3D models** (glTF/GLB, FBX, 3MF, STL and OBJ) turn as you move the mouse over them. 3MF files from Bambu Studio, PrusaSlicer or Cura show the picture they carry.
+
+![A 3D model in the details pane](docs/capturas/modelo-3d.png)
+
+**PDF** with every page, plus Word, Excel and PowerPoint.
+
+![A PDF in the details pane](docs/capturas/pdf.png)
+
+**Video and audio** play with sound; in the icons view, moving the mouse over a video scrubs through it, like on YouTube.
+
+![A video in the details pane](docs/capturas/video.png)
+
+**Code with syntax colours** (about 30 languages) and text, in the pane or with <kbd>Space</kbd>.
+
+![Quick Look on a JavaScript file](docs/capturas/vista-rapida-codigo.png)
+
+**Fonts** without installing them, with their name and author.
+
+![A font preview](docs/capturas/fuente.png)
+
+### Archives open like folders
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) and ISO open with a double click and you browse them like any folder, with thumbnails and previews inside. ZIP, 7z and tar can be changed inside: paste, rename, delete or add a folder. Archives with a password ask for it once.
+
+![Inside a ZIP, with thumbnails](docs/capturas/zip.png)
+
+RAR is read by a reader written in Rust; no WinRAR needed.
+
+![Inside a RAR, with a code preview](docs/capturas/rar.png)
+
+**Compress** to ZIP or 7z, with an optional AES-256 password.
+
+![Compress three photos](docs/capturas/comprimir.png)
+
+### Search
+
+**Instant search** across whole drives: Lince keeps its own index of file names (like Everything) and updates it from the NTFS change journal. Search in this folder, in its subfolders or everywhere.
+
+![Search results](docs/capturas/buscar.png)
+
+**Advanced search** with the filter button in the search box (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): type, size, date, path, text inside files and regular expressions, as chips you click or as words you type (`tipo:imagen tamaño:>60kb`). Save a search and it stays in the sidebar.
+
+![Advanced search with filters](docs/capturas/busqueda-avanzada.png)
+
+### Tools
+
+Everything is one click away in the **Tools** menu (the wrench), each with a line that says what it does.
+
+![The Tools menu](docs/capturas/herramientas.png)
+
+**Dual pane and compare.** Two folders side by side (<kbd>Ctrl</kbd>+<kbd>D</kbd>), to copy or move between them. *Compare* marks what is only on one side or different.
+
+![Comparing two folders](docs/capturas/comparar.png)
+
+**Sync** in one step: left to right, right to left, both ways, or a mirror. It shows what will be copied before doing it.
+
+![Sync two folders](docs/capturas/sincronizar.png)
+
+**Duplicate finder**: files with the same name, size and content, grouped by the space you would get back. Keep the oldest or the newest copy and send the rest to the Recycle Bin.
+
+![Duplicates](docs/capturas/duplicados.png)
+
+**Disk usage map**: rectangles as big as what they take, coloured by type, with a legend. Click a folder to go in.
+
+![Disk usage map](docs/capturas/mapa.png)
+
+**Folder sizes** on demand in the list (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Folder sizes in the list](docs/capturas/tamanos-carpetas.png)
+
+**Phone over Wi-Fi.** Scan the QR code with your phone and send photos and videos to the PC, or pick files on the PC to download them on the phone. Nothing goes through the internet and no app is needed on the phone.
+
+![Receive files from the phone](docs/capturas/telefono.png)
+
+**Colour tags** for any file or folder, listed in the sidebar to see all files with a tag.
+
+![Colour tags](docs/capturas/etiquetas.png)
+
+**Bulk rename** (<kbd>F2</kbd> with several files selected): find and replace, add before or after, number, with a preview of every new name.
+
+![Bulk rename](docs/capturas/renombrar.png)
+
+### Every command and shortcut
+
+**Command palette** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> from any app): type what you want to do.
+
+![Command palette](docs/capturas/paleta.png)
+
+**Settings**: appearance, window buttons on the right or the left, file icons, default view, search, phone and Windows integration.
+
+![Settings](docs/capturas/ajustes.png)
+
+**Every keyboard shortcut can be changed**, and one command can have several.
+
+![Keyboard shortcuts](docs/capturas/atajos.png)
+
+### Dark mode
+
+![Dark mode](docs/capturas/oscuro.png)
+
+### And also
+
+- **Undo and redo** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) for copy, move, rename, delete, new folders and archives.
+- **Copy queue** with pause, speed and conflict handling.
+- **Tabs** you can pin, rename and reorder, and back and forward with the mouse's side buttons.
+- **Network**: computers on your network and shared folders, or connect to `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **The full Windows context menu** (7-Zip, Git, antivirus, "Send to"…) and drag and drop with every other app.
+- **Windows integration** (optional): "Open in Lince" in the context menu, <kbd>Win</kbd>+<kbd>E</kbd>, and opening every folder with Lince Explorer. It only touches `HKEY_CURRENT_USER` and is undone from Settings.
+- **Always ready**: closing the window keeps it hidden with very little memory, so it opens again almost instantly.
+- **Screen readers** (Narrator, NVDA) can read the interface.
 
 ## How fast
 
@@ -151,22 +284,10 @@ Window / ready / memory (Task Manager's figure). The drive index is not loaded d
 
 </details>
 
-## What it does
-
-- **Browsing.** Tabs you can pin, rename and reorder, back and forward with the mouse's side buttons, dual pane, icons, list, columns
-  and gallery, a preview pane, colour tags, "This PC", the Recycle Bin and network shares.
-- **Search.** A name index of your drives (like Everything), kept up to date with the NTFS journal, with filters for type, size,
-  date, path, content and regular expressions, and saved searches in the sidebar.
-- **Files.** Undo and redo, bulk rename with a preview, folder sizes on demand, the full Windows context menu, drag and drop with
-  every other app, and a copy queue with pause and conflict handling.
-- **Archives.** ZIP, 7z, RAR, tar and ISO open like folders; ZIP, 7z and tar can be edited inside.
-- **Tools.** Compare and sync two folders, find duplicates, a disk usage map, and send files to and from your phone over Wi-Fi.
-- **Windows.** Optionally "Open in Lince" in the context menu, <kbd>Win</kbd>+<kbd>E</kbd>, and opening every folder with Lince
-  Explorer. It only touches `HKEY_CURRENT_USER` and is undone from Settings.
-- **Background.** Closing the window keeps it hidden with very little memory, so it opens again almost instantly.
+## Keyboard
 
 <details>
-<summary><b>Keyboard</b></summary>
+<summary><b>Show all shortcuts</b></summary>
 
 Every shortcut can be changed in Settings › Shortcuts.
 

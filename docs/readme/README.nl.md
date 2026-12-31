@@ -64,32 +64,165 @@
 > Windows SmartScreen kan de eerste keer "Uw pc is beveiligd door Windows" melden, omdat de app nog niet ondertekend is: klik op
 > **Meer informatie** en daarna op **Toch uitvoeren**.
 
-## Nieuw in 0.1.0
+## Nieuw in 0.1.9
 
-De eerste openbare versie:
-
-- **Direct zoeken** op complete schijven met een eigen naamindex, bijgehouden via het NTFS-wijzigingslogboek, plus filters (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, reguliere expressies met `re:`) en opgeslagen zoekopdrachten.
-- **Vier weergaven**: pictogrammen met miniaturen, lijst, kolommen en galerij, met tabbladen, een zijbalk, kleurlabels en een lichte of donkere modus.
-- **Voorbeeld** in het zijpaneel en Quick Look met <kbd>Spatiebalk</kbd>: afbeeldingen, video en audio met geluid, PDF, Word, Excel en PowerPoint, **code met syntaxiskleuren**, **lettertypen** zonder ze te installeren en **3D-modellen** (STL en OBJ) die meedraaien als je de muis beweegt.
-- **Archieven als mappen**: ZIP, 7z, RAR, tar en ISO. ZIP, 7z en tar kun je van binnenuit bewerken; maak ZIP of 7z met AES-256-wachtwoord.
-- **Twee panelen** om twee mappen te vergelijken en **in één stap te synchroniseren** (de ene kant op, de andere kant op, beide kanten op of als spiegel).
-- **Kopieerwachtrij** met pauze, snelheid en conflicten, en **ongedaan maken** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) voor bijna alles.
-- **Duplicatenzoeker**, **schijfgebruikkaart** en **bestanden van en naar je telefoon sturen** via het lokale netwerk met een QR-code.
-- **Elke sneltoets is aan te passen**, en schermlezers (Verteller, NVDA) kunnen de interface voorlezen.
+- **Windows 11-indeling**: tabbladen helemaal bovenaan, een **adresbalk** waarin je kunt typen, met je recente mappen en mapsuggesties, en een **opdrachtbalk** met Nieuw, knippen, kopiëren, plakken, naam wijzigen, delen, verwijderen, Sorteren en Weergave.
+- **Pictogramgroottes zoals in Windows** (van klein tot extra groot), en vloeiend zoomen met <kbd>Ctrl</kbd> + muiswiel.
+- **3D-miniaturen** voor glTF/GLB, FBX en 3MF, naast STL en OBJ.
+- **Bestandstype-badges**: elk bestand houdt zijn Windows-pictogram of miniatuur, met een klein pictogram van het type in de hoek.
 
 De volledige lijst staat in [CHANGELOG.md](../../CHANGELOG.md).
 
-## Schermafbeeldingen
+## Functies
 
-| | |
-|---|---|
-| ![Lijst met voorbeeld](../../docs/capturas/principal.png) **Lijst** met het voorbeeldpaneel | ![Pictogrammen met miniaturen](../../docs/capturas/iconos.png) **Pictogrammen** met miniaturen |
-| ![Galerij](../../docs/capturas/galeria.png) **Galerij**: een groot voorbeeld en een strook miniaturen | ![Kolommen](../../docs/capturas/columnas.png) **Kolommen**, zoals in de Finder |
-| ![Donkere modus met code](../../docs/capturas/oscuro-codigo.png) **Donkere modus** en code in kleur | ![Quick Look](../../docs/capturas/vista-rapida-codigo.png) **Quick Look** met <kbd>Spatiebalk</kbd> |
-| ![3D-model](../../docs/capturas/modelo-3d.png) **3D-modellen** die met de muis meedraaien | ![Video](../../docs/capturas/video.png) **Video** die je doorloopt door de muis te bewegen |
-| ![Vergelijken](../../docs/capturas/comparar.png) **Twee panelen** die twee mappen vergelijken | ![Synchroniseren](../../docs/capturas/sincronizar.png) **Synchroniseren** in één stap |
-| ![Duplicaten](../../docs/capturas/duplicados.png) **Duplicaten** op naam, grootte en inhoud | ![Schijfkaart](../../docs/capturas/mapa.png) **Schijfgebruikkaart** |
-| ![Opdrachtpalet](../../docs/capturas/paleta.png) **Opdrachtpalet** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Sneltoetsen](../../docs/capturas/atajos.png) **Instelbare sneltoetsen** |
+### Ziet eruit en voelt aan als Windows 11
+
+De tabbladen staan helemaal bovenaan, de werkbalk loopt over de hele breedte van het venster en de zijbalk bevat je favorieten, schijven (met een balk die laat zien hoe vol ze zijn), het netwerk en kleurlabels. Lichte modus, donkere modus of wat Windows gebruikt.
+
+**Adresbalk.** Klik op de mapnaam (of druk op <kbd>Ctrl</kbd>+<kbd>L</kbd>) en typ een pad. Je recente mappen klappen uit, en terwijl je typt stelt de balk passende submappen voor: <kbd>↑</kbd>/<kbd>↓</kbd> om te kiezen, <kbd>Tab</kbd> om aan te vullen, <kbd>Enter</kbd> om erheen te gaan. Hij accepteert ook `%VARIABLES%`, netwerkpaden en opdrachten zoals `cmd` of `code .`.
+
+![Adresbalk met recente mappen en suggesties](../capturas/barra-direcciones.png)
+
+**Opdrachtbalk.** Nieuwe map of tekstdocument, knippen, kopiëren, plakken, naam wijzigen, delen en verwijderen, plus de menu's **Sorteren** en **Weergave**. Wat je selecteert voegt eigen acties toe, net als in Windows: *Als bureaubladachtergrond instellen* en *Linksom/rechtsom draaien* voor afbeeldingen, *Alles uitpakken* voor archieven.
+
+![Opdrachtbalk met het menu Sorteren](../capturas/barra-comandos.png)
+
+### Vier manieren om een map te bekijken
+
+**Lijst** met sorteerbare kolommen waarvan je de breedte kunt aanpassen, en het detailvenster rechts.
+
+![Lijstweergave met het detailvenster](../capturas/principal.png)
+
+**Pictogrammen** met echte miniaturen: foto's, video's, PDF, Office-documenten en 3D-modellen. Elk bestand houdt zijn gewone pictogram of miniatuur, met een kleine badge in de hoek die in één oogopslag het type laat zien (meer dan 1.100 extensies, in de stijl van Material Icon Theme).
+
+![Pictogrammen met miniaturen en bestandstype-badges](../capturas/iconos.png)
+
+**Pictogramgroottes zoals in Windows**: extra groot, groot, middelgroot en klein, via het menu Weergave, of elke tussenliggende grootte met <kbd>Ctrl</kbd> + muiswiel of de schuifregelaar in de statusbalk.
+
+![Extra grote pictogrammen en het menu Weergave](../capturas/tamanos-iconos.png)
+
+**Kolommen**, zoals in de Finder van macOS: elke map opent in de volgende kolom, en de laatste toont een voorbeeld van het bestand.
+
+![Kolomweergave met een voorbeeld van een JSON-bestand](../capturas/columnas.png)
+
+**Galerij**: een groot voorbeeld bovenaan en een strook miniaturen eronder, om met <kbd>←</kbd> en <kbd>→</kbd> door foto's te bladeren.
+
+![Galerijweergave](../capturas/galeria.png)
+
+### Een voorbeeld van bijna alles, zonder een andere app te openen
+
+Het detailvenster toont het bestand, en <kbd>Spatiebalk</kbd> opent het groot (Quick Look). Er hoeft geen ander programma geïnstalleerd te zijn.
+
+**3D-modellen** (glTF/GLB, FBX, 3MF, STL en OBJ) draaien mee als je de muis eroverheen beweegt. 3MF-bestanden uit Bambu Studio, PrusaSlicer of Cura tonen de afbeelding die erin zit.
+
+![Een 3D-model in het detailvenster](../capturas/modelo-3d.png)
+
+**PDF** met alle pagina's, plus Word, Excel en PowerPoint.
+
+![Een PDF in het detailvenster](../capturas/pdf.png)
+
+**Video en audio** spelen af met geluid; in de pictogramweergave loop je door een video door de muis eroverheen te bewegen, zoals op YouTube.
+
+![Een video in het detailvenster](../capturas/video.png)
+
+**Code met syntaxiskleuren** (ongeveer 30 talen) en tekst, in het venster of met <kbd>Spatiebalk</kbd>.
+
+![Quick Look van een JavaScript-bestand](../capturas/vista-rapida-codigo.png)
+
+**Lettertypen** zonder ze te installeren, met hun naam en ontwerper.
+
+![Voorbeeld van een lettertype](../capturas/fuente.png)
+
+### Archieven gaan open als mappen
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) en ISO gaan open met een dubbelklik en je bladert erdoor zoals door elke andere map, met miniaturen en voorbeelden binnenin. ZIP, 7z en tar kun je van binnenuit wijzigen: plakken, naam wijzigen, verwijderen of een map toevoegen. Archieven met een wachtwoord vragen er maar één keer om.
+
+![In een ZIP, met miniaturen](../capturas/zip.png)
+
+RAR wordt gelezen door een lezer die in Rust is geschreven; WinRAR is niet nodig.
+
+![In een RAR, met een codevoorbeeld](../capturas/rar.png)
+
+**Comprimeren** naar ZIP of 7z, met een optioneel AES-256-wachtwoord.
+
+![Drie foto's comprimeren](../capturas/comprimir.png)
+
+### Zoeken
+
+**Direct zoeken** op complete schijven: Lince houdt een eigen index van bestandsnamen bij (zoals Everything) en werkt die bij via het NTFS-wijzigingslogboek. Zoek in deze map, in de submappen ervan of overal.
+
+![Zoekresultaten](../capturas/buscar.png)
+
+**Geavanceerd zoeken** met de filterknop in het zoekvak (of <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): type, grootte, datum, pad, tekst in bestanden en reguliere expressies, als chips om op te klikken of als woorden die je typt (`tipo:imagen tamaño:>60kb`). Sla een zoekopdracht op en die blijft in de zijbalk staan.
+
+![Geavanceerd zoeken met filters](../capturas/busqueda-avanzada.png)
+
+### Hulpmiddelen
+
+Alles zit op één klik afstand in het menu **Hulpmiddelen** (de moersleutel), elk met een regel die uitlegt wat het doet.
+
+![Het menu Hulpmiddelen](../capturas/herramientas.png)
+
+**Twee panelen en vergelijken.** Twee mappen naast elkaar (<kbd>Ctrl</kbd>+<kbd>D</kbd>), om ertussen te kopiëren of te verplaatsen. *Vergelijken* markeert wat maar aan één kant staat of verschilt.
+
+![Twee mappen vergelijken](../capturas/comparar.png)
+
+**Synchroniseren** in één stap: van links naar rechts, van rechts naar links, beide kanten op of als spiegel. Voordat het iets doet, zie je wat er gekopieerd wordt.
+
+![Twee mappen synchroniseren](../capturas/sincronizar.png)
+
+**Duplicatenzoeker**: bestanden met dezelfde naam, grootte en inhoud, gegroepeerd op de ruimte die je zou terugwinnen. Bewaar de oudste of de nieuwste kopie en stuur de rest naar de Prullenbak.
+
+![Duplicaten](../capturas/duplicados.png)
+
+**Schijfgebruikkaart**: rechthoeken zo groot als de ruimte die ze innemen, gekleurd per type, met een legenda. Klik op een map om erin te gaan.
+
+![Schijfgebruikkaart](../capturas/mapa.png)
+
+**Mapgroottes** op aanvraag in de lijst (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Mapgroottes in de lijst](../capturas/tamanos-carpetas.png)
+
+**Telefoon via wifi.** Scan de QR-code met je telefoon en stuur foto's en video's naar de pc, of kies bestanden op de pc om ze op je telefoon te downloaden. Niets gaat via internet en er is geen app nodig op de telefoon.
+
+![Bestanden van de telefoon ontvangen](../capturas/telefono.png)
+
+**Kleurlabels** voor elk bestand en elke map, vermeld in de zijbalk zodat je alle bestanden met een label ziet.
+
+![Kleurlabels](../capturas/etiquetas.png)
+
+**Batchgewijs hernoemen** (<kbd>F2</kbd> met meerdere bestanden geselecteerd): zoeken en vervangen, iets ervoor of erachter toevoegen, nummeren, met een voorbeeld van elke nieuwe naam.
+
+![Batchgewijs hernoemen](../capturas/renombrar.png)
+
+### Alle opdrachten en sneltoetsen
+
+**Opdrachtpalet** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, of <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spatiebalk</kbd> vanuit elke app): typ wat je wilt doen.
+
+![Opdrachtpalet](../capturas/paleta.png)
+
+**Instellingen**: uiterlijk, vensterknoppen rechts of links, bestandspictogrammen, standaardweergave, zoeken, telefoon en Windows-integratie.
+
+![Instellingen](../capturas/ajustes.png)
+
+**Elke sneltoets is aan te passen**, en één opdracht kan er meerdere hebben.
+
+![Sneltoetsen](../capturas/atajos.png)
+
+### Donkere modus
+
+![Donkere modus](../capturas/oscuro.png)
+
+### En verder
+
+- **Ongedaan maken en opnieuw** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) voor kopiëren, verplaatsen, naam wijzigen, verwijderen, nieuwe mappen en archieven.
+- **Kopieerwachtrij** met pauze, snelheid en conflictafhandeling.
+- **Tabbladen** die je kunt vastzetten, hernoemen en verslepen, en vorige en volgende met de zijknoppen van de muis.
+- **Netwerk**: computers in je netwerk en gedeelde mappen, of maak verbinding met `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Het volledige contextmenu van Windows** (7-Zip, Git, antivirus, "Kopiëren naar"…) en slepen en neerzetten met elke andere app.
+- **Windows-integratie** (optioneel): "Openen in Lince" in het contextmenu, <kbd>Win</kbd>+<kbd>E</kbd>, en alle mappen openen met Lince Explorer. Het past alleen `HKEY_CURRENT_USER` aan en is via Instellingen terug te draaien.
+- **Altijd klaar**: als je het venster sluit, blijft het verborgen met heel weinig geheugen, zodat het vrijwel meteen weer opent.
+- **Schermlezers** (Verteller, NVDA) kunnen de interface voorlezen.
 
 ## Hoe snel
 
@@ -151,22 +284,10 @@ Venster / klaar / geheugen (de waarde van Taakbeheer). De schijfindex wordt bij 
 
 </details>
 
-## Wat het doet
-
-- **Bladeren.** Tabbladen die je kunt vastzetten, hernoemen en verslepen, vorige en volgende met de zijknoppen van de muis, twee panelen, pictogrammen, lijst, kolommen
-  en galerij, een voorbeeldpaneel, kleurlabels, "Deze pc", de Prullenbak en netwerkshares.
-- **Zoeken.** Een naamindex van je schijven (zoals Everything), bijgehouden via het NTFS-logboek, met filters op type, grootte,
-  datum, pad, inhoud en reguliere expressies, en opgeslagen zoekopdrachten in de zijbalk.
-- **Bestanden.** Ongedaan maken en opnieuw, batchgewijs hernoemen met voorbeeld, mapgroottes op aanvraag, het volledige contextmenu van Windows, slepen en neerzetten met
-  elke andere app, en een kopieerwachtrij met pauze en conflictafhandeling.
-- **Archieven.** ZIP, 7z, RAR, tar en ISO gaan open als mappen; ZIP, 7z en tar kun je van binnenuit bewerken.
-- **Hulpmiddelen.** Twee mappen vergelijken en synchroniseren, duplicaten vinden, een schijfgebruikkaart, en bestanden via wifi van en naar je telefoon sturen.
-- **Windows.** Optioneel "Openen in Lince" in het contextmenu, <kbd>Win</kbd>+<kbd>E</kbd>, en alle mappen openen met Lince
-  Explorer. Het past alleen `HKEY_CURRENT_USER` aan en is via Instellingen terug te draaien.
-- **Achtergrond.** Als je het venster sluit, blijft het verborgen met heel weinig geheugen, zodat het vrijwel meteen weer opent.
+## Toetsenbord
 
 <details>
-<summary><b>Toetsenbord</b></summary>
+<summary><b>Alle sneltoetsen weergeven</b></summary>
 
 Elke sneltoets is aan te passen in Instellingen › Sneltoetsen.
 

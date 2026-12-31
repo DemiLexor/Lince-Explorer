@@ -713,7 +713,8 @@ pub fn materialize(path: &Path, max_size: u64) -> Result<PathBuf, String> {
     let mut h = std::hash::DefaultHasher::new();
     std::hash::Hash::hash(&key, &mut h);
     let dir = temp_root().join(format!("{:016x}", std::hash::Hasher::finish(&h)));
-    let out = dir.join(&inner);
+    // Con las barras de Windows: con «/» el shell no da miniaturas ni vista previa.
+    let out = dir.join(inner.replace('/', "\\"));
     if out.metadata().is_ok_and(|m| m.len() == node.size) {
         return Ok(out);
     }

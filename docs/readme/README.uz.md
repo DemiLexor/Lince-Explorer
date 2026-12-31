@@ -64,32 +64,165 @@
 > Ilova hali kod imzosiga ega boʻlmagani uchun Windows SmartScreen birinchi marta “Windows kompyuteringizni himoya qildi” deyishi mumkin:
 > **Batafsil**, soʻng **Baribir ishga tushirish** tugmasini bosing.
 
-## 0.1.0 versiyasida nima yangi
+## 0.1.9 versiyasida nima yangi
 
-Birinchi ommaviy reliz:
-
-- NTFS oʻzgarishlar jurnali orqali yangilanib turadigan oʻz nomlar indeksi bilan butun disklar boʻylab **bir zumda qidiruv**, shuningdek filtrlar (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, `re:` muntazam ifodalari) va saqlangan qidiruvlar.
-- **Toʻrt koʻrinish**: eskizli belgilar, roʻyxat, ustunlar va galereya, shuningdek varaqlar, yon panel, rangli teglar hamda yorugʻ yoki qorongʻi rejim.
-- Yon panelda **oldindan koʻrish** va <kbd>Space</kbd> bilan Tezkor koʻrish: rasmlar, ovozli video va audio, PDF, Word, Excel va PowerPoint, **sintaksisi rangli kod**, oʻrnatmasdan **shriftlar** va sichqoncha harakatiga qarab aylanadigan **3D modellar** (STL va OBJ).
-- **Papka kabi arxivlar**: ZIP, 7z, RAR, tar va ISO. ZIP, 7z va tar ichidan tahrirlanadi; AES-256 parolli ZIP yoki 7z yaratish mumkin.
-- Ikki papkani solishtirish va ularni **bir qadamda sinxronlash** uchun **ikki panel** (bir tomonga, teskari tomonga, ikki tomonga yoki koʻzgu rejimida).
-- Pauza, tezlik va ziddiyatlarni hal qilish imkoniyatli **nusxalash navbati** hamda deyarli hamma narsa uchun **bekor qilish** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>).
-- **Dublikatlarni topish**, **disk bandligi xaritasi** va QR kod orqali mahalliy tarmoqda **telefonga fayl yuborish va telefondan fayl olish**.
-- **Har bir klaviatura yorligʻini oʻzgartirish mumkin**, ekran oʻqish dasturlari (Hikoyachi, NVDA) esa interfeysni oʻqiy oladi.
+- **Windows 11 tartibi**: varaqlar eng tepada, yoza oladigan **manzil satri** — soʻnggi papkalaringiz va papka takliflari bilan, hamda Yangi, kesish, nusxalash, qoʻyish, qayta nomlash, ulashish, oʻchirish, Saralash va Koʻrinish tugmalari bor **buyruqlar paneli**.
+- **Windows’dagidek belgi oʻlchamlari** (kichikdan juda kattagacha) va <kbd>Ctrl</kbd> + sichqoncha gʻildiragi bilan silliq masshtablash.
+- STL va OBJ dan tashqari glTF/GLB, FBX va 3MF uchun ham **3D eskizlar**.
+- **Fayl turi nishonlari**: har bir fayl oʻzining Windows belgisi yoki eskizini saqlaydi, burchagida esa turini bildiruvchi kichik belgi boʻladi.
 
 Toʻliq roʻyxat [CHANGELOG.md](../../CHANGELOG.md) faylida.
 
-## Skrinshotlar
+## Imkoniyatlar
 
-| | |
-|---|---|
-| ![Oldindan koʻrishli roʻyxat](../../docs/capturas/principal.png) Oldindan koʻrish paneli bilan **roʻyxat** | ![Eskizli belgilar](../../docs/capturas/iconos.png) Eskizli **belgilar** |
-| ![Galereya](../../docs/capturas/galeria.png) **Galereya**: katta oldindan koʻrish va eskizlar tasmasi | ![Ustunlar](../../docs/capturas/columnas.png) Finder’dagidek **ustunlar** |
-| ![Kodli qorongʻi rejim](../../docs/capturas/oscuro-codigo.png) **Qorongʻi rejim** va rangli kod | ![Tezkor koʻrish](../../docs/capturas/vista-rapida-codigo.png) <kbd>Space</kbd> bilan **Tezkor koʻrish** |
-| ![3D model](../../docs/capturas/modelo-3d.png) Sichqoncha bilan aylanadigan **3D modellar** | ![Video](../../docs/capturas/video.png) Sichqonchani surib oʻtkaziladigan **video** |
-| ![Solishtirish](../../docs/capturas/comparar.png) Ikki papkani solishtirayotgan **ikki panel** | ![Sinxronlash](../../docs/capturas/sincronizar.png) Bir qadamda **sinxronlash** |
-| ![Dublikatlar](../../docs/capturas/duplicados.png) Nomi, hajmi va tarkibi boʻyicha **dublikatlar** | ![Disk xaritasi](../../docs/capturas/mapa.png) **Disk bandligi xaritasi** |
-| ![Buyruqlar palitrasi](../../docs/capturas/paleta.png) **Buyruqlar palitrasi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Yorliqlar](../../docs/capturas/atajos.png) **Sozlanadigan yorliqlar** |
+### Windows 11 kabi koʻrinish va his
+
+Varaqlar eng tepada joylashgan, asboblar paneli butun oyna boʻylab choʻzilgan, yon panelda esa sevimlilaringiz, disklar (qanchalik toʻlganini koʻrsatuvchi chiziq bilan), tarmoq va rangli teglar turadi. Yorugʻ rejim, qorongʻi rejim yoki Windows qaysi birini ishlatsa, oʻsha.
+
+**Manzil satri.** Papka nomini bosing (yoki <kbd>Ctrl</kbd>+<kbd>L</kbd> ni bosing) va yoʻlni yozing. Soʻnggi papkalaringiz ochiluvchi roʻyxatda chiqadi, yozayotganingizda esa mos keladigan ichki papkalar taklif qilinadi: tanlash uchun <kbd>↑</kbd>/<kbd>↓</kbd>, toʻldirish uchun <kbd>Tab</kbd>, oʻtish uchun <kbd>Enter</kbd>. U `%VARIABLES%`, tarmoq yoʻllari va `cmd` yoki `code .` kabi buyruqlarni ham qabul qiladi.
+
+![Soʻnggi papkalar va takliflar bilan manzil satri](../capturas/barra-direcciones.png)
+
+**Buyruqlar paneli.** Yangi papka yoki matnli hujjat, kesish, nusxalash, qoʻyish, qayta nomlash, ulashish va oʻchirish, shuningdek **Saralash** va **Koʻrinish** menyulari. Tanlaganingiz Windows’dagidek oʻz amallarini qoʻshadi: rasmlar uchun *Ish stoli foni qilib oʻrnatish* va *Chapga/oʻngga burish*, arxivlar uchun *Hammasini chiqarish*.
+
+![Saralash menyusi bilan buyruqlar paneli](../capturas/barra-comandos.png)
+
+### Papkani koʻrishning toʻrt usuli
+
+Saralanadigan va oʻlchami oʻzgaradigan ustunlar hamda oʻng tomonda tafsilotlar paneli bilan **roʻyxat**.
+
+![Tafsilotlar paneli bilan roʻyxat koʻrinishi](../capturas/principal.png)
+
+Haqiqiy eskizli **belgilar**: fotosuratlar, videolar, PDF, Office hujjatlari va 3D modellar. Har bir fayl odatiy belgisi yoki eskizini saqlaydi, burchakdagi kichik nishon esa bir qarashda uning turini aytib beradi (1 100 dan ortiq kengaytma, Material Icon Theme uslubida).
+
+![Eskizlar va fayl turi nishonlari bilan belgilar](../capturas/iconos.png)
+
+**Windows’dagidek belgi oʻlchamlari**: juda katta, katta, oʻrtacha va kichik — Koʻrinish menyusidan, yoki ular orasidagi istalgan oʻlcham — <kbd>Ctrl</kbd> + sichqoncha gʻildiragi yoki holat satridagi surgich bilan.
+
+![Juda katta belgilar va Koʻrinish menyusi](../capturas/tamanos-iconos.png)
+
+**Ustunlar**, macOS Finder’dagidek: har bir papka keyingi ustunda ochiladi, oxirgi ustun esa faylni oldindan koʻrsatadi.
+
+![JSON oldindan koʻrish bilan ustunlar koʻrinishi](../capturas/columnas.png)
+
+**Galereya**: tepada katta oldindan koʻrish, pastda eskizlar tasmasi — fotosuratlarni <kbd>←</kbd> va <kbd>→</kbd> bilan varaqlash uchun.
+
+![Galereya koʻrinishi](../capturas/galeria.png)
+
+### Boshqa ilovani ochmasdan deyarli hamma narsani oldindan koʻrish
+
+Tafsilotlar paneli faylni koʻrsatadi, <kbd>Space</kbd> esa uni katta qilib ochadi (Tezkor koʻrish, Quick Look). Boshqa hech qanday dastur oʻrnatish shart emas.
+
+**3D modellar** (glTF/GLB, FBX, 3MF, STL va OBJ) ustidan sichqonchani yurgizganingizda aylanadi. Bambu Studio, PrusaSlicer yoki Cura’dan olingan 3MF fayllar ichidagi rasmni koʻrsatadi.
+
+![Tafsilotlar panelidagi 3D model](../capturas/modelo-3d.png)
+
+Barcha sahifalari bilan **PDF**, shuningdek Word, Excel va PowerPoint.
+
+![Tafsilotlar panelidagi PDF](../capturas/pdf.png)
+
+**Video va audio** ovoz bilan ijro etiladi; belgilar koʻrinishida sichqonchani video ustidan yurgizsangiz, YouTube’dagidek uni oldinga-orqaga aylantiradi.
+
+![Tafsilotlar panelidagi video](../capturas/video.png)
+
+**Sintaksisi rangli kod** (30 ga yaqin til) va matn — panelda yoki <kbd>Space</kbd> bilan.
+
+![JavaScript faylini tezkor koʻrish](../capturas/vista-rapida-codigo.png)
+
+Oʻrnatmasdan **shriftlar**, nomi va muallifi bilan.
+
+![Shriftni oldindan koʻrish](../capturas/fuente.png)
+
+### Arxivlar papka kabi ochiladi
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) va ISO ikki marta bosish bilan ochiladi va ularni istalgan papka kabi koʻrib chiqasiz, ichida eskizlar va oldindan koʻrish bilan. ZIP, 7z va tar ichidan oʻzgartiriladi: qoʻyish, qayta nomlash, oʻchirish yoki papka qoʻshish. Parolli arxivlar uni faqat bir marta soʻraydi.
+
+![ZIP ichi, eskizlar bilan](../capturas/zip.png)
+
+RAR Rust’da yozilgan oʻquvchi bilan oʻqiladi; WinRAR kerak emas.
+
+![RAR ichi, kodni oldindan koʻrish bilan](../capturas/rar.png)
+
+Ixtiyoriy AES-256 paroli bilan ZIP yoki 7z ga **siqish**.
+
+![Uchta fotosuratni siqish](../capturas/comprimir.png)
+
+### Qidiruv
+
+Butun disklar boʻylab **bir zumda qidiruv**: Lince fayl nomlarining oʻz indeksini yuritadi (Everything kabi) va uni NTFS oʻzgarishlar jurnalidan yangilab boradi. Shu papkada, uning ichki papkalarida yoki hamma joyda qidiring.
+
+![Qidiruv natijalari](../capturas/buscar.png)
+
+Qidiruv maydonidagi filtr tugmasi (yoki <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) bilan **kengaytirilgan qidiruv**: turi, hajmi, sanasi, yoʻli, fayllar ichidagi matn va muntazam ifodalar — bosiladigan chiplar yoki yoziladigan soʻzlar koʻrinishida (`tipo:imagen tamaño:>60kb`). Qidiruvni saqlang — u yon panelda qoladi.
+
+![Filtrlar bilan kengaytirilgan qidiruv](../capturas/busqueda-avanzada.png)
+
+### Vositalar
+
+Hammasi **Vositalar** menyusida (kalit belgisi) bir bosish masofasida, har birida nima qilishini aytadigan bir qator izoh bor.
+
+![Vositalar menyusi](../capturas/herramientas.png)
+
+**Ikki panel va solishtirish.** Ikki papka yonma-yon (<kbd>Ctrl</kbd>+<kbd>D</kbd>), ular oʻrtasida nusxalash yoki koʻchirish uchun. *Solishtirish* faqat bir tomonda bor yoki farq qiladigan narsalarni belgilaydi.
+
+![Ikki papkani solishtirish](../capturas/comparar.png)
+
+Bir qadamda **sinxronlash**: chapdan oʻngga, oʻngdan chapga, ikki tomonga yoki koʻzgu rejimida. Bajarishdan oldin nima nusxalanishini koʻrsatadi.
+
+![Ikki papkani sinxronlash](../capturas/sincronizar.png)
+
+**Dublikatlarni topish**: nomi, hajmi va tarkibi bir xil fayllar, qaytarib olinadigan joy boʻyicha guruhlangan. Eng eski yoki eng yangi nusxani qoldiring, qolganini Savatga yuboring.
+
+![Dublikatlar](../capturas/duplicados.png)
+
+**Disk bandligi xaritasi**: egallagan joyiga teng toʻrtburchaklar, turi boʻyicha ranglangan, izoh bilan. Ichiga kirish uchun papkani bosing.
+
+![Disk bandligi xaritasi](../capturas/mapa.png)
+
+Roʻyxatda soʻrov boʻyicha **papka hajmlari** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Roʻyxatdagi papka hajmlari](../capturas/tamanos-carpetas.png)
+
+**Wi-Fi orqali telefon.** QR kodni telefoningiz bilan skanerlang va fotosurat hamda videolarni kompyuterga yuboring, yoki kompyuterda fayllarni tanlab, ularni telefonga yuklab oling. Hech narsa internet orqali oʻtmaydi va telefonda hech qanday ilova kerak emas.
+
+![Telefondan fayllarni qabul qilish](../capturas/telefono.png)
+
+Istalgan fayl yoki papka uchun **rangli teglar**, teg qoʻyilgan barcha fayllarni koʻrish uchun yon panelda roʻyxatlangan.
+
+![Rangli teglar](../capturas/etiquetas.png)
+
+**Ommaviy qayta nomlash** (bir nechta fayl tanlanganda <kbd>F2</kbd>): topish va almashtirish, oldiga yoki ortiga qoʻshish, raqamlash — har bir yangi nomni oldindan koʻrish bilan.
+
+![Ommaviy qayta nomlash](../capturas/renombrar.png)
+
+### Barcha buyruqlar va yorliqlar
+
+**Buyruqlar palitrasi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, yoki istalgan ilovadan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>): nima qilmoqchi ekaningizni yozing.
+
+![Buyruqlar palitrasi](../capturas/paleta.png)
+
+**Sozlamalar**: tashqi koʻrinish, oyna tugmalari oʻngda yoki chapda, fayl belgilari, standart koʻrinish, qidiruv, telefon va Windows bilan integratsiya.
+
+![Sozlamalar](../capturas/ajustes.png)
+
+**Har bir klaviatura yorligʻini oʻzgartirish mumkin**, bitta buyruqning esa bir nechta yorligʻi boʻlishi mumkin.
+
+![Klaviatura yorliqlari](../capturas/atajos.png)
+
+### Qorongʻi rejim
+
+![Qorongʻi rejim](../capturas/oscuro.png)
+
+### Yana
+
+- Nusxalash, koʻchirish, qayta nomlash, oʻchirish, yangi papkalar va arxivlar uchun **bekor qilish va qaytarish** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>).
+- Pauza, tezlik va ziddiyatlarni hal qilish imkoniyatli **nusxalash navbati**.
+- Mahkamlash, qayta nomlash va tartibini oʻzgartirish mumkin boʻlgan **varaqlar**, sichqonchaning yon tugmalari bilan orqaga va oldinga.
+- **Tarmoq**: tarmogʻingizdagi kompyuterlar va umumiy papkalar, yoki `\\server` ga ulanish (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Windows’ning toʻliq kontekst menyusi** (7-Zip, Git, antivirus, “Yuborish”…) va boshqa barcha ilovalar bilan sudrab tashlash.
+- **Windows bilan integratsiya** (ixtiyoriy): kontekst menyusida “Lince’da ochish”, <kbd>Win</kbd>+<kbd>E</kbd> va barcha papkalarni Lince Explorer’da ochish. Faqat `HKEY_CURRENT_USER`ga tegadi va Sozlamalardan bekor qilinadi.
+- **Doim tayyor**: oynani yopganda u juda kam xotira bilan yashirin holda qoladi, shuning uchun deyarli bir zumda qayta ochiladi.
+- **Ekran oʻqish dasturlari** (Hikoyachi, NVDA) interfeysni oʻqiy oladi.
 
 ## Qanchalik tez
 
@@ -151,22 +284,10 @@ Oyna / tayyor / xotira (Vazifalar dispetcheridagi koʻrsatkich). Sovuq ishga tus
 
 </details>
 
-## Nimalar qila oladi
-
-- **Koʻrib chiqish.** Mahkamlash, qayta nomlash va tartibini oʻzgartirish mumkin boʻlgan varaqlar, sichqonchaning yon tugmalari bilan orqaga va oldinga, ikki panel, belgilar, roʻyxat, ustunlar
-  va galereya, oldindan koʻrish paneli, rangli teglar, “Bu kompyuter”, Savat va tarmoq papkalari.
-- **Qidiruv.** NTFS jurnali orqali yangilanib turadigan disklaringiz nomlari indeksi (Everything kabi), turi, hajmi,
-  sanasi, yoʻli, tarkibi va muntazam ifodalar boʻyicha filtrlar hamda yon paneldagi saqlangan qidiruvlar.
-- **Fayllar.** Bekor qilish va qaytarish, oldindan koʻrish bilan ommaviy qayta nomlash, soʻrov boʻyicha papka hajmlari, Windows’ning toʻliq kontekst menyusi, boshqa barcha ilovalar bilan
-  sudrab tashlash, pauza va ziddiyatlarni hal qilish imkoniyatli nusxalash navbati.
-- **Arxivlar.** ZIP, 7z, RAR, tar va ISO papka kabi ochiladi; ZIP, 7z va tar ichidan tahrirlanadi.
-- **Vositalar.** Ikki papkani solishtirish va sinxronlash, dublikatlarni topish, disk bandligi xaritasi va Wi-Fi orqali telefonga fayl yuborish hamda undan olish.
-- **Windows.** Ixtiyoriy ravishda kontekst menyusida “Lince’da ochish”, <kbd>Win</kbd>+<kbd>E</kbd> va barcha papkalarni Lince
-  Explorer’da ochish. Faqat `HKEY_CURRENT_USER`ga tegadi va Sozlamalardan bekor qilinadi.
-- **Fon rejimi.** Oynani yopganda u juda kam xotira bilan yashirin holda qoladi, shuning uchun deyarli bir zumda qayta ochiladi.
+## Klaviatura
 
 <details>
-<summary><b>Klaviatura</b></summary>
+<summary><b>Barcha yorliqlarni koʻrsatish</b></summary>
 
 Har bir yorliqni Sozlamalar › Yorliqlar boʻlimida oʻzgartirish mumkin.
 

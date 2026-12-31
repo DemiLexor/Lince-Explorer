@@ -6,6 +6,7 @@ pub mod tab;
 mod panels;
 pub mod undo;
 mod bulk;
+mod demo;
 mod palette;
 mod split;
 mod columns;
@@ -327,6 +328,8 @@ pub struct ExplorerApp {
     pub palette: Option<palette::CommandPalette>,
     /// Fila de filtros visible.
     pub adv_search: bool,
+    /// Modo de capturas para la documentación (solo con la variable LINCE_CAPTURAS).
+    pub demo: Option<demo::Demo>,
     /// La barra de herramientas no cabe entera (ventana estrecha): se compacta.
     pub compact_bar: bool,
     /// El tamaño de los iconos cambió con Ctrl+rueda y falta guardarlo (se guarda al soltar Ctrl).
@@ -520,6 +523,7 @@ impl ExplorerApp {
             sizing: None,
             palette: None,
             adv_search: false,
+            demo: demo::Demo::from_env(),
             compact_bar: false,
             icon_px_dirty: false,
             adv_text: Default::default(),
@@ -2232,6 +2236,7 @@ impl crate::gfx::App for ExplorerApp {
         if crate::win::material::configure(self.settings.material_icons, !self.pal.dark) {
             self.icon_cache.retain(|(k, s), _| !(matches!(k, IconKey::Ext(_)) && *s == IconSize::Small || matches!(k, IconKey::Badge(_))));
         }
+        self.demo_tick();
         self.draw(ui);
         ui::hand_cursor(ui.ctx());
         if first {

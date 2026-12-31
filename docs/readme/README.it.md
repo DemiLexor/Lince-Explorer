@@ -64,32 +64,165 @@
 > La prima volta Windows SmartScreen potrebbe mostrare "PC protetto da Windows", perché l'app non ha ancora una firma digitale: fai clic su
 > **Ulteriori informazioni** e poi su **Esegui comunque**.
 
-## Novità della 0.1.0
+## Novità della 0.1.9
 
-La prima versione pubblica:
-
-- **Ricerca istantanea** su intere unità con un proprio indice dei nomi, sempre aggiornato tramite il journal delle modifiche NTFS, più filtri (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, espressioni regolari con `re:`) e ricerche salvate.
-- **Quattro visualizzazioni**: icone con miniature, elenco, colonne e galleria, con schede, barra laterale, etichette colorate e tema chiaro o scuro.
-- **Anteprima** nel pannello laterale e Quick Look con <kbd>Spazio</kbd>: immagini, video e audio con sonoro, PDF, Word, Excel e PowerPoint, **codice con evidenziazione della sintassi**, **font** senza installarli e **modelli 3D** (STL e OBJ) che ruotano muovendo il mouse.
-- **Archivi come cartelle**: ZIP, 7z, RAR, tar e ISO. ZIP, 7z e tar si possono modificare dall'interno; crea ZIP o 7z con password AES-256.
-- **Doppio pannello** per confrontare due cartelle e **sincronizzarle in un solo passaggio** (in un senso, nell'altro, in entrambi o a specchio).
-- **Coda di copia** con pausa, velocità e conflitti, e **annulla** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) per quasi tutto.
-- **Ricerca dei duplicati**, **mappa dell'uso del disco** e **invio di file da e verso il telefono** in rete locale con un codice QR.
-- **Ogni scorciatoia da tastiera si può cambiare**, e le utilità per la lettura dello schermo (Assistente vocale, NVDA) possono leggere l'interfaccia.
+- **Layout di Windows 11**: schede in cima, una **barra degli indirizzi** in cui puoi scrivere, con le cartelle recenti e i suggerimenti di cartelle, e una **barra dei comandi** con Nuovo, taglia, copia, incolla, rinomina, condividi, elimina, Ordina e Visualizza.
+- **Dimensioni delle icone come in Windows** (da piccole a molto grandi) e zoom fluido con <kbd>Ctrl</kbd> + rotellina del mouse.
+- **Miniature 3D** per glTF/GLB, FBX e 3MF, oltre a STL e OBJ.
+- **Badge del tipo di file**: ogni file mantiene la sua icona o miniatura di Windows, con una piccola icona del suo tipo nell'angolo.
 
 L'elenco completo è in [CHANGELOG.md](../../CHANGELOG.md).
 
-## Screenshot
+## Funzionalità
 
-| | |
-|---|---|
-| ![Elenco con anteprima](../../docs/capturas/principal.png) **Elenco** con il pannello di anteprima | ![Icone con miniature](../../docs/capturas/iconos.png) **Icone** con miniature |
-| ![Galleria](../../docs/capturas/galeria.png) **Galleria**: un'anteprima grande e una striscia di miniature | ![Colonne](../../docs/capturas/columnas.png) **Colonne**, come nel Finder |
-| ![Tema scuro con codice](../../docs/capturas/oscuro-codigo.png) **Tema scuro** e codice a colori | ![Quick Look](../../docs/capturas/vista-rapida-codigo.png) **Quick Look** con <kbd>Spazio</kbd> |
-| ![Modello 3D](../../docs/capturas/modelo-3d.png) **Modelli 3D** che ruotano con il mouse | ![Video](../../docs/capturas/video.png) **Video** che scorri muovendo il mouse |
-| ![Confronto](../../docs/capturas/comparar.png) **Doppio pannello** che confronta due cartelle | ![Sincronizzazione](../../docs/capturas/sincronizar.png) **Sincronizzazione** in un solo passaggio |
-| ![Duplicati](../../docs/capturas/duplicados.png) **Duplicati** per nome, dimensione e contenuto | ![Mappa del disco](../../docs/capturas/mapa.png) **Mappa dell'uso del disco** |
-| ![Tavolozza dei comandi](../../docs/capturas/paleta.png) **Tavolozza dei comandi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Scorciatoie](../../docs/capturas/atajos.png) **Scorciatoie configurabili** |
+### L'aspetto e la sensazione di Windows 11
+
+Le schede stanno in cima, la barra degli strumenti occupa tutta la larghezza della finestra e la barra laterale raccoglie i preferiti, le unità (con una barra che mostra quanto sono piene), la rete e le etichette colorate. Tema chiaro, tema scuro o quello che usa Windows.
+
+**Barra degli indirizzi.** Fai clic sul nome della cartella (o premi <kbd>Ctrl</kbd>+<kbd>L</kbd>) e scrivi un percorso. Si apre l'elenco delle cartelle recenti e, mentre scrivi, ti suggerisce le sottocartelle corrispondenti: <kbd>↑</kbd>/<kbd>↓</kbd> per scegliere, <kbd>Tab</kbd> per completare, <kbd>Invio</kbd> per andarci. Accetta anche `%VARIABLES%`, percorsi di rete e comandi come `cmd` o `code .`.
+
+![Barra degli indirizzi con le cartelle recenti e i suggerimenti](../capturas/barra-direcciones.png)
+
+**Barra dei comandi.** Nuova cartella o documento di testo, taglia, copia, incolla, rinomina, condividi ed elimina, più i menu **Ordina** e **Visualizza**. Quello che selezioni aggiunge azioni proprie, come in Windows: *Imposta come sfondo del desktop* e *Ruota a sinistra/destra* per le immagini, *Estrai tutto* per gli archivi.
+
+![Barra dei comandi con il menu Ordina](../capturas/barra-comandos.png)
+
+### Quattro modi di vedere una cartella
+
+**Elenco** con colonne ordinabili e ridimensionabili e il pannello dei dettagli a destra.
+
+![Visualizzazione elenco con il pannello dei dettagli](../capturas/principal.png)
+
+**Icone** con miniature vere: foto, video, PDF, documenti di Office e modelli 3D. Ogni file mantiene la sua solita icona o miniatura, con un piccolo badge nell'angolo che ne indica il tipo a colpo d'occhio (oltre 1.100 estensioni, nello stile di Material Icon Theme).
+
+![Icone con miniature e badge del tipo di file](../capturas/iconos.png)
+
+**Dimensioni delle icone come in Windows**: molto grandi, grandi, medie e piccole, dal menu Visualizza, o qualsiasi dimensione intermedia con <kbd>Ctrl</kbd> + rotellina del mouse o con il cursore nella barra di stato.
+
+![Icone molto grandi e il menu Visualizza](../capturas/tamanos-iconos.png)
+
+**Colonne**, come nel Finder di macOS: ogni cartella si apre nella colonna successiva e l'ultima mostra l'anteprima del file.
+
+![Visualizzazione a colonne con l'anteprima di un JSON](../capturas/columnas.png)
+
+**Galleria**: un'anteprima grande in alto e una striscia di miniature in basso, per scorrere le foto con <kbd>←</kbd> e <kbd>→</kbd>.
+
+![Visualizzazione galleria](../capturas/galeria.png)
+
+### Anteprima di quasi tutto, senza aprire un'altra app
+
+Il pannello dei dettagli mostra il file e <kbd>Spazio</kbd> lo apre in grande (Quick Look). Non serve installare nessun altro programma.
+
+**Modelli 3D** (glTF/GLB, FBX, 3MF, STL e OBJ) che ruotano quando ci passi sopra con il mouse. I file 3MF di Bambu Studio, PrusaSlicer o Cura mostrano l'immagine che contengono.
+
+![Un modello 3D nel pannello dei dettagli](../capturas/modelo-3d.png)
+
+**PDF** con tutte le pagine, più Word, Excel e PowerPoint.
+
+![Un PDF nel pannello dei dettagli](../capturas/pdf.png)
+
+**Video e audio** si riproducono con il sonoro; nella visualizzazione a icone, passando il mouse su un video lo scorri, come su YouTube.
+
+![Un video nel pannello dei dettagli](../capturas/video.png)
+
+**Codice con evidenziazione della sintassi** (circa 30 linguaggi) e testo, nel pannello o con <kbd>Spazio</kbd>.
+
+![Quick Look su un file JavaScript](../capturas/vista-rapida-codigo.png)
+
+**Font** senza installarli, con nome e autore.
+
+![Anteprima di un font](../capturas/fuente.png)
+
+### Gli archivi si aprono come cartelle
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) e ISO si aprono con un doppio clic e si sfogliano come qualsiasi cartella, con miniature e anteprime all'interno. ZIP, 7z e tar si possono modificare dall'interno: incolla, rinomina, elimina o aggiungi una cartella. Gli archivi protetti da password la chiedono una sola volta.
+
+![Dentro uno ZIP, con le miniature](../capturas/zip.png)
+
+I RAR vengono letti da un lettore scritto in Rust; WinRAR non serve.
+
+![Dentro un RAR, con l'anteprima di un codice](../capturas/rar.png)
+
+**Comprimi** in ZIP o 7z, con una password AES-256 facoltativa.
+
+![Comprimere tre foto](../capturas/comprimir.png)
+
+### Ricerca
+
+**Ricerca istantanea** su intere unità: Lince mantiene un proprio indice dei nomi dei file (come Everything) e lo aggiorna dal journal delle modifiche NTFS. Cerca in questa cartella, nelle sue sottocartelle o ovunque.
+
+![Risultati della ricerca](../capturas/buscar.png)
+
+**Ricerca avanzata** con il pulsante dei filtri nella casella di ricerca (o <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>F</kbd>): tipo, dimensione, data, percorso, testo all'interno dei file ed espressioni regolari, come chip su cui fare clic o come parole da scrivere (`tipo:imagen tamaño:>60kb`). Salva una ricerca e resterà nella barra laterale.
+
+![Ricerca avanzata con filtri](../capturas/busqueda-avanzada.png)
+
+### Strumenti
+
+Tutto è a portata di clic nel menu **Strumenti** (la chiave inglese), ognuno con una riga che spiega cosa fa.
+
+![Il menu Strumenti](../capturas/herramientas.png)
+
+**Doppio pannello e confronto.** Due cartelle affiancate (<kbd>Ctrl</kbd>+<kbd>D</kbd>), per copiare o spostare dall'una all'altra. *Confronta* segnala ciò che si trova solo da un lato o che è diverso.
+
+![Confronto tra due cartelle](../capturas/comparar.png)
+
+**Sincronizza** in un solo passaggio: da sinistra a destra, da destra a sinistra, in entrambi i sensi o a specchio. Prima di procedere mostra cosa verrà copiato.
+
+![Sincronizzare due cartelle](../capturas/sincronizar.png)
+
+**Ricerca dei duplicati**: file con lo stesso nome, dimensione e contenuto, raggruppati in base allo spazio che recupereresti. Tieni la copia più vecchia o la più recente e manda il resto nel Cestino.
+
+![Duplicati](../capturas/duplicados.png)
+
+**Mappa dell'uso del disco**: rettangoli grandi quanto lo spazio che occupano, colorati per tipo, con una legenda. Fai clic su una cartella per entrarci.
+
+![Mappa dell'uso del disco](../capturas/mapa.png)
+
+**Dimensioni delle cartelle** su richiesta nell'elenco (<kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>S</kbd>).
+
+![Dimensioni delle cartelle nell'elenco](../capturas/tamanos-carpetas.png)
+
+**Telefono via Wi-Fi.** Inquadra il codice QR con il telefono e invia foto e video al PC, oppure scegli dei file sul PC per scaricarli sul telefono. Niente passa per Internet e sul telefono non serve nessuna app.
+
+![Ricevere file dal telefono](../capturas/telefono.png)
+
+**Etichette colorate** per qualsiasi file o cartella, elencate nella barra laterale per vedere tutti i file con una certa etichetta.
+
+![Etichette colorate](../capturas/etiquetas.png)
+
+**Rinomina multipla** (<kbd>F2</kbd> con più file selezionati): trova e sostituisci, aggiungi prima o dopo, numera, con l'anteprima di ogni nuovo nome.
+
+![Rinomina multipla](../capturas/renombrar.png)
+
+### Tutti i comandi e le scorciatoie
+
+**Tavolozza dei comandi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, o <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spazio</kbd> da qualsiasi app): scrivi quello che vuoi fare.
+
+![Tavolozza dei comandi](../capturas/paleta.png)
+
+**Impostazioni**: aspetto, pulsanti della finestra a destra o a sinistra, icone dei file, visualizzazione predefinita, ricerca, telefono e integrazione con Windows.
+
+![Impostazioni](../capturas/ajustes.png)
+
+**Ogni scorciatoia da tastiera si può cambiare**, e un comando può averne più di una.
+
+![Scorciatoie da tastiera](../capturas/atajos.png)
+
+### Tema scuro
+
+![Tema scuro](../capturas/oscuro.png)
+
+### E inoltre
+
+- **Annulla e ripeti** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) per copia, spostamento, rinomina, eliminazione, nuove cartelle e archivi.
+- **Coda di copia** con pausa, velocità e gestione dei conflitti.
+- **Schede** che puoi fissare, rinominare e riordinare, e avanti e indietro con i tasti laterali del mouse.
+- **Rete**: i computer della tua rete e le cartelle condivise, oppure connettiti a `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Il menu contestuale completo di Windows** (7-Zip, Git, antivirus, "Invia a"…) e il trascina e rilascia con qualsiasi altra app.
+- **Integrazione con Windows** (facoltativa): "Apri in Lince" nel menu contestuale, <kbd>Win</kbd>+<kbd>E</kbd> e l'apertura di tutte le cartelle con Lince Explorer. Tocca solo `HKEY_CURRENT_USER` e si annulla dalle Impostazioni.
+- **Sempre pronto**: chiudendo la finestra resta nascosto usando pochissima memoria, così si riapre quasi all'istante.
+- **Le utilità per la lettura dello schermo** (Assistente vocale, NVDA) possono leggere l'interfaccia.
 
 ## Quanto è veloce
 
@@ -151,22 +284,10 @@ Finestra / pronto / memoria (il valore di Gestione attività). L'indice delle un
 
 </details>
 
-## Cosa fa
-
-- **Navigazione.** Schede che puoi fissare, rinominare e riordinare, avanti e indietro con i tasti laterali del mouse, doppio pannello, icone, elenco, colonne
-  e galleria, pannello di anteprima, etichette colorate, "Questo PC", il Cestino e le condivisioni di rete.
-- **Ricerca.** Un indice dei nomi delle tue unità (come Everything), sempre aggiornato tramite il journal NTFS, con filtri per tipo, dimensione,
-  data, percorso, contenuto ed espressioni regolari, e ricerche salvate nella barra laterale.
-- **File.** Annulla e ripeti, rinomina multipla con anteprima, dimensioni delle cartelle su richiesta, il menu contestuale completo di Windows, trascina e rilascia con
-  qualsiasi altra app e una coda di copia con pausa e gestione dei conflitti.
-- **Archivi.** ZIP, 7z, RAR, tar e ISO si aprono come cartelle; ZIP, 7z e tar si possono modificare dall'interno.
-- **Strumenti.** Confronto e sincronizzazione di due cartelle, ricerca dei duplicati, una mappa dell'uso del disco e invio di file da e verso il telefono via Wi-Fi.
-- **Windows.** Facoltativamente "Apri in Lince" nel menu contestuale, <kbd>Win</kbd>+<kbd>E</kbd> e l'apertura di tutte le cartelle con Lince
-  Explorer. Tocca solo `HKEY_CURRENT_USER` e si annulla dalle Impostazioni.
-- **Background.** Chiudendo la finestra resta nascosto usando pochissima memoria, così si riapre quasi all'istante.
+## Tastiera
 
 <details>
-<summary><b>Tastiera</b></summary>
+<summary><b>Mostra tutte le scorciatoie</b></summary>
 
 Ogni scorciatoia si può cambiare in Impostazioni › Scorciatoie.
 

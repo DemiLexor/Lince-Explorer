@@ -64,32 +64,165 @@
 > Przy pierwszym uruchomieniu Windows SmartScreen może wyświetlić komunikat „System Windows ochronił ten komputer”, bo aplikacja nie ma jeszcze podpisu cyfrowego: kliknij
 > **Więcej informacji**, a potem **Uruchom mimo to**.
 
-## Co nowego w 0.1.0
+## Co nowego w 0.1.9
 
-Pierwsze publiczne wydanie:
-
-- **Błyskawiczne wyszukiwanie** na całych dyskach dzięki własnemu indeksowi nazw, aktualizowanemu na bieżąco z dziennika zmian NTFS, do tego filtry (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, wyrażenia regularne `re:`) i zapisane wyszukiwania.
-- **Cztery widoki**: ikony z miniaturami, lista, kolumny i galeria, a do tego karty, pasek boczny, kolorowe tagi oraz tryb jasny lub ciemny.
-- **Podgląd** w panelu bocznym i Szybki podgląd pod klawiszem <kbd>Space</kbd>: zdjęcia, wideo i audio z dźwiękiem, PDF, Word, Excel i PowerPoint, **kod z kolorowaniem składni**, **czcionki** bez instalowania i **modele 3D** (STL i OBJ), które obracają się za ruchem myszy.
-- **Archiwa jak foldery**: ZIP, 7z, RAR, tar i ISO. ZIP, 7z i tar można edytować od środka; można tworzyć ZIP lub 7z z hasłem AES-256.
-- **Dwa panele** do porównywania dwóch folderów i **synchronizowania ich jednym krokiem** (w jedną stronę, w drugą, w obie lub lustrzanie).
-- **Kolejka kopiowania** z pauzą, prędkością i obsługą konfliktów oraz **cofanie** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) niemal wszystkiego.
-- **Wyszukiwarka duplikatów**, **mapa zajętości dysku** i **przesyłanie plików na telefon i z telefonu** przez sieć lokalną za pomocą kodu QR.
-- **Każdy skrót klawiszowy można zmienić**, a czytniki ekranu (Narrator, NVDA) potrafią odczytać interfejs.
+- **Układ jak w Windows 11**: karty na samej górze, **pasek adresu**, w którym można pisać, z ostatnio używanymi folderami i podpowiedziami folderów, oraz **pasek poleceń** z opcjami Nowy, wytnij, kopiuj, wklej, zmień nazwę, udostępnij, usuń, Sortuj i Widok.
+- **Rozmiary ikon jak w Windows** (od małych do bardzo dużych) i płynne powiększanie za pomocą <kbd>Ctrl</kbd> + kółka myszy.
+- **Miniatury 3D** dla glTF/GLB, FBX i 3MF, oprócz STL i OBJ.
+- **Znaczki typu pliku**: każdy plik zachowuje swoją ikonę lub miniaturę z Windows, z małą ikoną swojego typu w rogu.
 
 Pełna lista jest w pliku [CHANGELOG.md](../../CHANGELOG.md).
 
-## Zrzuty ekranu
+## Funkcje
 
-| | |
-|---|---|
-| ![Lista z podglądem](../../docs/capturas/principal.png) **Lista** z panelem podglądu | ![Ikony z miniaturami](../../docs/capturas/iconos.png) **Ikony** z miniaturami |
-| ![Galeria](../../docs/capturas/galeria.png) **Galeria**: duży podgląd i pasek miniatur | ![Kolumny](../../docs/capturas/columnas.png) **Kolumny**, jak w Finderze |
-| ![Tryb ciemny z kodem](../../docs/capturas/oscuro-codigo.png) **Tryb ciemny** i kolorowany kod | ![Szybki podgląd](../../docs/capturas/vista-rapida-codigo.png) **Szybki podgląd** pod <kbd>Space</kbd> |
-| ![Model 3D](../../docs/capturas/modelo-3d.png) **Modele 3D** obracane myszą | ![Wideo](../../docs/capturas/video.png) **Wideo** przewijane ruchem myszy |
-| ![Porównanie](../../docs/capturas/comparar.png) **Dwa panele** porównujące dwa foldery | ![Synchronizacja](../../docs/capturas/sincronizar.png) **Synchronizacja** jednym krokiem |
-| ![Duplikaty](../../docs/capturas/duplicados.png) **Duplikaty** według nazwy, rozmiaru i zawartości | ![Mapa dysku](../../docs/capturas/mapa.png) **Mapa zajętości dysku** |
-| ![Paleta poleceń](../../docs/capturas/paleta.png) **Paleta poleceń** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Skróty](../../docs/capturas/atajos.png) **Konfigurowalne skróty** |
+### Wygląda i działa jak Windows 11
+
+Karty są na samej górze, pasek narzędzi zajmuje całą szerokość okna, a na pasku bocznym są ulubione, dyski (z paskiem pokazującym, jak bardzo są zapełnione), sieć i kolorowe tagi. Tryb jasny, tryb ciemny albo taki, jakiego używa Windows.
+
+**Pasek adresu.** Kliknij nazwę folderu (lub naciśnij <kbd>Ctrl</kbd>+<kbd>L</kbd>) i wpisz ścieżkę. Rozwija się lista ostatnio używanych folderów, a w trakcie pisania pasek podpowiada pasujące podfoldery: <kbd>↑</kbd>/<kbd>↓</kbd>, aby wybrać, <kbd>Tab</kbd>, aby uzupełnić, <kbd>Enter</kbd>, aby przejść. Przyjmuje też `%VARIABLES%`, ścieżki sieciowe i polecenia takie jak `cmd` czy `code .`.
+
+![Pasek adresu z ostatnio używanymi folderami i podpowiedziami](../capturas/barra-direcciones.png)
+
+**Pasek poleceń.** Nowy folder lub dokument tekstowy, wytnij, kopiuj, wklej, zmień nazwę, udostępnij i usuń, a do tego menu **Sortuj** i **Widok**. Zaznaczone elementy dodają własne akcje, jak w Windows: *Ustaw jako tło pulpitu* i *Obróć w lewo/w prawo* dla obrazów, *Wyodrębnij wszystkie* dla archiwów.
+
+![Pasek poleceń z menu Sortuj](../capturas/barra-comandos.png)
+
+### Cztery sposoby wyświetlania folderu
+
+**Lista** z kolumnami, które można sortować i których szerokość można zmieniać, oraz panelem szczegółów po prawej.
+
+![Widok listy z panelem szczegółów](../capturas/principal.png)
+
+**Ikony** z prawdziwymi miniaturami: zdjęcia, filmy, PDF, dokumenty Office i modele 3D. Każdy plik zachowuje swoją zwykłą ikonę lub miniaturę, z małym znaczkiem w rogu, który od razu pokazuje jego typ (ponad 1100 rozszerzeń, w stylu Material Icon Theme).
+
+![Ikony z miniaturami i znaczkami typu pliku](../capturas/iconos.png)
+
+**Rozmiary ikon jak w Windows**: bardzo duże, duże, średnie i małe, z menu Widok, albo dowolny rozmiar pośredni za pomocą <kbd>Ctrl</kbd> + kółka myszy lub suwaka na pasku stanu.
+
+![Bardzo duże ikony i menu Widok](../capturas/tamanos-iconos.png)
+
+**Kolumny**, jak w Finderze z macOS: każdy folder otwiera się w kolejnej kolumnie, a ostatnia pokazuje podgląd pliku.
+
+![Widok kolumn z podglądem pliku JSON](../capturas/columnas.png)
+
+**Galeria**: duży podgląd u góry i pasek miniatur pod spodem, by przeglądać zdjęcia klawiszami <kbd>←</kbd> i <kbd>→</kbd>.
+
+![Widok galerii](../capturas/galeria.png)
+
+### Podgląd niemal wszystkiego bez otwierania innej aplikacji
+
+Panel szczegółów pokazuje plik, a <kbd>Space</kbd> otwiera go w dużym oknie (Szybki podgląd). Nie trzeba instalować żadnego innego programu.
+
+**Modele 3D** (glTF/GLB, FBX, 3MF, STL i OBJ) obracają się, gdy przesuwasz nad nimi mysz. Pliki 3MF z Bambu Studio, PrusaSlicer lub Cura pokazują zapisany w nich obraz.
+
+![Model 3D w panelu szczegółów](../capturas/modelo-3d.png)
+
+**PDF** ze wszystkimi stronami, a także Word, Excel i PowerPoint.
+
+![PDF w panelu szczegółów](../capturas/pdf.png)
+
+**Wideo i audio** odtwarzają się z dźwiękiem; w widoku ikon przesuwanie myszy nad filmem przewija go, jak na YouTube.
+
+![Wideo w panelu szczegółów](../capturas/video.png)
+
+**Kod z kolorowaniem składni** (około 30 języków) i tekst, w panelu lub pod klawiszem <kbd>Space</kbd>.
+
+![Szybki podgląd pliku JavaScript](../capturas/vista-rapida-codigo.png)
+
+**Czcionki** bez instalowania, z nazwą i autorem.
+
+![Podgląd czcionki](../capturas/fuente.png)
+
+### Archiwa otwierają się jak foldery
+
+ZIP, RAR, 7z, tar (.tar.gz, .tar.xz, .tar.bz2) i ISO otwierają się dwuklikiem i przegląda się je jak każdy folder, z miniaturami i podglądem w środku. ZIP, 7z i tar można zmieniać od środka: wklejać, zmieniać nazwy, usuwać lub dodawać foldery. Archiwa z hasłem pytają o nie tylko raz.
+
+![Wnętrze archiwum ZIP z miniaturami](../capturas/zip.png)
+
+RAR jest odczytywany przez czytnik napisany w Rust; WinRAR nie jest potrzebny.
+
+![Wnętrze archiwum RAR z podglądem kodu](../capturas/rar.png)
+
+**Kompresja** do ZIP lub 7z, z opcjonalnym hasłem AES-256.
+
+![Kompresja trzech zdjęć](../capturas/comprimir.png)
+
+### Wyszukiwanie
+
+**Błyskawiczne wyszukiwanie** na całych dyskach: Lince prowadzi własny indeks nazw plików (jak Everything) i aktualizuje go z dziennika zmian NTFS. Szukaj w bieżącym folderze, w jego podfolderach lub wszędzie.
+
+![Wyniki wyszukiwania](../capturas/buscar.png)
+
+**Wyszukiwanie zaawansowane** przyciskiem filtra w polu wyszukiwania (lub <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): typ, rozmiar, data, ścieżka, tekst wewnątrz plików i wyrażenia regularne, jako klikane etykiety lub wpisywane słowa (`tipo:imagen tamaño:>60kb`). Zapisane wyszukiwanie zostaje na pasku bocznym.
+
+![Wyszukiwanie zaawansowane z filtrami](../capturas/busqueda-avanzada.png)
+
+### Narzędzia
+
+Wszystko jest pod ręką w menu **Narzędzia** (klucz francuski), a przy każdym narzędziu jest linijka opisująca, co robi.
+
+![Menu Narzędzia](../capturas/herramientas.png)
+
+**Dwa panele i porównywanie.** Dwa foldery obok siebie (<kbd>Ctrl</kbd>+<kbd>D</kbd>), by kopiować lub przenosić między nimi. *Porównaj* zaznacza to, co jest tylko po jednej stronie albo się różni.
+
+![Porównywanie dwóch folderów](../capturas/comparar.png)
+
+**Synchronizacja** jednym krokiem: z lewej na prawą, z prawej na lewą, w obie strony lub lustrzanie. Przed wykonaniem pokazuje, co zostanie skopiowane.
+
+![Synchronizacja dwóch folderów](../capturas/sincronizar.png)
+
+**Wyszukiwarka duplikatów**: pliki o tej samej nazwie, rozmiarze i zawartości, pogrupowane według miejsca, które można odzyskać. Zachowaj najstarszą lub najnowszą kopię, a resztę wyślij do Kosza.
+
+![Duplikaty](../capturas/duplicados.png)
+
+**Mapa zajętości dysku**: prostokąty tak duże jak zajmowane miejsce, pokolorowane według typu, z legendą. Kliknij folder, aby do niego wejść.
+
+![Mapa zajętości dysku](../capturas/mapa.png)
+
+**Rozmiary folderów** na żądanie w widoku listy (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).
+
+![Rozmiary folderów na liście](../capturas/tamanos-carpetas.png)
+
+**Telefon przez Wi-Fi.** Zeskanuj kod QR telefonem i wyślij zdjęcia oraz filmy na komputer albo wybierz pliki na komputerze, by pobrać je na telefon. Nic nie przechodzi przez internet, a na telefonie nie trzeba żadnej aplikacji.
+
+![Odbieranie plików z telefonu](../capturas/telefono.png)
+
+**Kolorowe tagi** dla dowolnego pliku lub folderu, widoczne na pasku bocznym, by zobaczyć wszystkie pliki z danym tagiem.
+
+![Kolorowe tagi](../capturas/etiquetas.png)
+
+**Masowa zmiana nazw** (<kbd>F2</kbd> przy kilku zaznaczonych plikach): znajdź i zamień, dodaj przed lub po, numeruj, z podglądem każdej nowej nazwy.
+
+![Masowa zmiana nazw](../capturas/renombrar.png)
+
+### Wszystkie polecenia i skróty
+
+**Paleta poleceń** (<kbd>Ctrl</kbd>+<kbd>P</kbd> lub <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> z dowolnej aplikacji): wpisz, co chcesz zrobić.
+
+![Paleta poleceń](../capturas/paleta.png)
+
+**Ustawienia**: wygląd, przyciski okna po prawej lub po lewej, ikony plików, domyślny widok, wyszukiwanie, telefon i integracja z Windows.
+
+![Ustawienia](../capturas/ajustes.png)
+
+**Każdy skrót klawiszowy można zmienić**, a jedno polecenie może mieć ich kilka.
+
+![Skróty klawiszowe](../capturas/atajos.png)
+
+### Tryb ciemny
+
+![Tryb ciemny](../capturas/oscuro.png)
+
+### A także
+
+- **Cofnij i ponów** (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) dla kopiowania, przenoszenia, zmiany nazwy, usuwania, nowych folderów i archiwów.
+- **Kolejka kopiowania** z pauzą, prędkością i obsługą konfliktów.
+- **Karty**, które można przypinać, zmieniać im nazwy i kolejność, oraz wstecz i dalej bocznymi przyciskami myszy.
+- **Sieć**: komputery w Twojej sieci i udostępnione foldery albo połączenie z `\\server` (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- **Pełne menu kontekstowe Windows** (7-Zip, Git, antywirus, „Wyślij do”…) oraz przeciąganie i upuszczanie z każdą inną aplikacją.
+- **Integracja z Windows** (opcjonalna): „Otwórz w Lince” w menu kontekstowym, <kbd>Win</kbd>+<kbd>E</kbd> i otwieranie każdego folderu w Lince Explorer. Zmienia tylko `HKEY_CURRENT_USER`, a wszystko można cofnąć w Ustawieniach.
+- **Zawsze gotowy**: zamknięcie okna tylko je ukrywa, przy bardzo małym zużyciu pamięci, więc otwiera się ponownie niemal natychmiast.
+- **Czytniki ekranu** (Narrator, NVDA) potrafią odczytać interfejs.
 
 ## Jak szybko
 
@@ -151,22 +284,10 @@ Okno / gotowe / pamięć (wartość z Menedżera zadań). Indeks dysków nie jes
 
 </details>
 
-## Co potrafi
-
-- **Przeglądanie.** Karty, które można przypinać, zmieniać im nazwy i kolejność, wstecz i dalej bocznymi przyciskami myszy, dwa panele, ikony, lista, kolumny
-  i galeria, panel podglądu, kolorowe tagi, „Ten komputer”, Kosz i udziały sieciowe.
-- **Wyszukiwanie.** Indeks nazw na Twoich dyskach (jak w Everything), aktualizowany z dziennika NTFS, z filtrami według typu, rozmiaru,
-  daty, ścieżki, zawartości i wyrażeń regularnych, oraz zapisane wyszukiwania na pasku bocznym.
-- **Pliki.** Cofnij i ponów, masowa zmiana nazw z podglądem, rozmiary folderów na żądanie, pełne menu kontekstowe Windows, przeciąganie i upuszczanie
-  z każdą inną aplikacją oraz kolejka kopiowania z pauzą i obsługą konfliktów.
-- **Archiwa.** ZIP, 7z, RAR, tar i ISO otwierają się jak foldery; ZIP, 7z i tar można edytować od środka.
-- **Narzędzia.** Porównywanie i synchronizacja dwóch folderów, wyszukiwanie duplikatów, mapa zajętości dysku i przesyłanie plików na telefon i z telefonu przez Wi-Fi.
-- **Windows.** Opcjonalnie: „Otwórz w Lince” w menu kontekstowym, <kbd>Win</kbd>+<kbd>E</kbd> i otwieranie każdego folderu w Lince
-  Explorer. Zmienia tylko `HKEY_CURRENT_USER`, a wszystko można cofnąć w Ustawieniach.
-- **Praca w tle.** Zamknięcie okna tylko je ukrywa, przy bardzo małym zużyciu pamięci, więc otwiera się ponownie niemal natychmiast.
+## Klawiatura
 
 <details>
-<summary><b>Klawiatura</b></summary>
+<summary><b>Pokaż wszystkie skróty</b></summary>
 
 Każdy skrót można zmienić w Ustawienia › Skróty.
 

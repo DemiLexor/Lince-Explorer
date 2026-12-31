@@ -1,0 +1,257 @@
+<p align="center">
+  <a href="../../README.md">English</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <b>Français</b> ·
+  <a href="README.it.md">Italiano</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.uk.md">Українська</a> ·
+  <a href="README.pl.md">Polski</a> ·
+  <a href="README.nl.md">Nederlands</a> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="README.ar.md">العربية</a> ·
+  <a href="README.fa.md">فارسی</a> ·
+  <a href="README.hi.md">हिंदी</a> ·
+  <a href="README.ml.md">മലയാളം</a> ·
+  <a href="README.gu.md">ગુજરાતી</a> ·
+  <a href="README.id.md">Bahasa Indonesia</a> ·
+  <a href="README.vi.md">Tiếng Việt</a> ·
+  <a href="README.uz.md">Oʻzbekcha</a>
+</p>
+
+<img alt="Lince Explorer : un explorateur de fichiers open source pour Windows, écrit en Rust" src="../../docs/marca/banner.png" width="100%">
+
+<p align="center">
+  <b>Un explorateur de fichiers pour Windows qui n'attend jamais le disque.</b><br>
+  Recherche instantanée, onglets, double volet, archives qui s'ouvrent comme des dossiers et aperçu avec <kbd>Espace</kbd>.<br>
+  Il ressemble au Finder de macOS. Écrit de zéro en Rust. Open source.
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><h3>0,11 s</h3>pour ouvrir un dossier de 100 000 fichiers<br><sub>0,18 s après un démarrage à froid</sub></td>
+    <td align="center" width="25%"><h3>12×</h3>plus rapide pour copier 10 000 petits fichiers<br><sub>2,4 s ; le moteur de Windows : 30 s</sub></td>
+    <td align="center" width="25%"><h3>0,01 s</h3>pour envoyer 20 000 fichiers à la Corbeille<br><sub>le moteur de Windows : 3,2 s</sub></td>
+    <td align="center" width="25%"><h3>24 ms</h3>pour chercher par nom parmi 2,3 millions de fichiers<br><sub>grâce à son propre index de vos disques</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://github.com/DemiLexor/Lince-Explorer/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/DemiLexor/Lince-Explorer?label=download&labelColor=232326&color=1a8cff"></a>
+  <a href="https://github.com/DemiLexor/Lince-Explorer/releases"><img alt="Téléchargements" src="https://img.shields.io/github/downloads/DemiLexor/Lince-Explorer/total?labelColor=232326&color=3d3d44"></a>
+  <img alt="Windows 10 et 11, x64 et ARM64" src="https://img.shields.io/badge/Windows_10_|_11-x64_|_ARM64-3d3d44?labelColor=232326">
+  <img alt="Écrit en Rust" src="https://img.shields.io/badge/written_in-Rust-3d3d44?labelColor=232326&logo=rust&logoColor=white">
+  <a href="../../LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/license-MIT-3d3d44?labelColor=232326"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-Setup-x64.exe"><img alt="Télécharger pour Windows (x64)" src="https://img.shields.io/badge/Download_for_Windows-1A8CFF?style=for-the-badge&logo=windows11&logoColor=white"></a>
+  <a href="https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-Setup-arm64.exe"><img alt="Télécharger pour Windows sur ARM (ARM64)" src="https://img.shields.io/badge/Windows_on_ARM-232326?style=for-the-badge&logo=windows11&logoColor=white"></a>
+  <a href="#build-from-source"><img alt="Compiler depuis les sources" src="https://img.shields.io/badge/Build_from_source-232326?style=for-the-badge&logo=rust&logoColor=white"></a>
+  <br>
+  <sub>Un programme d'installation pour Windows 10 et 11, sans droits d'administrateur. Vous préférez ne rien installer ? Prenez le <a href="https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-portable-x64.zip">zip portable</a>.</sub>
+</p>
+
+> [!NOTE]
+> **Pour l'instant, l'interface est en espagnol.** Des traductions de l'application sont prévues ; cette page est disponible en 23 langues.
+> La première fois, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur », car l'application n'est pas encore signée : cliquez sur
+> **Informations complémentaires**, puis sur **Exécuter quand même**.
+
+## Nouveautés de la 0.1.0
+
+La première version publique :
+
+- **Recherche instantanée** sur des disques entiers grâce à son propre index de noms, tenu à jour par le journal des modifications NTFS, avec des filtres (`tipo:imagen`, `tamaño:>100mb`, `fecha:7d`, `contiene:"text"`, expressions régulières avec `re:`) et des recherches enregistrées.
+- **Quatre affichages** : icônes avec miniatures, liste, colonnes et galerie, avec onglets, barre latérale, étiquettes de couleur et mode clair ou sombre.
+- **Aperçu** dans le volet latéral et Coup d'œil avec <kbd>Espace</kbd> : images, vidéo et audio avec le son, PDF, Word, Excel et PowerPoint, **code avec coloration syntaxique**, **polices** sans les installer et **modèles 3D** (STL et OBJ) qui tournent quand vous bougez la souris.
+- **Archives comme des dossiers** : ZIP, 7z, RAR, tar et ISO. Les ZIP, 7z et tar sont modifiables de l'intérieur ; créez des ZIP ou 7z protégés par mot de passe AES-256.
+- **Double volet** pour comparer deux dossiers et **les synchroniser en une étape** (dans un sens, dans l'autre, dans les deux ou en miroir).
+- **File de copie** avec pause, vitesse et gestion des conflits, et **annulation** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) pour presque tout.
+- **Recherche de doublons**, **carte d'occupation du disque** et **envoi de fichiers vers et depuis votre téléphone** sur le réseau local via un QR code.
+- **Tous les raccourcis clavier sont modifiables**, et les lecteurs d'écran (Narrateur, NVDA) peuvent lire l'interface.
+
+La liste complète se trouve dans [CHANGELOG.md](../../CHANGELOG.md).
+
+## Captures d'écran
+
+| | |
+|---|---|
+| ![Liste avec aperçu](../../docs/capturas/principal.png) **Liste** avec le volet d'aperçu | ![Icônes avec miniatures](../../docs/capturas/iconos.png) **Icônes** avec miniatures |
+| ![Galerie](../../docs/capturas/galeria.png) **Galerie** : un grand aperçu et une bande de miniatures | ![Colonnes](../../docs/capturas/columnas.png) **Colonnes**, comme dans le Finder |
+| ![Mode sombre avec du code](../../docs/capturas/oscuro-codigo.png) **Mode sombre** et code en couleurs | ![Coup d'œil](../../docs/capturas/vista-rapida-codigo.png) **Coup d'œil** avec <kbd>Espace</kbd> |
+| ![Modèle 3D](../../docs/capturas/modelo-3d.png) **Modèles 3D** qui tournent avec la souris | ![Vidéo](../../docs/capturas/video.png) **Vidéo** que l'on parcourt en bougeant la souris |
+| ![Comparer](../../docs/capturas/comparar.png) **Double volet** comparant deux dossiers | ![Synchroniser](../../docs/capturas/sincronizar.png) **Synchronisation** en une étape |
+| ![Doublons](../../docs/capturas/duplicados.png) **Doublons** par nom, taille et contenu | ![Carte du disque](../../docs/capturas/mapa.png) **Carte d'occupation du disque** |
+| ![Palette de commandes](../../docs/capturas/paleta.png) **Palette de commandes** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) | ![Raccourcis](../../docs/capturas/atajos.png) **Raccourcis configurables** |
+
+## Quelle vitesse
+
+Mesuré sur un PC (Ryzen, SSD NVMe, NVIDIA GT 1030, Windows 11), face au moteur de Windows lui-même.
+
+| Tâche | Lince Explorer | Moteur de Windows |
+|---|--:|--:|
+| Ouvrir un dossier de 100 000 fichiers, appli en arrière-plan | **112 ms** | |
+| Ouvrir un dossier de 100 000 fichiers, démarrage à froid | **179 ms** | |
+| Copier 10 000 fichiers de 4 KB répartis dans 100 dossiers | **2,4 s** | 30 s |
+| Envoyer à la Corbeille 20 000 fichiers répartis dans 100 dossiers | **9–13 ms** | 3,2 s |
+| Chercher par nom sur un disque de 2,3 millions d'entrées | **24 ms** | |
+| Mémoire avec un dossier de 100 000 fichiers ouvert | **33 MB** | |
+| Mémoire en veille, masqué en arrière-plan | **5–18 MB** | |
+
+<details>
+<summary><b>Toutes les mesures, et comment elles ont été faites</b></summary>
+
+#### Ouvrir un dossier
+
+Temps entre le lancement de l'appli et le moment où la liste du dossier ne bouge plus : la fenêtre est capturée avec
+`PrintWindow` toutes les 25 ms et « prêt » correspond au dernier changement avant 500 ms sans changement. Médiane de trois exécutions après un tour de chauffe.
+Fenêtre / prêt / mémoire (la valeur du Gestionnaire des tâches). L'index des disques n'est pas chargé lors d'un démarrage à froid.
+
+| Démarrage à froid | Lince Explorer |
+|---|---|
+| Dossier vide | 124 ms / **151 ms** / **21 MB** |
+| 1 000 fichiers | 120 ms / **154 ms** / **26 MB** |
+| 10 000 fichiers | 123 ms / **162 ms** / **26 MB** |
+| 100 000 fichiers | 123 ms / **179 ms** / **33 MB** |
+
+| Appli déjà lancée en arrière-plan | Lince Explorer |
+|---|---|
+| Dossier vide | 90 ms / **103 ms** / **5 MB** |
+| 1 000 fichiers | 94 ms / **107 ms** / **7 MB** |
+| 10 000 fichiers | 90 ms / **105 ms** / **8 MB** |
+| 100 000 fichiers | 98 ms / **112 ms** / **18 MB** |
+
+#### Copie et suppression
+
+- 10 000 fichiers de 4 KB dans 100 dossiers, 8 tours alternés, médiane : Lince Explorer 2,42 s, moteur de copie de Windows
+  (celui qu'utilise l'Explorateur de fichiers) 29–31 s. Les petits fichiers sont copiés 16 à la fois sur SSD, un par un sur disque dur et 4 à la fois sur lecteur réseau.
+- 20 000 fichiers dans 100 dossiers vers la Corbeille : 9–13 ms, moteur de Windows 3,2 s. Les fichiers sont déplacés dans le dossier
+  `$Recycle.Bin` du disque, au même format que celui de Windows, si bien que la Corbeille du bureau les voit et les restaure.
+
+#### Recherche
+
+- Par nom sur tout le disque D: (2,29 millions d'entrées) avec l'index : 24 ms. Dans un dossier de C: : 8 ms.
+- `fecha:hoy` (aujourd'hui) sur tout le PC, à partir du journal des modifications NTFS de trois disques : 4 494 résultats en 2 s.
+- Construction de l'index directement depuis la Master File Table NTFS : 1,57 million d'entrées sur un disque dur USB en 137 s.
+
+#### Pourquoi il est si rapide
+
+- Sa propre fenêtre Direct3D 11 : la première image est dessinée par WARP (le moteur de rendu CPU de Windows, ~10 ms) pendant que la carte graphique démarre
+  dans un autre thread, puis la carte prend le relais une seconde plus tard sans que rien ne change à l'écran.
+- Les icônes et les types de fichiers sont mis en cache sur le disque, donc la première image est déjà complète.
+- Les dossiers sont listés avec `GetFileInformationByHandleEx` (100 000 fichiers en ~28 ms), et aucune opération disque ne tourne jamais sur le thread de la fenêtre.
+- En arrière-plan, le dossier que vous ouvrez est listé pendant que la fenêtre est encore masquée, et il s'affiche déjà dessiné.
+
+</details>
+
+## Ce qu'il fait
+
+- **Navigation.** Onglets que l'on peut épingler, renommer et réordonner, précédent et suivant avec les boutons latéraux de la souris, double volet, icônes, liste, colonnes
+  et galerie, volet d'aperçu, étiquettes de couleur, « Ce PC », la Corbeille et les partages réseau.
+- **Recherche.** Un index des noms de vos disques (comme Everything), tenu à jour par le journal NTFS, avec des filtres par type, taille,
+  date, chemin, contenu et expressions régulières, et des recherches enregistrées dans la barre latérale.
+- **Fichiers.** Annuler et rétablir, renommage par lot avec aperçu, taille des dossiers à la demande, le menu contextuel complet de Windows, glisser-déposer avec
+  n'importe quelle autre appli, et une file de copie avec pause et gestion des conflits.
+- **Archives.** ZIP, 7z, RAR, tar et ISO s'ouvrent comme des dossiers ; les ZIP, 7z et tar sont modifiables de l'intérieur.
+- **Outils.** Comparer et synchroniser deux dossiers, trouver les doublons, une carte d'occupation du disque, et envoyer des fichiers vers et depuis votre téléphone en Wi-Fi.
+- **Windows.** En option, « Ouvrir dans Lince » dans le menu contextuel, <kbd>Win</kbd>+<kbd>E</kbd>, et l'ouverture de tous les dossiers avec Lince
+  Explorer. Il ne touche qu'à `HKEY_CURRENT_USER` et tout s'annule depuis les Paramètres.
+- **Arrière-plan.** Fermer la fenêtre la garde masquée avec très peu de mémoire, si bien qu'elle se rouvre presque instantanément.
+
+<details>
+<summary><b>Clavier</b></summary>
+
+Tous les raccourcis sont modifiables dans Paramètres › Raccourcis.
+
+| Touches | Action |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> ou <kbd>F1</kbd> | Palette de commandes (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> depuis n'importe quelle appli) |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F</kbd> | Recherche / recherche avancée |
+| <kbd>Ctrl</kbd>+<kbd>L</kbd> | Aller à un dossier |
+| <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Nouvel onglet / fermer l'onglet |
+| <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>4</kbd> | Icônes, liste, colonnes, galerie |
+| <kbd>Espace</kbd> | Coup d'œil |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>F6</kbd> | Double volet / changer de côté |
+| <kbd>Maj</kbd>+<kbd>F2</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>Y</kbd> | Comparer / synchroniser les deux côtés |
+| <kbd>Maj</kbd>+<kbd>F5</kbd> / <kbd>Maj</kbd>+<kbd>F6</kbd> | Copier / déplacer vers l'autre côté |
+| <kbd>F2</kbd> | Renommer (plusieurs éléments sélectionnés : renommage par lot) |
+| <kbd>Suppr</kbd> / <kbd>Maj</kbd>+<kbd>Suppr</kbd> | Corbeille / supprimer définitivement |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Annuler / rétablir |
+| <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>U</kbd> | Taille des dossiers / carte d'occupation du disque |
+| <kbd>Ctrl</kbd>+<kbd>H</kbd> | Afficher les éléments masqués |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Paramètres |
+
+</details>
+
+## Installation
+
+**Programme d'installation :** téléchargez [Lince-Explorer-Setup-x64.exe](https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-Setup-x64.exe) (ou
+[Lince-Explorer-Setup-arm64.exe](https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-Setup-arm64.exe) pour Windows sur ARM) et lancez-le. Il s'installe pour votre
+seul compte, donc sans demander de droits d'administrateur (vous pouvez choisir « tous les utilisateurs » à la place), ajoute Lince Explorer au menu
+Démarrer et vous laisse choisir l'intégration à Windows : « Open in Lince » dans le menu contextuel, Win+E et l'ouverture des dossiers par défaut.
+Désinstallez-le depuis **Paramètres → Applications**, comme n'importe quelle autre application.
+
+**Portable :** téléchargez le [zip portable](https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-portable-x64.zip)
+([ARM64](https://github.com/DemiLexor/Lince-Explorer/releases/latest/download/Lince-Explorer-portable-arm64.zip)), décompressez-le où vous voulez et ouvrez `lince.exe`.
+
+Il faut Windows 10 ou 11. Les paramètres sont dans `%APPDATA%\Lince`, et l'index de recherche et les caches dans `%LOCALAPPDATA%\Lince`.
+
+Lince Explorer fonctionne uniquement sous Windows : il repose sur Direct3D 11, le shell de Windows, le journal et la Master File Table NTFS, Media Foundation
+et la Corbeille.
+
+<a id="build-from-source"></a>
+
+### Compiler depuis les sources
+
+Il vous faut [Rust](https://rustup.rs) 1.100 ou plus récent et les outils de compilation C++ de Visual Studio (la chaîne d'outils MSVC de Rust s'en sert pour l'édition de liens).
+
+```
+git clone https://github.com/DemiLexor/Lince-Explorer
+cd Lince-Explorer
+cargo build --release          # → target\release\lince.exe
+cargo test --release
+```
+
+Pour compiler le programme d'installation, installez [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 ou plus récent et lancez
+`iscc /DAppVersion=0.1.1 /DArch=x64 /DExeDir=..\..\target\release installer\lince.iss` (le résultat va dans `dist\`).
+
+Pousser un tag comme `v0.2.0` déclenche [GitHub Actions](../../.github/workflows/release.yml), qui lance les tests, compile x64 et ARM64 et joint
+les programmes d'installation et les zips portables à la release.
+
+<details>
+<summary><b>Organisation du projet</b></summary>
+
+| Dossier | Contenu |
+|---|---|
+| `src/gfx` | La fenêtre : winit, egui-winit et un moteur de rendu Direct3D 11 |
+| `src/app` | Tout ce que vous voyez : onglets, affichages, aperçu, palette, paramètres, double volet, synchronisation, doublons |
+| `src/search` | L'index des disques, le journal NTFS et la recherche par parcours du disque |
+| `src/archive` | ZIP, 7z, RAR, tar et ISO : lister, lire, extraire, modifier |
+| `src/win` | Tout ce qui dialogue avec Windows : listage, icônes, menu du shell, Corbeille, vidéo, PDF, polices, 3D |
+| `src/core` | Logique pure avec tests : tri naturel, requêtes, formats, différences ligne par ligne |
+| `vendor/egui-winit` | egui-winit avec un correctif d'une ligne pour qu'AltGr saisisse du texte |
+
+Plus de détails (en espagnol) : [fonctionnalités](../../docs/FUNCIONES.md), [architecture](../../docs/ARQUITECTURA.md), [performances](../../docs/RENDIMIENTO.md).
+
+</details>
+
+## Contribuer
+
+Les rapports de bugs, les idées et les pull requests sont les bienvenus : voir [CONTRIBUTING.md](../../CONTRIBUTING.md). Merci de signaler les problèmes de sécurité en privé,
+comme indiqué dans [SECURITY.md](../../SECURITY.md).
+
+## Remerciements
+
+- [egui](https://github.com/emilk/egui), [winit](https://github.com/rust-windowing/winit), [windows-rs](https://github.com/microsoft/windows-rs),
+  [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
+  et les autres crates de `Cargo.toml`.
+- Les archives RAR sont lues avec [rarchive](https://crates.io/crates/rarchive) (MIT), un lecteur RAR écrit en Rust.
+
+## Licence
+
+[MIT](../../LICENSE) © DemiLexor. Le nom, le logo et l'icône de Lince Explorer se trouvent dans `docs/marca/` et `assets/`.

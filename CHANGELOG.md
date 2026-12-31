@@ -1,0 +1,80 @@
+# Changelog
+
+## 0.1.4 (2026-12-31)
+
+- Icon sizes like Windows: extra large, large, medium and small icons (small ones are laid out in rows with the name beside
+  the icon). Pick one from the view menu (⋯ → Icon size), or zoom smoothly with **Ctrl + mouse wheel**, or with the size
+  slider in the status bar. The size is remembered.
+- File-type and folder icons are now fetched at 256 px, so they stay sharp at the largest sizes.
+
+## 0.1.3 (2026-12-31)
+
+- Tabs like the Windows 11 File Explorer: a strip at the very top with the folder icon, the name and a close button on each tab,
+  the **+** right after the last tab, and the window buttons on the same strip. The tab strip is always shown, even with one tab.
+- The toolbar spans the whole window under the tabs; the sidebar starts below it.
+- Window buttons are on the right (Windows style) by default; Settings → General puts them on the left.
+
+## 0.1.2 (2026-12-31)
+
+- New **Tools** button (wrench) in the toolbar: advanced search, duplicates, disk usage, folder sizes, dual pane, compare and
+  sync, phone transfer, servers, terminal and the command palette, each with a line explaining what it does.
+- A filter button inside the search box opens the advanced search; the search bar has a close button.
+- Visible **Up** and **Reload** buttons next to back and forward, a light/dark switch and a **Settings** button in the toolbar.
+- Settings → General: window buttons on the left (macOS style) or on the right (Windows style: minimize, maximize, close).
+- The close button of a tab works (it used to vanish when the pointer reached it) and is always shown on the active tab.
+- The pointer turns into a hand over everything clickable.
+- The sidebar only lists tags that are in use, instead of seven empty colors.
+- The toolbar adapts to narrow windows: the view switcher folds into one button and the title is never covered.
+
+## 0.1.1 (2026-12-30)
+
+- RAR archives are now read with [rarchive](https://crates.io/crates/rarchive), a RAR reader written in Rust (MIT), instead of UnRAR:
+  faster, and every component of Lince Explorer is now open source.
+- Only Windows' own fonts are used (Segoe UI, Cascadia Mono or Consolas for code, Segoe UI Emoji and Symbol); none are bundled, so
+  `lince.exe` is smaller.
+- The installer can turn on the Windows integration (`lince.exe --integrar menu,wine,predeterminado`) and the uninstaller removes it
+  (`--desintegrar`).
+- Release builds are ready to be code-signed through SignPath Foundation ([code signing policy](README.md#code-signing-policy),
+  [privacy policy](PRIVACY.md)).
+
+## 0.1.0 (2026-12-30)
+
+The first public release.
+
+### Browsing
+- Four views: icons with thumbnails of pictures, videos and PDFs, list with resizable columns, columns like the Finder, and a gallery.
+- Tabs that can be pinned, renamed and reordered; back and forward with the mouse's side buttons; sessions are remembered.
+- Sidebar with Favorites, drives with a usage bar, network, saved searches and colour tags.
+- Light, dark or Windows' own appearance.
+- Dual pane (Ctrl+D) with copy and move to the other side.
+
+### Search
+- Name index of every local drive, saved to disk and kept up to date with the NTFS change journal; it can also be built from the Master File Table.
+- Filters: `tipo:`, `tamaño:`, `fecha:`, `ruta:`, `contiene:` (also inside Word, Excel, PowerPoint and PDF) and `re:` regular expressions.
+- Saved searches and a command palette (Ctrl+P, Ctrl+Alt+Space from any app).
+
+### Preview
+- Preview pane and Quick Look on Space: pictures, video and audio with sound, multi-page PDF, Word, Excel and PowerPoint text.
+- Code with syntax colours in about 40 languages.
+- Font files (.ttf, .otf, .ttc) as a specimen sheet, without installing them.
+- 3D models (.stl, .obj), shaded and turned by moving the mouse.
+- Compare two files side by side, line by line.
+
+### Files
+- Copy queue with pause, speed, time left and conflict handling; small files copied in parallel (12× faster than Windows' engine).
+- Its own Recycle Bin code, compatible with Windows' Recycle Bin (20,000 files in ~10 ms).
+- Undo and redo, bulk rename with preview, folder sizes, the full Windows context menu and drag and drop with other apps.
+- ZIP, 7z, RAR, tar and ISO open like folders; ZIP, 7z and tar can be edited; ZIP and 7z with AES-256 passwords.
+
+### Tools
+- Compare two folders and sync them in one step: one way, the other way, both ways or mirror.
+- Duplicate finder by name, size and content.
+- Disk usage map.
+- Send files to and from a phone on the local network with a QR code.
+
+### Windows
+- An installer that needs no administrator rights, with a Start menu entry, optional Windows integration and an uninstaller in Settings → Apps; or a portable zip.
+- Optional "Open in Lince" context menu entry, Win+E and default folder handler (current user only).
+- Keeps running hidden in the background with very little memory.
+- Every keyboard shortcut can be changed.
+- Screen readers (Narrator, NVDA) through AccessKit.

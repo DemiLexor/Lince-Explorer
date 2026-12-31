@@ -1,0 +1,112 @@
+[package]
+name = "lince-explorer"
+version = "0.1.4"
+description = "Lince Explorer: explorador de archivos para Windows, rápido y que nunca espera al disco"
+repository = "https://github.com/DemiLexor/Lince-Explorer"
+build = "build.rs"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "lince"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "7"
+egui = "0.38.1"
+# Sin eframe: ventana propia con winit y Direct3D 11 (ver src/gfx).
+egui-winit = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "links"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+rayon = "1.12"
+crossbeam-channel = "0.5"
+notify = "8"
+raw-window-handle = "0.6"
+windows-core = "0.62"
+regex = "1"
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+# ZIP en Rust puro (sin zstd ni bzip2, que necesitan C): ver dentro, extraer y comprimir.
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64", "lzma", "aes-crypto"] }
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["bzip2", "ppmd", "deflate", "compress", "aes256"] }
+tar = "0.4"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+lzma-rust2 = "0.26"
+bzip2 = "0.6"
+tiny_http = "0.12"
+qrcode = { version = "0.14", default-features = false }
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+getrandom = "0.3"
+pdf-extract = "0.12"
+rarchive = "0.1"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_NetworkManagement_NetManagement",
+    "Win32_NetworkManagement_WNet",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_SystemServices",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Dwm",
+    "Win32_System_LibraryLoader",
+    "Win32_Media_MediaFoundation",
+    "Win32_Storage_EnhancedStorage",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Registry",
+    "Win32_UI_Controls",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+    "Data_Pdf",
+    "Foundation",
+    "Graphics_Imaging",
+    "Storage",
+    "Storage_Streams",
+] }
+
+# Proyecto independiente (su propio repositorio), no un miembro de otro espacio de trabajo.
+[workspace]
+
+# egui-winit con un parche de una línea: AltGr (Ctrl+Alt en Windows) escribe texto.
+# Ver vendor/egui-winit/src/lib.rs (busca "PARCHE"). Quitar cuando egui lo corrija.
+[patch.crates-io]
+egui-winit = { path = "vendor/egui-winit" }
+
+# Compilación de desarrollo ágil: dependencias optimizadas, nuestro código depurable.
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

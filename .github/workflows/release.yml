@@ -1,0 +1,213 @@
+# Compila y prueba en cada cambio; al subir una etiqueta v* publica en Releases el instalador
+# (Inno Setup, installer/lince.iss) y la versión portátil de x64 y ARM64.
+#
+# Firma (SignPath Foundation): en las etiquetas, si están la variable SIGNPATH_POLICY, la variable
+# SIGNPATH_ORGANIZATION_ID y el secreto SIGNPATH_API_TOKEN, se firma lince.exe antes de empaquetar
+# (.signpath/binaries.xml) y después los instaladores (.signpath/installers.xml). Cada firma se
+# aprueba a mano en SignPath. Sin ellas todo funciona igual, sin firmar.
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # (la acción de SignPath lee los archivos subidos sin firmar por la API de Actions)
+  actions: read
+
+jobs:
+  build:
+    name: Compilar ${{ matrix.arch }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-pc-windows-msvc
+            arch: x64
+            test: true
+          # ARM64 se compila de forma cruzada: las pruebas no se pueden ejecutar en x64.
+          - target: aarch64-pc-windows-msvc
+            arch: arm64
+            test: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Pruebas
+        if: matrix.test
+        run: cargo test --release --locked --target ${{ matrix.target }}
+
+      - name: Compilar
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe-${{ matrix.arch }}
+          path: target/${{ matrix.target }}/release/lince.exe
+
+  package:
+    name: Instaladores
+    needs: build
+    runs-on: windows-latest
+    env:
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_POLICY != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      SIGNPATH_PROJECT: lince-explorer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe-x64
+          path: bin/x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe-arm64
+          path: bin/arm64
+
+      - name: Versión
+        id: v
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}'.TrimStart('v') -ne $v) {
+            throw "La etiqueta ${{ github.ref_name }} no coincide con la versión de Cargo.toml ($v)"
+          }
+          "version=$v" | Out-File -Append $env:GITHUB_OUTPUT
+
+      # lince.exe se firma ANTES de empaquetar: así va firmado dentro del instalador y del zip.
+      - name: Subir lince.exe para firmar
+        id: unsigned-binaries
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-binaries
+          path: bin
+      - name: Firmar lince.exe
+        if: env.SIGN == 'true'
+        # v3.2, fijada a su commit
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: binaries
+          github-artifact-id: ${{ steps.unsigned-binaries.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(steps.v.outputs.version) }}
+          wait-for-completion: true
+          # (cada firma se aprueba a mano: unas horas de margen)
+          wait-for-completion-timeout-in-seconds: 21600
+          output-artifact-directory: signed-binaries
+      - name: Usar lince.exe firmado
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          Copy-Item signed-binaries/x64/lince.exe bin/x64 -Force
+          Copy-Item signed-binaries/arm64/lince.exe bin/arm64 -Force
+          foreach ($f in 'bin/x64/lince.exe', 'bin/arm64/lince.exe') {
+            if (-not (Get-AuthenticodeSignature $f).SignerCertificate) { throw "$f no está firmado" }
+          }
+
+      - name: Instalar Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Instaladores y zips portátiles
+        shell: pwsh
+        run: |
+          # Sin versión en los nombres: así .../releases/latest/download/Lince-Explorer-Setup-x64.exe
+          # siempre lleva a la última.
+          New-Item -ItemType Directory out | Out-Null
+          foreach ($arch in 'x64', 'arm64') {
+            & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersion=${{ steps.v.outputs.version }}" "/DArch=$arch" "/DExeDir=$PWD\bin\$arch" "/DOutDir=$PWD\out" installer\lince.iss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $p = "portable-$arch"
+            New-Item -ItemType Directory $p | Out-Null
+            Copy-Item "bin\$arch\lince.exe", LICENSE $p/
+            Compress-Archive -Path "$p\*" -DestinationPath "out\Lince-Explorer-portable-$arch.zip"
+          }
+          Get-ChildItem out
+
+      # Los instaladores se firman después de hacerlos.
+      - name: Subir instaladores para firmar
+        id: unsigned-installers
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installers
+          path: out/*.exe
+      - name: Firmar instaladores
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ steps.unsigned-installers.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(steps.v.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 21600
+          output-artifact-directory: signed-installers
+      - name: Usar instaladores firmados
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          Copy-Item signed-installers/*.exe out -Force
+          foreach ($f in Get-ChildItem out/*.exe) {
+            if (-not (Get-AuthenticodeSignature $f.FullName).SignerCertificate) { throw "$($f.Name) no está firmado" }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lince-explorer-windows
+          path: out/*
+
+      - name: Notas de la versión
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          # La sección de esta versión en CHANGELOG.md, con los enlaces de descarga delante.
+          $version = '${{ steps.v.outputs.version }}'
+          $log = Get-Content CHANGELOG.md -Raw -Encoding utf8
+          $m = [regex]::Match($log, "(?ms)^## $([regex]::Escape($version))[^\n]*\n(.*?)(?=^## |\z)")
+          $url = "https://github.com/${{ github.repository }}/releases/latest/download"
+          $tip = if ('${{ env.SIGN }}' -ne 'true') { ' If SmartScreen shows a warning, choose **More info → Run anyway**.' } else { '' }
+          @"
+          ## Download
+
+          | Windows 10 / 11 | Installer | Portable |
+          |---|---|---|
+          | x64 (most PCs) | [Lince-Explorer-Setup-x64.exe]($url/Lince-Explorer-Setup-x64.exe) | [zip]($url/Lince-Explorer-portable-x64.zip) |
+          | ARM64 (Snapdragon, Surface Pro X) | [Lince-Explorer-Setup-arm64.exe]($url/Lince-Explorer-Setup-arm64.exe) | [zip]($url/Lince-Explorer-portable-arm64.zip) |
+
+          The installer needs no administrator rights and can be removed from Settings → Apps.$tip
+
+          > The interface is in Spanish for now.
+
+          ## What's new
+
+          $($m.Groups[1].Value.Trim())
+          "@ | Out-File -Encoding utf8 notes.md
+
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Lince Explorer ${{ github.ref_name }}
+          body_path: notes.md
+          files: out/*

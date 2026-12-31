@@ -2967,6 +2967,8 @@ impl ExplorerApp {
                 ui.label(RichText::new(format!("Versión {}", env!("CARGO_PKG_VERSION"))).font(body(11.5)).color(pal.text2));
                 ui.add_space(8.0);
                 ui.label(RichText::new("Explorador de archivos para Windows escrito en Rust, con el aspecto del Finder de macOS. Código abierto (MIT): github.com/DemiLexor/Lince-Explorer").font(body(12.0)).color(pal.text));
+                ui.add_space(4.0);
+                ui.label(RichText::new("Desarrollado por CloudBird Technologies · Creado por DemiLexor").font(body(11.5)).color(pal.text2));
                 ui.add_space(10.0);
                 egui::Grid::new("atajos").num_columns(2).spacing(vec2(14.0, 3.0)).show(ui, |ui| {
                     for (k, d) in [

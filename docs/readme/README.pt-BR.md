@@ -32,6 +32,8 @@
   Parece o Finder do macOS. Escrito do zero em Rust. Código aberto.
 </p>
 
+<p align="center"><sub>Desenvolvido por <b>CloudBird Technologies</b> · Criado por <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0,11 s</h3>para abrir uma pasta com 100.000 arquivos<br><sub>0,18 s a partir de uma inicialização a frio</sub></td>
@@ -254,4 +256,4 @@ como descrito no [SECURITY.md](../../SECURITY.md).
 
 ## Licença
 
-[MIT](../../LICENSE) © DemiLexor. O nome, o logotipo e o ícone do Lince Explorer estão em `docs/marca/` e `assets/`.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. O nome, o logotipo e o ícone do Lince Explorer estão em `docs/marca/` e `assets/`.

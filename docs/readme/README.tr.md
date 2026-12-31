@@ -32,6 +32,8 @@
   macOS Finder'a benzer. Rust ile sıfırdan yazıldı. Açık kaynak.
 </p>
 
+<p align="center"><sub>Geliştiren: <b>CloudBird Technologies</b> · Yapan: <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0,11 sn</h3>100.000 dosyalık bir klasörü açmak için<br><sub>soğuk başlatmada 0,18 sn</sub></td>
@@ -254,4 +256,4 @@ Hata bildirimleri, fikirler ve pull request'ler memnuniyetle karşılanır: [CON
 
 ## Lisans
 
-[MIT](../../LICENSE) © DemiLexor. Lince Explorer adı, logosu ve simgesi `docs/marca/` ve `assets/` içindedir.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. Lince Explorer adı, logosu ve simgesi `docs/marca/` ve `assets/` içindedir.

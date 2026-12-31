@@ -32,6 +32,8 @@
   外觀就像 macOS 的 Finder。以 Rust 從零打造。開放原始碼。
 </p>
 
+<p align="center"><sub>由 <b>CloudBird Technologies</b> 開發 · 作者 <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0.11 s</h3>開啟含 100,000 個檔案的資料夾<br><sub>冷啟動時為 0.18 s</sub></td>
@@ -253,4 +255,4 @@ cargo test --release
 
 ## 授權
 
-[MIT](../../LICENSE) © DemiLexor。Lince Explorer 的名稱、標誌與圖示位於 `docs/marca/` 與 `assets/`。
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies。Lince Explorer 的名稱、標誌與圖示位於 `docs/marca/` 與 `assets/`。

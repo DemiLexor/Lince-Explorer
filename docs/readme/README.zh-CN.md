@@ -32,6 +32,8 @@
   外观类似 macOS 的访达（Finder）。用 Rust 从零写成。开源。
 </p>
 
+<p align="center"><sub>由 <b>CloudBird Technologies</b> 开发 · 作者 <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0.11 s</h3>打开一个含 100,000 个文件的文件夹<br><sub>冷启动时为 0.18 s</sub></td>
@@ -253,4 +255,4 @@ cargo test --release
 
 ## 许可证
 
-[MIT](../../LICENSE) © DemiLexor。Lince Explorer 的名称、标志和图标位于 `docs/marca/` 和 `assets/`。
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies。Lince Explorer 的名称、标志和图标位于 `docs/marca/` 和 `assets/`。

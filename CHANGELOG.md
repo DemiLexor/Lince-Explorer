@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 (2026-12-31)
+
+- Lince Explorer is developed by **CloudBird Technologies**: shown in the installer (publisher), in the file details of `lince.exe`,
+  in the About window and in the README.
+
 ## 0.1.5 (2026-12-31)
 
 - Address bar like the Windows File Explorer: click the folder name (or press Ctrl+L) and type a path right in the toolbar.

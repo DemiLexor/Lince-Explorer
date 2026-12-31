@@ -32,6 +32,8 @@
   macOS의 Finder 같은 모습. Rust로 처음부터 작성. 오픈 소스.
 </p>
 
+<p align="center"><sub>개발: <b>CloudBird Technologies</b> · 만든 사람: <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0.11 s</h3>파일 100,000개가 든 폴더 열기<br><sub>콜드 스타트 시 0.18 s</sub></td>
@@ -253,4 +255,4 @@ cargo test --release
 
 ## 라이선스
 
-[MIT](../../LICENSE) © DemiLexor. Lince Explorer의 이름, 로고, 아이콘은 `docs/marca/`와 `assets/`에 있습니다.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. Lince Explorer의 이름, 로고, 아이콘은 `docs/marca/`와 `assets/`에 있습니다.

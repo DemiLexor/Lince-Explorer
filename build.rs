@@ -10,7 +10,8 @@ fn main() {
             .set("FileDescription", "Lince Explorer")
             .set("InternalName", "lince")
             .set("OriginalFilename", "lince.exe")
-            .set("LegalCopyright", "MIT");
+            .set("CompanyName", "CloudBird Technologies")
+            .set("LegalCopyright", "© 2026 DemiLexor · CloudBird Technologies (MIT)");
         if let Err(e) = res.compile() {
             println!("cargo:warning=sin icono en el ejecutable: {e}");
         }

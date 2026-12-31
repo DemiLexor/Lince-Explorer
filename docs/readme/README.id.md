@@ -32,6 +32,8 @@
   Tampilannya seperti Finder di macOS. Ditulis dari nol dengan Rust. Sumber terbuka.
 </p>
 
+<p align="center"><sub>Dikembangkan oleh <b>CloudBird Technologies</b> · Dibuat oleh <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0,11 s</h3>untuk membuka folder berisi 100.000 file<br><sub>0,18 s dari cold start</sub></td>
@@ -254,4 +256,4 @@ seperti dijelaskan di [SECURITY.md](../../SECURITY.md).
 
 ## Lisensi
 
-[MIT](../../LICENSE) © DemiLexor. Nama, logo, dan ikon Lince Explorer ada di `docs/marca/` dan `assets/`.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. Nama, logo, dan ikon Lince Explorer ada di `docs/marca/` dan `assets/`.

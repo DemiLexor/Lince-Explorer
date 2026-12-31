@@ -32,6 +32,8 @@
   Giao diện giống Finder của macOS. Viết từ đầu bằng Rust. Mã nguồn mở.
 </p>
 
+<p align="center"><sub>Phát triển bởi <b>CloudBird Technologies</b> · Tạo bởi <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0,11 s</h3>để mở thư mục có 100.000 tệp<br><sub>0,18 s khi khởi động nguội</sub></td>
@@ -254,4 +256,4 @@ theo hướng dẫn trong [SECURITY.md](../../SECURITY.md).
 
 ## Giấy phép
 
-[MIT](../../LICENSE) © DemiLexor. Tên, logo và biểu tượng của Lince Explorer nằm trong `docs/marca/` và `assets/`.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. Tên, logo và biểu tượng của Lince Explorer nằm trong `docs/marca/` và `assets/`.

@@ -32,6 +32,8 @@
   يشبه Finder في macOS. مكتوب من الصفر بلغة Rust. مفتوح المصدر.
 </p>
 
+<p align="center"><sub>تطوير <b>CloudBird Technologies</b> · إنشاء <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0.11 s</h3>لفتح مجلد فيه 100,000 ملف<br><sub>0.18 s عند التشغيل البارد</sub></td>
@@ -254,4 +256,4 @@ cargo test --release
 
 ## الرخصة
 
-[MIT](../../LICENSE) © DemiLexor. اسم Lince Explorer وشعاره وأيقونته موجودة في `docs/marca/` و`assets/`.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. اسم Lince Explorer وشعاره وأيقونته موجودة في `docs/marca/` و`assets/`.

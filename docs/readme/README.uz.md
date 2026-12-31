@@ -32,6 +32,8 @@
   macOS Finder’ga oʻxshaydi. Rust tilida noldan yozilgan. Ochiq kodli.
 </p>
 
+<p align="center"><sub>Ishlab chiquvchi: <b>CloudBird Technologies</b> · Muallif: <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0,11 s</h3>100 000 faylli papkani ochish uchun<br><sub>sovuq ishga tushirishda 0,18 s</sub></td>
@@ -254,4 +256,4 @@ Xatolik haqidagi xabarlar, gʻoyalar va pull request’lar mamnuniyat bilan qabu
 
 ## Litsenziya
 
-[MIT](../../LICENSE) © DemiLexor. Lince Explorer nomi, logotipi va belgisi `docs/marca/` va `assets/` papkalarida joylashgan.
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies. Lince Explorer nomi, logotipi va belgisi `docs/marca/` va `assets/` papkalarida joylashgan.

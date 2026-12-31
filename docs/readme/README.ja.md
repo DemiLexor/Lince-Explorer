@@ -32,6 +32,8 @@
   見た目は macOS の Finder 風。Rust でゼロから開発。オープンソース。
 </p>
 
+<p align="center"><sub>開発: <b>CloudBird Technologies</b> · 作者: <a href="https://github.com/DemiLexor">DemiLexor</a></sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>0.11 s</h3>100,000 ファイルのフォルダーを開く時間<br><sub>コールドスタートからは 0.18 s</sub></td>
@@ -253,4 +255,4 @@ cargo test --release
 
 ## ライセンス
 
-[MIT](../../LICENSE) © DemiLexor。Lince Explorer の名前、ロゴ、アイコンは `docs/marca/` と `assets/` にあります。
+[MIT](../../LICENSE) © DemiLexor · CloudBird Technologies。Lince Explorer の名前、ロゴ、アイコンは `docs/marca/` と `assets/` にあります。

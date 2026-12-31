@@ -44,6 +44,8 @@ pub enum IconKey {
     Path(PathBuf),
     /// La miniatura de un archivo (fotos, vídeos, PDF…).
     Thumb(PathBuf),
+    /// La insignia de estilo Material de una extensión (esquina del icono en la vista de iconos).
+    Badge(String),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -179,6 +181,7 @@ fn resolve(req: IconReq) -> Option<IconData> {
         IconKey::Folder => ("carpeta".into(), FILE_ATTRIBUTE_DIRECTORY, SHGFI_USEFILEATTRIBUTES),
         IconKey::Ext(e) => (format!("archivo.{e}"), FILE_ATTRIBUTE_NORMAL, SHGFI_USEFILEATTRIBUTES),
         IconKey::Path(p) | IconKey::Thumb(p) => (p.display().to_string(), FILE_ATTRIBUTE_NORMAL, SHGFI_FLAGS(0)),
+        IconKey::Badge(_) => return None,
     };
     let w = wide(&path);
     let mut info = SHFILEINFOW::default();
@@ -221,10 +224,8 @@ fn resolve(req: IconReq) -> Option<IconData> {
 /// Iconos grandes y miniaturas con `IShellItemImageFactory`, que escala bien cada icono y
 /// genera la miniatura con los mismos complementos que usa el Explorador.
 fn resolve_large(req: IconReq) -> Option<IconData> {
-    if let IconKey::Ext(e) = &req.key
-        && let Some(svg) = super::material::svg_for(e)
-    {
-        let (size, rgba) = super::material::rasterize(svg, ICON_PX as u32, 0.74)?;
+    if let IconKey::Badge(e) = &req.key {
+        let (size, rgba) = super::material::rasterize(super::material::svg_for(e)?, 96, 1.0)?;
         return Some(IconData { key: req.key, icon_size: IconSize::Large, size, rgba, premultiplied: true, type_name: String::new() });
     }
     // Modelos 3D: la miniatura que traiga el 3MF o el modelo dibujado.
@@ -260,6 +261,7 @@ fn resolve_large(req: IconReq) -> Option<IconData> {
             (crate::archive::materialize(p, 64 << 20).ok()?, SIIGBF_THUMBNAILONLY)
         }
         IconKey::Thumb(p) => (p.clone(), SIIGBF_THUMBNAILONLY),
+        IconKey::Badge(_) => return None,
     };
     let w = wide(&path);
     let bmp = unsafe {
@@ -409,7 +411,7 @@ pub fn cacheable(d: &IconData) -> bool {
         IconSize::Large => matches!(d.key, IconKey::Folder | IconKey::Ext(_)),
     };
     // Los de estilo Material no: se dibujan al momento y dependen del tema y del ajuste.
-    let material = matches!(&d.key, IconKey::Ext(e) if super::material::active_for(e));
+    let material = d.icon_size == IconSize::Small && matches!(&d.key, IconKey::Ext(e) if super::material::active_for(e));
     kind_ok && !material && d.rgba.len() == d.size[0] * d.size[1] * 4
 }
 const CACHE_MAX_LARGE: usize = 48;
@@ -452,7 +454,7 @@ fn load_cache_from(f: &Path) -> Option<Vec<IconData>> {
         let premultiplied = take(&mut r, 1)?[0] != 0;
         let type_name = text(&mut r)?;
         let rgba = take(&mut r, w * h * 4)?.to_vec();
-        if matches!(&key, IconKey::Ext(e) if super::material::active_for(e)) {
+        if icon_size == IconSize::Small && matches!(&key, IconKey::Ext(e) if super::material::active_for(e)) {
             continue;
         }
         out.push(IconData { key, icon_size, size: [w, h], rgba, premultiplied, type_name });
@@ -486,7 +488,7 @@ fn save_cache_to<'a>(f: &Path, items: impl Iterator<Item = &'a IconData>) -> std
             IconKey::Folder => (0u8, String::new()),
             IconKey::Ext(e) => (1, e.clone()),
             IconKey::Path(p) => (2, p.to_string_lossy().into_owned()),
-            IconKey::Thumb(_) => continue,
+            IconKey::Thumb(_) | IconKey::Badge(_) => continue,
         };
         b.push(kind | if d.icon_size == IconSize::Large { 0x80 } else { 0 });
         text(&mut b, &k);

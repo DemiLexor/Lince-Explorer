@@ -2230,7 +2230,7 @@ impl crate::gfx::App for ExplorerApp {
         self.ops_poll();
         // Iconos Material: si cambió el ajuste o el tema, se vuelven a pedir los de extensión.
         if crate::win::material::configure(self.settings.material_icons, !self.pal.dark) {
-            self.icon_cache.retain(|(k, _), _| !matches!(k, IconKey::Ext(_)));
+            self.icon_cache.retain(|(k, s), _| !(matches!(k, IconKey::Ext(_)) && *s == IconSize::Small || matches!(k, IconKey::Badge(_))));
         }
         self.draw(ui);
         ui::hand_cursor(ui.ctx());

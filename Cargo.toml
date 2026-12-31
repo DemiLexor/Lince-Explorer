@@ -1,6 +1,6 @@
 [package]
 name = "lince-explorer"
-version = "0.1.8"
+version = "0.1.9"
 authors = ["DemiLexor", "CloudBird Technologies"]
 description = "Lince Explorer: explorador de archivos para Windows, rápido y que nunca espera al disco"
 repository = "https://github.com/DemiLexor/Lince-Explorer"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9 (2026-12-31)
+
+- In the icons view, files keep their normal Windows icon or thumbnail, with a small Material-style badge of the file type in
+  the bottom-right corner. List and column views keep the small Material icon, as in a code editor.
+
 ## 0.1.8 (2026-12-31)
 
 - 3D model thumbnails in the file view and the preview pane for **.glb / .gltf**, **.fbx** and **.3mf** (besides .stl and .obj).

@@ -2608,6 +2608,7 @@ impl ExplorerApp {
                     let key = IconKey::for_entry(parent_dir, &e.name, e.is_dir(), &ext);
                     let tint = if dim { Color32::from_white_alpha(120) } else { Color32::WHITE };
                     let mut drawn = false;
+                    let mut drawn_rect: Option<Rect> = None;
                     if let Some(tk) = thumb_key.filter(|_| big >= 32.0) {
                         let tex = icon_lookup(icon_cache, icons, tk.clone(), IconSize::Large, None);
                         if let (Some(tex), Some(Some(h))) = (tex, icon_cache.get(&(tk, IconSize::Large))) {
@@ -2617,14 +2618,26 @@ impl ExplorerApp {
                             ui.painter().image(tex, ir, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
                             ui.painter().rect_stroke(ir, 2.0, Stroke::new(1.0, pal.sep), StrokeKind::Outside);
                             drawn = true;
+                            drawn_rect = Some(ir);
                         }
                     }
                     if !drawn {
                         let sample = matches!(key, IconKey::Ext(_)).then(|| full_path.clone());
                         if let Some(tex) = icon_lookup(icon_cache, icons, key.clone(), tex_size, sample) {
                             ui.painter().image(tex, icon_rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
-                        } else if let Some(tex) = icon_lookup(icon_cache, icons, key, IconSize::Small, None) {
+                        } else if let Some(tex) = icon_lookup(icon_cache, icons, key.clone(), IconSize::Small, None) {
                             ui.painter().image(tex, Rect::from_center_size(icon_rect.center(), vec2(big.min(32.0), big.min(32.0))), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
+                        }
+                    }
+                    // El icono de la extensión, pequeño, en la esquina de abajo a la derecha.
+                    if big >= 48.0 && matches!(key, IconKey::Ext(_)) && crate::win::material::active_for(&ext) {
+                        let content = drawn_rect.unwrap_or_else(|| icon_rect.shrink2(vec2(big * 0.12, big * 0.04)));
+                        let s = (big * 0.3).clamp(18.0, 46.0);
+                        let br = Rect::from_min_size(content.right_bottom() - vec2(s * 0.8, s * 0.8), vec2(s, s));
+                        if let Some(tex) = icon_lookup(icon_cache, icons, IconKey::Badge(ext.clone()), IconSize::Large, None) {
+                            ui.painter().rect_filled(br.expand(1.5), s * 0.24, pal.sep);
+                            ui.painter().rect_filled(br, s * 0.22, if pal.dark { Color32::from_gray(38) } else { Color32::WHITE });
+                            ui.painter().image(tex, br.shrink(s * 0.1), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
                         }
                     }
                     if let Some(d) = marks.and_then(|m| m.get(&e.name.to_lowercase())) {

@@ -61,6 +61,11 @@ impl UndoOp {
                 let pairs = if redo { v.clone() } else { swap(v) };
                 rename_all(&pairs)
             }
+            (UndoOp::Created(p), false) if p.is_file() => match std::fs::metadata(p).map(|m| m.len() == 0) {
+                Ok(true) => shell::recycle(std::slice::from_ref(p)),
+                Ok(false) => Err("El documento ya tiene contenido: no se deshace".into()),
+                Err(e) => Err(format!("No se pudo deshacer: {e}")),
+            },
             (UndoOp::Created(p), false) => {
                 // Solo si sigue vacía: deshacer no debe tirar lo que se haya metido dentro.
                 match std::fs::read_dir(p).map(|mut d| d.next().is_none()) {
@@ -69,7 +74,11 @@ impl UndoOp {
                     Err(e) => Err(format!("No se pudo deshacer: {e}")),
                 }
             }
-            (UndoOp::Created(p), true) => std::fs::create_dir(p).map_err(|e| format!("No se pudo rehacer: {e}")),
+            (UndoOp::Created(p), true) => {
+                // Lo que se crea con nombre de documento («….txt») era un documento de texto.
+                let r = if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("txt")) { std::fs::File::create_new(p).map(|_| ()) } else { std::fs::create_dir(p) };
+                r.map_err(|e| format!("No se pudo rehacer: {e}"))
+            }
             (UndoOp::Moved(v), false) => shell::file_op_pairs(FileOp::Move, &swap(v)),
             (UndoOp::Moved(v), true) => shell::file_op_pairs(FileOp::Move, v),
             (UndoOp::Copied(v), false) => {

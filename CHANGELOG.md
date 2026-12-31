@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.7 (2026-12-31)
+
+- Command bar like the Windows 11 File Explorer, under the address bar: **New** (folder or text document), cut, copy, paste,
+  rename, share, delete, **Sort** (name, date, type, size; ascending or descending), **View** (icon sizes, list, columns, gallery,
+  preview pane, sidebar, hidden items) and **Details** on the right.
+- Actions for what is selected, like Windows: **Set as desktop background** and **Rotate left / right** for images, **Extract all**
+  for archives. When the window is narrow they show as icons only.
+- **See more** (⋯): select all, select none, invert selection, copy path, compress to ZIP, open a terminal, more Windows options
+  and properties.
+
 ## 0.1.6 (2026-12-31)
 
 - Lince Explorer is developed by **CloudBird Technologies**: shown in the installer (publisher), in the file details of `lince.exe`,

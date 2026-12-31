@@ -128,6 +128,11 @@ pub enum Action {
     Recycle,
     AskDelete,
     NewFolder,
+    NewTextFile,
+    /// Verbo del menú de Windows sobre lo seleccionado (girar, fondo de escritorio, compartir).
+    ShellVerb(&'static str),
+    InvertSelection,
+    SelectNone,
     Properties(PathBuf),
     Terminal(PathBuf),
     Reveal(PathBuf),
@@ -1601,39 +1606,35 @@ impl ExplorerApp {
                 if self.archive_new_folder() {
                     return;
                 }
-                let dir = self.tab().path.clone();
-                let mut name = "Nueva carpeta".to_string();
-                let mut n = 2;
-                while dir.join(&name).exists() {
-                    name = format!("Nueva carpeta ({n})");
-                    n += 1;
-                }
-                match std::fs::create_dir(dir.join(&name)) {
-                    Ok(()) => {
-                        let t = self.tab_mut();
-                        if t.is_search() {
-                            return;
-                        }
-                        // Se añade a la vista ya, para poder renombrarla sin esperar al vigilante.
-                        let entry = listing::stat(&dir.join(&name)).unwrap_or(Entry {
-                            name: name.clone().into(),
-                            size: 0,
-                            modified: 0,
-                            attrs: crate::core::entry::ATTR_DIRECTORY,
-                        });
-                        t.items.push(Item { entry, parent: None });
-                        let idx = (t.items.len() - 1) as u32;
-                        t.resort();
-                        t.click(idx, false, false);
-                        t.scroll_to = t.row_of(idx);
-                        t.reload_at = None;
-                        let id = t.id;
-                        self.rename = Some(Rename { tab: id, item: idx, text: name.clone(), first: true });
-                        self.record(UndoOp::Created(dir.join(&name)));
-                    }
-                    Err(e) => self.notify(format!("No se pudo crear la carpeta: {e}"), true),
-                }
+                self.create_new(true);
             }
+            Action::NewTextFile => {
+                if crate::archive::is_inside(&self.tab().path) {
+                    self.notify("No se puede crear un documento dentro de un comprimido", true);
+                    return;
+                }
+                self.create_new(false);
+            }
+            Action::ShellVerb(verb) => {
+                let mut paths = self.tab().selected_paths();
+                let parent = paths.first().and_then(|p| p.parent()).map(Path::to_path_buf);
+                paths.retain(|p| p.parent().map(Path::to_path_buf) == parent);
+                if paths.is_empty() {
+                    return;
+                }
+                let tx = self.tx.clone();
+                crate::win::shellmenu::invoke_verb(paths, verb, move |r| {
+                    if let Err(e) = r {
+                        let _ = tx.send(Msg::OpDone(Err(e)));
+                    }
+                });
+            }
+            Action::InvertSelection => {
+                let t = self.tab_mut();
+                let sel: std::collections::HashSet<u32> = t.view.iter().copied().filter(|i| !t.selected.contains(i)).collect();
+                t.selected = sel;
+            }
+            Action::SelectNone => self.tab_mut().selected.clear(),
             Action::Properties(p) => shell::properties(&p),
             Action::Terminal(p) => shell::open_terminal(&p),
             Action::Reveal(p) => shell::reveal_in_explorer(&p),
@@ -2132,6 +2133,44 @@ impl ExplorerApp {
         self.typeahead.1 = Instant::now();
         let p = self.typeahead.0.clone();
         self.tab_mut().jump_to_prefix(&p);
+    }
+
+    /// «Nueva carpeta» o «Nuevo documento de texto» en la carpeta actual, listo para renombrar.
+    fn create_new(&mut self, folder: bool) {
+        let dir = self.tab().path.clone();
+        let base = if folder { "Nueva carpeta" } else { "Nuevo documento de texto.txt" };
+        let mut name = base.to_string();
+        let mut n = 2;
+        while dir.join(&name).exists() {
+            name = if folder { format!("{base} ({n})") } else { format!("Nuevo documento de texto ({n}).txt") };
+            n += 1;
+        }
+        let made = if folder { std::fs::create_dir(dir.join(&name)) } else { std::fs::File::create_new(dir.join(&name)).map(|_| ()) };
+        match made {
+            Ok(()) => {
+                let t = self.tab_mut();
+                if t.is_search() {
+                    return;
+                }
+                // Se añade a la vista ya, para poder renombrarla sin esperar al vigilante.
+                let entry = listing::stat(&dir.join(&name)).unwrap_or(Entry {
+                    name: name.clone().into(),
+                    size: 0,
+                    modified: 0,
+                    attrs: if folder { crate::core::entry::ATTR_DIRECTORY } else { 0 },
+                });
+                t.items.push(Item { entry, parent: None });
+                let idx = (t.items.len() - 1) as u32;
+                t.resort();
+                t.click(idx, false, false);
+                t.scroll_to = t.row_of(idx);
+                t.reload_at = None;
+                let id = t.id;
+                self.rename = Some(Rename { tab: id, item: idx, text: name.clone(), first: true });
+                self.record(UndoOp::Created(dir.join(&name)));
+            }
+            Err(e) => self.notify(format!("No se pudo crear: {e}"), true),
+        }
     }
 
     /// Carpetas visitadas hace poco (para la paleta de comandos).

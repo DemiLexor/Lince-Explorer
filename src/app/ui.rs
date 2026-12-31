@@ -24,6 +24,7 @@ use crate::win::icons::{IconKey, IconSize, has_thumbnail};
 const ROW_H: f32 = 24.0;
 pub(super) const ICON: f32 = 16.0;
 pub(super) const TOOLBAR_H: f32 = 52.0;
+pub(super) const CMDBAR_H: f32 = 44.0;
 /// Franja de pestañas de arriba (también es la barra de título).
 pub(super) const TABS_H: f32 = 40.0;
 pub(super) const BIG: f32 = 64.0;
@@ -406,6 +407,7 @@ impl ExplorerApp {
         // herramientas a todo el ancho, y luego la barra lateral.
         self.tab_bar(ui, &mut actions);
         self.toolbar(ui, &mut actions);
+        self.command_bar(ui, &mut actions);
         if self.settings.sidebar {
             self.sidebar(ui, &mut actions);
         }
@@ -1083,6 +1085,182 @@ impl ExplorerApp {
                         }
                         if tool_button(ui, &pal, Ico::Grid, true, view == ViewMode::Icons, 36.0).on_hover_text("Iconos (Ctrl+1). Tamaño: Ctrl + rueda del ratón o el deslizador de abajo").clicked() {
                             actions.push(Action::SetView(ViewMode::Icons));
+                        }
+                    });
+                });
+            });
+    }
+
+    // --- Barra de comandos (como la del Explorador de Windows 11): Nuevo, cortar, copiar, pegar,
+    // renombrar, compartir, eliminar, Ordenar, Ver, lo propio de lo elegido y Detalles ---
+
+    fn command_bar(&mut self, ui: &mut Ui, actions: &mut Vec<Action>) {
+        let pal = self.pal.clone();
+        egui::Panel::top("comandos")
+            .exact_size(CMDBAR_H)
+            .show_separator_line(true)
+            .frame(egui::Frame::new().fill(pal.toolbar).inner_margin(Margin { left: 10, right: 12, top: 0, bottom: 0 }))
+            .show(ui, |ui| {
+                ui.horizontal_centered(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    let t = self.tab();
+                    let here = t.path.clone();
+                    let folder = matches!(t.mode, Mode::Folder);
+                    let sel = t.selected_paths();
+                    let has_sel = !sel.is_empty();
+                    let one = sel.len() == 1;
+                    let in_trash = matches!(t.mode, Mode::Trash);
+                    let ext = |p: &PathBuf| p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+                    let images = has_sel && sel.iter().all(|p| matches!(ext(p).as_str(), "jpg" | "jpeg" | "png" | "bmp" | "tif" | "tiff" | "gif"));
+                    let archive = one && crate::archive::is_archive_path(&sel[0]) && !sel[0].is_dir();
+
+                    let r = cmd_button(ui, &pal, '\u{E710}', Some("Nuevo"), true, folder);
+                    egui::Popup::menu(&r).show(|ui| {
+                        ui.set_min_width(220.0);
+                        if menu_glyph(ui, &pal, '\u{E8B7}', "Carpeta", "Ctrl+Mayús+N") {
+                            actions.push(Action::NewFolder);
+                        }
+                        if menu_glyph(ui, &pal, '\u{E8A5}', "Documento de texto", "") {
+                            actions.push(Action::NewTextFile);
+                        }
+                    });
+                    cmd_sep(ui, &pal);
+                    let can_edit = has_sel && !in_trash;
+                    if cmd_button(ui, &pal, '\u{E8C6}', None, false, can_edit).on_hover_text("Cortar (Ctrl+X)").clicked() {
+                        actions.push(Action::Cut);
+                    }
+                    if cmd_button(ui, &pal, '\u{E8C8}', None, false, can_edit).on_hover_text("Copiar (Ctrl+C)").clicked() {
+                        actions.push(Action::Copy);
+                    }
+                    let can_paste = folder && crate::win::clipboard::has_files();
+                    if cmd_button(ui, &pal, '\u{E77F}', None, false, can_paste).on_hover_text("Pegar (Ctrl+V)").clicked() {
+                        actions.push(Action::Paste(here.clone()));
+                    }
+                    if cmd_button(ui, &pal, '\u{E8AC}', None, false, one && !in_trash).on_hover_text("Cambiar nombre (F2)").clicked() {
+                        actions.push(Action::StartRename);
+                    }
+                    if cmd_button(ui, &pal, '\u{E72D}', None, false, can_edit).on_hover_text("Compartir").clicked() {
+                        actions.push(Action::ShellVerb("Windows.ModernShare"));
+                    }
+                    if cmd_button(ui, &pal, '\u{E74D}', None, false, has_sel).on_hover_text("Eliminar (Supr)").clicked() {
+                        actions.push(if in_trash { Action::AskDelete } else { Action::Recycle });
+                    }
+                    cmd_sep(ui, &pal);
+
+                    let r = cmd_button(ui, &pal, '\u{E8CB}', Some("Ordenar"), true, true);
+                    egui::Popup::menu(&r).show(|ui| {
+                        ui.set_min_width(220.0);
+                        let (col, asc) = self.tabs[self.active].sort;
+                        let mut cols = vec![(SortCol::Name, "Nombre"), (SortCol::Modified, "Fecha de modificación"), (SortCol::Type, "Tipo"), (SortCol::Size, "Tamaño")];
+                        if self.tabs[self.active].is_search() {
+                            cols.insert(0, (SortCol::Relevance, "Relevancia"));
+                            cols.push((SortCol::Folder, "Carpeta"));
+                        }
+                        for (c, name) in cols {
+                            if menu_check(ui, col == c, name, "") {
+                                self.tabs[self.active].set_sort(c);
+                            }
+                        }
+                        ui.separator();
+                        for (a, name) in [(true, "Ascendente"), (false, "Descendente")] {
+                            if menu_check(ui, asc == a, name, "") && asc != a {
+                                // Volver a elegir la misma columna invierte el orden.
+                                self.tabs[self.active].set_sort(col);
+                            }
+                        }
+                    });
+                    let r = cmd_button(ui, &pal, '\u{E8A9}', Some("Ver"), true, true);
+                    egui::Popup::menu(&r).show(|ui| {
+                        ui.set_min_width(240.0);
+                        self.icon_size_items(ui, actions);
+                        ui.separator();
+                        let view = self.tabs[self.active].view_mode;
+                        for (v, name, keys) in [(ViewMode::List, "Lista", "Ctrl+2"), (ViewMode::Columns, "Columnas", "Ctrl+3"), (ViewMode::Gallery, "Galería", "Ctrl+4")] {
+                            if menu_check(ui, view == v, name, keys) {
+                                actions.push(Action::SetView(v));
+                            }
+                        }
+                        ui.separator();
+                        if menu_check(ui, self.settings.preview, "Panel de vista previa", "Alt+P") {
+                            actions.push(Action::TogglePreview);
+                        }
+                        if menu_check(ui, self.settings.sidebar, "Barra lateral", "Ctrl+B") {
+                            actions.push(Action::ToggleSidebar);
+                        }
+                        if menu_check(ui, self.settings.show_hidden, "Elementos ocultos", "Ctrl+H") {
+                            actions.push(Action::ToggleHidden);
+                        }
+                    });
+
+                    // Lo propio de lo seleccionado, como en Windows. Si no cabe con texto, solo iconos.
+                    let labels: &[&str] = if images && !in_trash {
+                        if one { &["Establecer como fondo", "Girar a la izquierda", "Girar a la derecha"] } else { &["Girar a la izquierda", "Girar a la derecha"] }
+                    } else if archive && !in_trash {
+                        &["Extraer todo"]
+                    } else {
+                        &[]
+                    };
+                    let need: f32 = labels.iter().map(|l| cmd_width(ui, Some(l), false)).sum::<f32>() + 13.0 * 2.0 + 38.0 + cmd_width(ui, Some("Detalles"), false) + 8.0;
+                    let wide = ui.available_width() >= need;
+                    let lab = |l: &'static str| if wide { Some(l) } else { None };
+                    if images && !in_trash {
+                        cmd_sep(ui, &pal);
+                        if one && cmd_button(ui, &pal, '\u{E7F4}', lab("Establecer como fondo"), false, true).on_hover_text("Establecer como fondo").clicked() {
+                            actions.push(Action::ShellVerb("setdesktopwallpaper"));
+                        }
+                        if cmd_button(ui, &pal, '\u{E7A7}', lab("Girar a la izquierda"), false, true).on_hover_text("Girar a la izquierda").clicked() {
+                            actions.push(Action::ShellVerb("rotate270"));
+                        }
+                        if cmd_button(ui, &pal, '\u{E7A6}', lab("Girar a la derecha"), false, true).on_hover_text("Girar a la derecha").clicked() {
+                            actions.push(Action::ShellVerb("rotate90"));
+                        }
+                    } else if archive && !in_trash {
+                        cmd_sep(ui, &pal);
+                        if cmd_button(ui, &pal, '\u{E8B7}', lab("Extraer todo"), false, true).on_hover_text("Extraer todo").clicked() {
+                            actions.push(Action::Extract(sel[0].clone()));
+                        }
+                    }
+                    cmd_sep(ui, &pal);
+                    let r = cmd_button(ui, &pal, '\u{E712}', None, false, true).on_hover_text("Ver más");
+                    egui::Popup::menu(&r).show(|ui| {
+                        ui.set_min_width(250.0);
+                        if menu_glyph(ui, &pal, '\u{E8B3}', "Seleccionar todo", "Ctrl+A") {
+                            self.tabs[self.active].select_all();
+                        }
+                        if menu_glyph(ui, &pal, '\u{E8E6}', "No seleccionar nada", "") {
+                            actions.push(Action::SelectNone);
+                        }
+                        if menu_glyph(ui, &pal, '\u{E8B8}', "Invertir selección", "") {
+                            actions.push(Action::InvertSelection);
+                        }
+                        ui.separator();
+                        if menu_glyph(ui, &pal, '\u{E71B}', "Copiar ruta de acceso", "Ctrl+Mayús+C") {
+                            actions.push(Action::CopyPath);
+                        }
+                        if has_sel && !in_trash && menu_glyph(ui, &pal, '\u{F012}', "Comprimir en ZIP…", "") {
+                            actions.push(Action::CompressDialog);
+                        }
+                        if menu_glyph(ui, &pal, '\u{E756}', "Abrir terminal aquí", "") {
+                            actions.push(Action::Terminal(here.clone()));
+                        }
+                        if menu_glyph(ui, &pal, '\u{E8A7}', "Más opciones de Windows…", "") {
+                            actions.push(Action::ShellMenu(Vec::new()));
+                        }
+                        ui.separator();
+                        let target = if one { sel[0].clone() } else { here.clone() };
+                        if menu_glyph(ui, &pal, '\u{E946}', "Propiedades", "Alt+Enter") {
+                            actions.push(Action::Properties(target));
+                        }
+                    });
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let on = self.settings.preview;
+                        let r = cmd_button(ui, &pal, '\u{E8A1}', Some("Detalles"), false, true).on_hover_text("Panel de detalles y vista previa (Alt+P)");
+                        if on {
+                            ui.painter().rect_filled(Rect::from_center_size(pos2(r.rect.center().x, r.rect.bottom() - 2.0), vec2(16.0, 3.0)), 1.5, pal.accent);
+                        }
+                        if r.clicked() {
+                            actions.push(Action::TogglePreview);
                         }
                     });
                 });
@@ -3164,6 +3342,52 @@ fn filter_chip(ui: &mut Ui, pal: &Palette, label: &str, on: bool) -> egui::Respo
     ui.painter().rect_filled(rect, 11.0, fill);
     ui.painter().galley(rect.center() - g.size() / 2.0, g, pal.text);
     r
+}
+
+/// Botón de la barra de comandos: icono y, si lo lleva, texto y flechita de menú.
+fn cmd_width(ui: &Ui, label: Option<&str>, dropdown: bool) -> f32 {
+    match label {
+        Some(l) => 12.0 + 18.0 + 8.0 + ui.painter().layout_no_wrap(l.to_string(), body(12.5), Color32::WHITE).size().x + if dropdown { 18.0 } else { 0.0 } + 10.0 + 2.0,
+        None => 38.0 + 2.0,
+    }
+}
+
+fn cmd_button(ui: &mut Ui, pal: &Palette, glyph: char, label: Option<&str>, dropdown: bool, enabled: bool) -> egui::Response {
+    let g = label.map(|l| ui.painter().layout_no_wrap(l.to_string(), body(12.5), pal.text));
+    let w = cmd_width(ui, label, dropdown) - 2.0;
+    let (rect, r) = ui.allocate_exact_size(vec2(w, 32.0), if enabled { Sense::click() } else { Sense::hover() });
+    if enabled && r.hovered() {
+        ui.painter().rect_filled(rect, 6.0, if r.is_pointer_button_down_on() { pal.control_hover } else { pal.control });
+    }
+    let (fg, ico) = if enabled { (pal.text, pal.text2) } else { (pal.text3, pal.text3) };
+    let gx = if g.is_some() { rect.left() + 12.0 + 9.0 } else { rect.center().x };
+    ui.painter().text(pos2(gx, rect.center().y), Align2::CENTER_CENTER, glyph, glyph_font(15.0), ico);
+    if let Some(g) = g {
+        let x = rect.left() + 12.0 + 18.0 + 8.0;
+        ui.painter().galley_with_override_text_color(pos2(x, rect.center().y - g.size().y / 2.0), g.clone(), fg);
+        if dropdown {
+            ui.painter().text(pos2(x + g.size().x + 10.0, rect.center().y + 1.0), Align2::CENTER_CENTER, '\u{E70D}', glyph_font(9.0), pal.text2);
+        }
+    }
+    r
+}
+
+fn cmd_sep(ui: &mut Ui, pal: &Palette) {
+    let (rect, _) = ui.allocate_exact_size(vec2(13.0, 24.0), Sense::hover());
+    ui.painter().vline(rect.center().x, rect.y_range(), Stroke::new(1.0, pal.sep));
+}
+
+/// Fila de menú con icono a la izquierda y atajo a la derecha.
+fn menu_glyph(ui: &mut Ui, pal: &Palette, glyph: char, text: &str, shortcut: &str) -> bool {
+    let mut job = egui::text::LayoutJob::default();
+    job.append(&glyph.to_string(), 0.0, egui::TextFormat { font_id: glyph_font(14.0), color: pal.text2, valign: Align::Center, ..Default::default() });
+    job.append(text, 10.0, egui::TextFormat { font_id: body(13.0), color: ui.visuals().text_color(), valign: Align::Center, ..Default::default() });
+    let b = egui::Button::new(job).shortcut_text(RichText::new(shortcut).color(ui.visuals().weak_text_color()));
+    let clicked = ui.add(b).clicked();
+    if clicked {
+        ui.close();
+    }
+    clicked
 }
 
 /// Fila de menú con el atajo a la derecha en gris. Devuelve si se eligió.

@@ -159,6 +159,79 @@ unsafe fn run_menu(paths: &[PathBuf]) -> Result<(), String> {
     }
 }
 
+/// Ejecuta un verbo del menú de Windows por su nombre («setdesktopwallpaper», «rotate90»,
+/// «Windows.ModernShare»…) sobre estos elementos, sin enseñar el menú. En su propio hilo.
+pub fn invoke_verb(paths: Vec<PathBuf>, verb: &'static str, done: impl FnOnce(Result<(), String>) + Send + 'static) {
+    let _ = std::thread::Builder::new().name("verbo shell".into()).spawn(move || {
+        unsafe {
+            let _ = OleInitialize(None);
+        }
+        done(unsafe { run_verb(&paths, verb) });
+    });
+}
+
+pub(crate) unsafe fn run_verb(paths: &[PathBuf], verb: &str) -> Result<(), String> {
+    unsafe {
+        let (_pidls, folder, children) = parent_and_children(paths)?;
+        let hwnd = hidden_window().ok_or("No se pudo crear la ventana")?;
+        let cm: IContextMenu = folder.GetUIObjectOf(hwnd, &children, None).map_err(|e| e.to_string())?;
+        let menu = CreatePopupMenu().map_err(|e| e.to_string())?;
+        let _ = cm.QueryContextMenu(menu, 0, 1, 0x7FFF, CMF_NORMAL | CMF_EXPLORE);
+        let a: Vec<u8> = verb.bytes().chain(std::iter::once(0)).collect();
+        let w = wide(verb);
+        let mut pt = POINT::default();
+        let _ = GetCursorPos(&mut pt);
+        let info = CMINVOKECOMMANDINFOEX {
+            cbSize: std::mem::size_of::<CMINVOKECOMMANDINFOEX>() as u32,
+            fMask: 0x4000 /* CMIC_MASK_UNICODE */,
+            hwnd,
+            lpVerb: PCSTR(a.as_ptr()),
+            lpVerbW: PCWSTR(w.as_ptr()),
+            nShow: SW_SHOWNORMAL.0,
+            ptInvoke: pt,
+            ..Default::default()
+        };
+        let result = cm.InvokeCommand(&info as *const _ as *const CMINVOKECOMMANDINFO).map_err(|e| e.message().to_string());
+        // Girar, compartir y el fondo terminan con mensajes de esta ventana.
+        let until = std::time::Instant::now() + std::time::Duration::from_millis(if verb.contains("Share") { 4000 } else { 800 });
+        let mut msg = MSG::default();
+        while std::time::Instant::now() < until {
+            while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                let _ = TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(15));
+        }
+        let _ = DestroyMenu(menu);
+        let _ = DestroyWindow(hwnd);
+        result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// Girar con el verbo de Windows cambia la imagen (ancho y alto se intercambian).
+    #[test]
+    #[ignore]
+    fn girar_imagen() {
+        let dir = std::env::temp_dir().join("lince-girar");
+        let _ = std::fs::create_dir_all(&dir);
+        let src = std::env::var("LINCE_TEST_IMG").expect("LINCE_TEST_IMG");
+        let p = dir.join("prueba.png");
+        std::fs::copy(src, &p).unwrap();
+        let before = std::fs::read(&p).unwrap();
+        unsafe {
+            let _ = windows::Win32::System::Ole::OleInitialize(None);
+            let r = super::run_verb(&[p.clone()], "rotate90");
+            eprintln!("rotate90: {r:?}");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let after = std::fs::read(&p).unwrap();
+        eprintln!("w/h antes {:?} después {:?}", &before[16..24], &after[16..24]);
+        assert_ne!(before, after);
+    }
+}
+
 // --- Arrastrar hacia otras aplicaciones ---
 
 #[implement(IDropSource)]

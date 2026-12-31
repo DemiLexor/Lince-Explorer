@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.8 (2026-12-31)
+
+- 3D model thumbnails in the file view and the preview pane for **.glb / .gltf**, **.fbx** and **.3mf** (besides .stl and .obj).
+  3MF files from Bambu Studio, PrusaSlicer or Cura show the picture they carry; the others are drawn from their geometry.
+- File-type icons by extension in the style of [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)
+  (MIT): over 1,100 extensions (code, documents, images, audio, video, archives, 3D…), with variants for the light theme.
+  Settings → General → File icons switches back to the Windows icons.
+
 ## 0.1.7 (2026-12-31)
 
 - Command bar like the Windows 11 File Explorer, under the address bar: **New** (folder or text document), cut, copy, paste,

@@ -252,6 +252,7 @@ cargo test --release
   [zip](https://crates.io/crates/zip)、[sevenz-rust2](https://crates.io/crates/sevenz-rust2)、[rayon](https://crates.io/crates/rayon)
   以及 `Cargo.toml` 中的其他 crate。
 - RAR 壓縮檔透過 [rarchive](https://crates.io/crates/rarchive)（MIT）讀取，這是一個以 Rust 撰寫的 RAR 讀取器。
+- 檔案類型圖示來自 [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)（MIT）。
 
 ## 授權
 

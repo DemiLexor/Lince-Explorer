@@ -109,6 +109,14 @@ impl ExplorerApp {
                                     }
                                 }
                             });
+                            row(ui, "Iconos de los archivos", "Por extensión, al estilo Material, o los de Windows", |ui| {
+                                for (on, name) in [(true, "Material"), (false, "Windows")] {
+                                    if ui.selectable_label(self.settings.material_icons == on, name).clicked() {
+                                        self.settings.material_icons = on;
+                                        save = true;
+                                    }
+                                }
+                            });
                             row(ui, "Vista de las carpetas nuevas", "Cada pestaña recuerda la suya", |ui| {
                                 for (v, name) in [(ViewMode::Gallery, "Galería"), (ViewMode::Columns, "Columnas"), (ViewMode::List, "Lista"), (ViewMode::Icons, "Iconos")] {
                                     if ui.selectable_label(self.settings.view == v, name).clicked() {

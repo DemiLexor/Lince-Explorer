@@ -1,4 +1,4 @@
-//! Vista previa de modelos 3D (.stl y .obj): se dibujan por software, con sombreado y fondo
+//! Vista previa de modelos 3D (.stl, .obj, .glb/.gltf, .fbx y .3mf): se dibujan por software, con sombreado y fondo
 //! transparente, desde varios ángulos alrededor del modelo. Llegan como los fotogramas de un
 //! vídeo: al pasar el ratón por encima se gira el modelo.
 
@@ -7,7 +7,7 @@ use std::path::Path;
 use super::preview::Frame;
 
 pub fn is_model(ext: &str) -> bool {
-    matches!(ext, "stl" | "obj")
+    matches!(ext, "stl" | "obj" | "glb" | "gltf" | "fbx" | "3mf")
 }
 
 type V3 = [f32; 3];
@@ -16,9 +16,23 @@ type V3 = [f32; 3];
 const MAX_TRIS: usize = 1_500_000;
 
 pub fn load(path: &Path) -> Option<Vec<[V3; 3]>> {
-    let data = std::fs::read(super::wide::long_path(path)).ok()?;
     let ext = path.extension()?.to_string_lossy().to_lowercase();
-    let tris = if ext == "obj" { parse_obj(&data) } else { parse_stl(&data)? };
+    let mut tris = if ext == "3mf" {
+        super::model3d_fmt::parse_3mf(path)?
+    } else {
+        let data = std::fs::read(super::wide::long_path(path)).ok()?;
+        match ext.as_str() {
+            "obj" => parse_obj(&data),
+            "glb" | "gltf" => super::model3d_fmt::parse_gltf(&data, path)?,
+            "fbx" => super::model3d_fmt::parse_fbx(&data)?,
+            _ => parse_stl(&data)?,
+        }
+    };
+    // Los modelos enormes se dibujan con uno de cada N triángulos.
+    if tris.len() > MAX_TRIS {
+        let step = tris.len().div_ceil(MAX_TRIS);
+        tris = tris.into_iter().step_by(step).collect();
+    }
     (!tris.is_empty()).then_some(tris)
 }
 

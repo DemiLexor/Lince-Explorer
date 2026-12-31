@@ -253,6 +253,7 @@ cargo test --release
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   અને `Cargo.toml` માંના બાકીના crates.
 - RAR આર્કાઇવ [rarchive](https://crates.io/crates/rarchive) (MIT) વડે વંચાય છે, જે Rust માં લખાયેલું RAR રીડર છે.
+- ફાઇલ-પ્રકારના આઇકન [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT) માંથી છે.
 
 ## લાઇસન્સ
 

@@ -253,6 +253,7 @@ cargo test --release
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   та решта крейтів із `Cargo.toml`.
 - RAR-архіви читаються за допомогою [rarchive](https://crates.io/crates/rarchive) (MIT) — бібліотеки для читання RAR, написаної на Rust.
+- Значки типів файлів узято з [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT).
 
 ## Ліцензія
 

@@ -72,6 +72,7 @@ pub fn has_thumbnail(ext: &str) -> bool {
             | "ico" | "svg" | "psd" | "raw" | "cr2" | "nef" | "arw" | "dng"
             | "mp4" | "mkv" | "mov" | "avi" | "wmv" | "webm" | "m4v" | "mpg" | "mpeg"
             | "pdf" | "docx" | "xlsx" | "pptx"
+            | "stl" | "obj" | "glb" | "gltf" | "fbx" | "3mf"
     )
 }
 
@@ -190,6 +191,21 @@ fn resolve(req: IconReq) -> Option<IconData> {
             flags | SHGFI_ICON | SHGFI_SMALLICON | SHGFI_TYPENAME,
         )
     };
+    let material = match &key {
+        IconKey::Ext(e) => super::material::svg_for(e),
+        _ => None,
+    };
+    if let Some(svg) = material {
+        // Icono al estilo Material: el dibujo es nuestro; el nombre del tipo, el de Windows.
+        let type_name = if ok != 0 { from_wide(&info.szTypeName) } else { String::new() };
+        if !info.hIcon.is_invalid() {
+            unsafe {
+                let _ = DestroyIcon(info.hIcon);
+            }
+        }
+        let (size, rgba) = super::material::rasterize(svg, 32, 1.0)?;
+        return Some(IconData { key, icon_size: IconSize::Small, size, rgba, premultiplied: true, type_name });
+    }
     if ok == 0 || info.hIcon.is_invalid() {
         return None;
     }
@@ -205,6 +221,29 @@ fn resolve(req: IconReq) -> Option<IconData> {
 /// Iconos grandes y miniaturas con `IShellItemImageFactory`, que escala bien cada icono y
 /// genera la miniatura con los mismos complementos que usa el Explorador.
 fn resolve_large(req: IconReq) -> Option<IconData> {
+    if let IconKey::Ext(e) = &req.key
+        && let Some(svg) = super::material::svg_for(e)
+    {
+        let (size, rgba) = super::material::rasterize(svg, ICON_PX as u32, 0.74)?;
+        return Some(IconData { key: req.key, icon_size: IconSize::Large, size, rgba, premultiplied: true, type_name: String::new() });
+    }
+    // Modelos 3D: la miniatura que traiga el 3MF o el modelo dibujado.
+    if let IconKey::Thumb(p) = &req.key
+        && !crate::archive::is_inside(p)
+        && let Some(ext) = p.extension().map(|e| e.to_string_lossy().to_lowercase())
+        && super::model3d::is_model(&ext)
+    {
+        if ext == "3mf"
+            && let Some(png) = super::model3d_fmt::thumbnail_3mf(p)
+            && let Some(d) = png_thumb(&png, &req.key)
+        {
+            return Some(d);
+        }
+        if let Some(tris) = super::model3d::load(p) {
+            let f = super::model3d::render(&tris, 0.6, LARGE_PX as usize);
+            return Some(IconData { key: req.key, icon_size: IconSize::Large, size: f.size, rgba: f.rgba, premultiplied: false, type_name: String::new() });
+        }
+    }
     let (path, flags): (PathBuf, SIIGBF) = match &req.key {
         IconKey::Folder => (std::env::temp_dir(), SIIGBF_ICONONLY),
         IconKey::Ext(e) => match req.sample.clone() {
@@ -236,6 +275,28 @@ fn resolve_large(req: IconReq) -> Option<IconData> {
     }
     let (size, rgba, premultiplied) = px?;
     Some(IconData { key: req.key, icon_size: IconSize::Large, size, rgba, premultiplied, type_name: String::new() })
+}
+
+/// Una imagen PNG en memoria → miniatura (se deja en un temporal y la lee el propio Windows).
+fn png_thumb(png: &[u8], key: &IconKey) -> Option<IconData> {
+    let dir = std::env::temp_dir().join("Lince").join("miniaturas");
+    std::fs::create_dir_all(&dir).ok()?;
+    let h = xxhash_rust::xxh3::xxh3_64(png);
+    let p = dir.join(format!("{h:016x}.png"));
+    if !p.exists() {
+        std::fs::write(&p, png).ok()?;
+    }
+    let w = wide(&p);
+    let bmp = unsafe {
+        let f: IShellItemImageFactory = SHCreateItemFromParsingName(PCWSTR(w.as_ptr()), None).ok()?;
+        f.GetImage(SIZE { cx: LARGE_PX, cy: LARGE_PX }, SIIGBF_THUMBNAILONLY | SIIGBF_RESIZETOFIT).ok()?
+    };
+    let px = unsafe { bitmap_rgba(bmp) };
+    unsafe {
+        let _ = DeleteObject(HGDIOBJ(bmp.0));
+    }
+    let (size, rgba, premultiplied) = px?;
+    Some(IconData { key: key.clone(), icon_size: IconSize::Large, size, rgba, premultiplied, type_name: String::new() })
 }
 
 /// Un archivo vacío con esta extensión, para pedir al shell su icono grande.
@@ -347,7 +408,9 @@ pub fn cacheable(d: &IconData) -> bool {
         IconSize::Small => !matches!(d.key, IconKey::Thumb(_)),
         IconSize::Large => matches!(d.key, IconKey::Folder | IconKey::Ext(_)),
     };
-    kind_ok && d.rgba.len() == d.size[0] * d.size[1] * 4
+    // Los de estilo Material no: se dibujan al momento y dependen del tema y del ajuste.
+    let material = matches!(&d.key, IconKey::Ext(e) if super::material::active_for(e));
+    kind_ok && !material && d.rgba.len() == d.size[0] * d.size[1] * 4
 }
 const CACHE_MAX_LARGE: usize = 48;
 
@@ -389,6 +452,9 @@ fn load_cache_from(f: &Path) -> Option<Vec<IconData>> {
         let premultiplied = take(&mut r, 1)?[0] != 0;
         let type_name = text(&mut r)?;
         let rgba = take(&mut r, w * h * 4)?.to_vec();
+        if matches!(&key, IconKey::Ext(e) if super::material::active_for(e)) {
+            continue;
+        }
         out.push(IconData { key, icon_size, size: [w, h], rgba, premultiplied, type_name });
     }
     Some(out)
@@ -446,7 +512,7 @@ mod cache_tests {
     fn la_cache_de_iconos_vuelve_igual() {
         let dir = std::env::temp_dir().join(format!("explorador-iconos-{}", std::process::id()));
         let f = dir.join("iconos.bin");
-        let a = IconData { key: IconKey::Ext("md".into()), icon_size: IconSize::Small, size: [2, 1], rgba: vec![1, 2, 3, 4, 5, 6, 7, 8], premultiplied: false, type_name: "Archivo de origen Markdown".into() };
+        let a = IconData { key: IconKey::Ext("zzq".into()), icon_size: IconSize::Small, size: [2, 1], rgba: vec![1, 2, 3, 4, 5, 6, 7, 8], premultiplied: false, type_name: "Archivo ZZQ".into() };
         let b = IconData { key: IconKey::Folder, icon_size: IconSize::Large, size: [1, 1], rgba: vec![9, 9, 9, 9], premultiplied: true, type_name: String::new() };
         let thumb = IconData { key: IconKey::Thumb(PathBuf::from("x.jpg")), icon_size: IconSize::Small, size: [1, 1], rgba: vec![0; 4], premultiplied: false, type_name: String::new() };
         save_cache_to(&f, [&a, &b, &thumb].into_iter()).unwrap();

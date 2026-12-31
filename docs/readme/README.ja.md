@@ -252,6 +252,7 @@ cargo test --release
   [zip](https://crates.io/crates/zip)、[sevenz-rust2](https://crates.io/crates/sevenz-rust2)、[rayon](https://crates.io/crates/rayon)、
   そして `Cargo.toml` にあるその他のクレート。
 - RAR アーカイブは、Rust で書かれた RAR リーダー [rarchive](https://crates.io/crates/rarchive)（MIT）で読み込んでいます。
+- ファイルの種類のアイコンは [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)（MIT）のものです。
 
 ## ライセンス
 

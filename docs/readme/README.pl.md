@@ -253,6 +253,7 @@ zgodnie z opisem w [SECURITY.md](../../SECURITY.md).
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   i pozostałe crate'y z `Cargo.toml`.
 - Archiwa RAR są odczytywane za pomocą [rarchive](https://crates.io/crates/rarchive) (MIT), czytnika RAR napisanego w Ruście.
+- Ikony typów plików pochodzą z [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT).
 
 ## Licencja
 

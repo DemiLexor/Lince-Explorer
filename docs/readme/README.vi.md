@@ -253,6 +253,7 @@ theo hướng dẫn trong [SECURITY.md](../../SECURITY.md).
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   và các crate còn lại trong `Cargo.toml`.
 - Tệp RAR được đọc bằng [rarchive](https://crates.io/crates/rarchive) (MIT), một trình đọc RAR viết bằng Rust.
+- Biểu tượng loại tệp lấy từ [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT).
 
 ## Giấy phép
 

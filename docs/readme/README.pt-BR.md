@@ -253,6 +253,7 @@ como descrito no [SECURITY.md](../../SECURITY.md).
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   e o restante dos crates em `Cargo.toml`.
 - Os arquivos RAR são lidos com o [rarchive](https://crates.io/crates/rarchive) (MIT), um leitor de RAR escrito em Rust.
+- Os ícones de tipo de arquivo vêm do [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT).
 
 ## Licença
 

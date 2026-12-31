@@ -252,6 +252,7 @@ cargo test --release
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   그리고 `Cargo.toml`에 있는 나머지 크레이트들.
 - RAR 압축 파일은 Rust로 작성된 RAR 리더인 [rarchive](https://crates.io/crates/rarchive)(MIT)로 읽습니다.
+- 파일 형식 아이콘은 [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)(MIT)에서 가져왔습니다.
 
 ## 라이선스
 

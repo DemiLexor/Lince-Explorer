@@ -71,6 +71,8 @@ pub struct Settings {
     pub show_hidden: bool,
     /// Botones de la ventana a la derecha, como en Windows (si no, a la izquierda, como en macOS).
     pub controls_right: bool,
+    /// Iconos de archivo por extensión al estilo Material (si no, los de Windows).
+    pub material_icons: bool,
     /// Tamaño de los iconos en la vista de iconos, en puntos (16 pequeños … 192 muy grandes).
     pub icon_px: f32,
     /// Indexar las unidades locales para buscar al instante.
@@ -121,6 +123,7 @@ impl Default for Settings {
             favorites: Vec::new(),
             tabs: Vec::new(),
             controls_right: true,
+            material_icons: true,
             icon_px: 64.0,
             active_tab: 0,
             sidebar: true,

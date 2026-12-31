@@ -253,6 +253,7 @@ Xatolik haqidagi xabarlar, gʻoyalar va pull request’lar mamnuniyat bilan qabu
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   va `Cargo.toml` dagi boshqa crate’lar.
 - RAR arxivlari [rarchive](https://crates.io/crates/rarchive) (MIT) yordamida oʻqiladi — bu Rust tilida yozilgan RAR oʻquvchisi.
+- Fayl turi belgilari [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT) dan olingan.
 
 ## Litsenziya
 

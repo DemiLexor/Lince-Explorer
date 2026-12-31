@@ -253,6 +253,7 @@ seperti dijelaskan di [SECURITY.md](../../SECURITY.md).
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   dan crate lainnya di `Cargo.toml`.
 - Arsip RAR dibaca dengan [rarchive](https://crates.io/crates/rarchive) (MIT), pembaca RAR yang ditulis dengan Rust.
+- Ikon jenis berkas berasal dari [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT).
 
 ## Lisensi
 

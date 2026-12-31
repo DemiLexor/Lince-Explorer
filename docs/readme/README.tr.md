@@ -253,6 +253,7 @@ Hata bildirimleri, fikirler ve pull request'ler memnuniyetle karşılanır: [CON
   [zip](https://crates.io/crates/zip), [sevenz-rust2](https://crates.io/crates/sevenz-rust2), [rayon](https://crates.io/crates/rayon)
   ve `Cargo.toml` içindeki diğer crate'ler.
 - RAR arşivleri, Rust ile yazılmış bir RAR okuyucu olan [rarchive](https://crates.io/crates/rarchive) (MIT) ile okunur.
+- Dosya türü simgeleri [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT) kaynaklıdır.
 
 ## Lisans
 

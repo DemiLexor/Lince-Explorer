@@ -354,6 +354,7 @@ impl ExplorerApp {
         ui::setup_fonts(&ctx);
         crate::trace::mark("new: fuentes");
         let pal = ui::apply_theme(&ctx, settings.is_dark());
+        crate::win::material::configure(settings.material_icons, !settings.is_dark());
         crate::trace::mark("new: tema");
         let hwnd = cc.hwnd;
         if let Some(h) = hwnd {
@@ -2227,6 +2228,10 @@ impl crate::gfx::App for ExplorerApp {
         self.pump();
         self.phone_poll();
         self.ops_poll();
+        // Iconos Material: si cambió el ajuste o el tema, se vuelven a pedir los de extensión.
+        if crate::win::material::configure(self.settings.material_icons, !self.pal.dark) {
+            self.icon_cache.retain(|(k, _), _| !matches!(k, IconKey::Ext(_)));
+        }
         self.draw(ui);
         ui::hand_cursor(ui.ctx());
         if first {

@@ -422,7 +422,6 @@ impl ExplorerApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(ui, |ui| self.central(ui, &mut actions));
-        self.goto_sheet(&ctx);
         self.quick_look(&ctx, &mut actions);
         self.dialogs(&ctx);
         self.trash_dialog(&ctx);
@@ -1011,13 +1010,21 @@ impl ExplorerApp {
                     let wide_search = !self.tabs[self.active].filter.is_empty() || ui.ctx().memory(|m| m.has_focus(Id::unique("buscar")));
                     let right_w = if compact { full_right - 108.0 - 50.0 } else { full_right } + if wide_search { if compact { 110.0 } else { 60.0 } } else { 0.0 };
                     let title_w = (ui.available_width() - right_w).max(40.0);
-                    let g = galley_trunc(ui.painter(), &title, semibold(15.0), pal.text, title_w);
-                    let (tr, tresp) = ui.allocate_exact_size(vec2(g.size().x, 30.0), Sense::click());
-                    ui.painter().galley(pos2(tr.left(), tr.center().y - g.size().y / 2.0), g, pal.text);
-                    let tresp = tresp.on_hover_text(self.tabs[self.active].path.display().to_string());
-                    if tresp.clicked() {
-                        self.address_edit = Some(self.tabs[self.active].path.display().to_string());
-                        self.focus_address = true;
+                    if self.address_edit.is_some() {
+                        self.address_field(ui, title_w);
+                    } else {
+                        let g = galley_trunc(ui.painter(), &title, semibold(15.0), pal.text, title_w - 22.0);
+                        let (tr, tresp) = ui.allocate_exact_size(vec2(g.size().x + 22.0, 30.0), Sense::click());
+                        if tresp.hovered() {
+                            ui.painter().rect_filled(tr.expand2(vec2(6.0, 0.0)), 6.0, pal.control_hover);
+                        }
+                        ui.painter().galley(pos2(tr.left(), tr.center().y - g.size().y / 2.0), g, pal.text);
+                        ui.painter().text(pos2(tr.right() - 7.0, tr.center().y), Align2::CENTER_CENTER, '\u{E70D}', glyph_font(10.0), pal.text2);
+                        let tresp = tresp.on_hover_text(format!("{}\nClic para escribir una ruta (Ctrl+L)", self.tabs[self.active].path.display()));
+                        if tresp.clicked() {
+                            self.address_edit = Some(self.tabs[self.active].path.display().to_string());
+                            self.focus_address = true;
+                        }
                     }
 
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -2727,58 +2734,194 @@ impl ExplorerApp {
         self.after_view(bg, clicked, double, None, modifiers, search, ctx_actions, commit_rename, cancel_rename, full, actions);
     }
 
-    // --- "Ir a la carpeta" (Ctrl+L, Ctrl+Mayús+G): una hoja bajo la barra, como en el Finder ---
+    // --- Barra de direcciones (clic en la ruta, Ctrl+L): como la de Windows, con rutas recientes
+    // y las subcarpetas que coinciden con lo escrito ---
 
-    fn goto_sheet(&mut self, ctx: &egui::Context) {
-        if self.address_edit.is_none() {
-            return;
-        }
+    fn address_field(&mut self, ui: &mut Ui, w: f32) {
         let pal = self.pal.clone();
-        let mut go: Option<String> = None;
-        let mut close = false;
-        let id = Id::unique("ir-a");
-        egui::Area::new(Id::unique("hoja-ir"))
-            .order(egui::Order::Foreground)
-            .anchor(Align2::CENTER_TOP, vec2(0.0, TABS_H + TOOLBAR_H + 10.0))
-            .show(ctx, |ui| {
-                egui::Frame::popup(ui.style()).corner_radius(12).inner_margin(Margin::same(16)).show(ui, |ui| {
-                    ui.set_width(480.0);
-                    ui.label(RichText::new("Ir a la carpeta").font(semibold(13.0)).color(pal.text));
-                    ui.add_space(6.0);
-                    let text = self.address_edit.as_mut().unwrap();
-                    let r = ui.add(egui::TextEdit::singleline(text).id(id).desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)).hint_text("Ruta, %VARIABLE% o comando (cmd, code .)"));
-                    if self.focus_address {
-                        self.focus_address = false;
-                        r.request_focus();
-                        if let Some(mut st) = egui::text_edit::TextEditState::load(ui.ctx(), id) {
-                            let end = text.chars().count();
-                            st.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(end))));
-                            st.store(ui.ctx(), id);
-                        }
+        let id = Id::unique("direccion");
+        let (rect, _) = ui.allocate_exact_size(vec2(w, 30.0), Sense::hover());
+        ui.painter().rect_filled(rect, 8.0, pal.field);
+        ui.painter().rect_stroke(rect.expand(1.5), 9.5, Stroke::new(2.5, pal.accent.gamma_multiply(0.5)), StrokeKind::Outside);
+        let sugg = self.address_suggestions();
+        let n = sugg.len();
+        // Flechas, Tab y Enter antes que el cuadro de texto, para que no las use él.
+        let focused = ui.ctx().memory(|m| m.has_focus(id));
+        let (mut pick, mut complete) = (None::<String>, false);
+        if focused {
+            ui.input_mut(|i| {
+                if i.consume_key(Modifiers::NONE, Key::ArrowDown) && n > 0 {
+                    self.addr_sel = Some(self.addr_sel.map_or(0, |s| (s + 1) % n));
+                }
+                if i.consume_key(Modifiers::NONE, Key::ArrowUp) && n > 0 {
+                    self.addr_sel = Some(self.addr_sel.map_or(n - 1, |s| (s + n - 1) % n));
+                }
+                if i.consume_key(Modifiers::NONE, Key::Tab) {
+                    complete = true;
+                }
+                if let (Some(s), true) = (self.addr_sel, i.key_pressed(Key::Enter)) {
+                    if let Some(p) = sugg.get(s) {
+                        pick = Some(p.clone());
                     }
-                    if r.lost_focus() {
-                        if ui.input(|i| i.key_pressed(Key::Enter)) {
-                            go = Some(text.clone());
-                        } else if ui.input(|i| i.key_pressed(Key::Escape)) {
-                            close = true;
-                        }
-                    }
-                    ui.add_space(10.0);
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if mac_button(ui, &pal, "Ir", true).clicked() {
-                            go = Some(self.address_edit.clone().unwrap_or_default());
-                        }
-                        if mac_button(ui, &pal, "Cancelar", false).clicked() {
-                            close = true;
+                }
+            });
+        }
+        let text_rect = Rect::from_min_max(pos2(rect.left() + 10.0, rect.top() + 6.0), pos2(rect.right() - 30.0, rect.bottom() - 5.0));
+        let text = self.address_edit.as_mut().unwrap();
+        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text_rect).layout(Layout::left_to_right(Align::Center)));
+        let r = child.add(
+            egui::TextEdit::singleline(text)
+                .id(id)
+                .frame(egui::Frame::NONE)
+                .desired_width(text_rect.width())
+                .hint_text(RichText::new("Ruta, %VARIABLE% o comando (cmd, code .)").color(pal.text3)),
+        );
+        let select_all = |ui: &Ui, text: &str, all: bool| {
+            if let Some(mut st) = egui::text_edit::TextEditState::load(ui.ctx(), id) {
+                let end = text.chars().count();
+                let from = if all { 0 } else { end };
+                st.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(from), egui::text::CCursor::new(end))));
+                st.store(ui.ctx(), id);
+            }
+        };
+        let first_frame = self.focus_address;
+        if self.focus_address {
+            self.focus_address = false;
+            self.addr_sel = None;
+            r.request_focus();
+            select_all(ui, text, true);
+        }
+        if r.changed() {
+            self.addr_sel = None;
+        }
+        if complete {
+            // Tab completa con la sugerencia marcada (o la primera) y deja paso al siguiente nivel.
+            if let Some(p) = self.addr_sel.and_then(|s| sugg.get(s)).or(sugg.first()) {
+                let mut t = p.clone();
+                if !t.ends_with('\\') && Path::new(&t).is_dir() {
+                    t.push('\\');
+                }
+                *text = t;
+                self.addr_sel = None;
+                select_all(ui, text, false);
+            }
+            r.request_focus();
+        }
+        // Botón de cerrar a la derecha.
+        let c = pos2(rect.right() - 15.0, rect.center().y);
+        let cr = ui.interact(Rect::from_center_size(c, vec2(22.0, 22.0)), id.with("cerrar"), Sense::click());
+        if cr.hovered() {
+            ui.painter().rect_filled(Rect::from_center_size(c, vec2(22.0, 22.0)), 5.0, pal.control_hover);
+        }
+        ui.painter().text(c, Align2::CENTER_CENTER, '\u{E711}', glyph_font(10.0), pal.text2);
+        let mut close = cr.on_hover_text("Cancelar (Esc)").clicked();
+
+        // La lista desplegable bajo la barra.
+        let mut list_rect = Rect::NOTHING;
+        if n > 0 && !close {
+            let sel = self.addr_sel;
+            let resp = egui::Area::new(id.with("lista")).order(egui::Order::Foreground).fixed_pos(pos2(rect.left(), rect.bottom() + 4.0)).show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style()).corner_radius(8).inner_margin(Margin::same(4)).show(ui, |ui| {
+                    ui.set_width(rect.width().max(520.0) - 8.0);
+                    egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
+                        for (k, s) in sugg.iter().enumerate() {
+                            let (row, rr) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::click());
+                            if sel == Some(k) || rr.hovered() {
+                                ui.painter().rect_filled(row, 5.0, if sel == Some(k) { pal.accent.gamma_multiply(0.22) } else { pal.control_hover });
+                            }
+                            let glyph = if s.starts_with("\\\\") { '\u{E968}' } else { '\u{E8B7}' };
+                            ui.painter().text(pos2(row.left() + 16.0, row.center().y), Align2::CENTER_CENTER, glyph, glyph_font(13.0), pal.text2);
+                            let g = galley_trunc(ui.painter(), s, body(13.0), pal.text, row.width() - 40.0);
+                            ui.painter().galley(pos2(row.left() + 32.0, row.center().y - g.size().y / 2.0), g, pal.text);
+                            if sel == Some(k) {
+                                ui.scroll_to_rect(row, None);
+                            }
+                            if rr.clicked() {
+                                pick = Some(s.clone());
+                            }
                         }
                     });
                 });
             });
-        if let Some(t) = go {
-            self.address_go(t);
-        } else if close {
-            self.address_edit = None;
+            list_rect = resp.response.rect;
         }
+
+        if let Some(p) = pick {
+            self.addr_sel = None;
+            self.address_go(p);
+            return;
+        }
+        if r.lost_focus() {
+            if ui.input(|i| i.key_pressed(Key::Enter)) {
+                let t = self.address_edit.clone().unwrap_or_default();
+                self.address_go(t);
+                return;
+            }
+            if ui.input(|i| i.key_pressed(Key::Escape)) {
+                close = true;
+            }
+        }
+        // Un clic fuera de la barra y de la lista la cierra.
+        if !first_frame && !complete && ui.input(|i| i.pointer.any_pressed()) {
+            if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
+                if !rect.contains(pos) && !list_rect.contains(pos) {
+                    close = true;
+                }
+            }
+        }
+        if close {
+            self.address_edit = None;
+            self.addr_sel = None;
+        }
+    }
+
+    /// Lo que se ofrece bajo la barra: sin escribir nada, las carpetas recientes; al escribir,
+    /// las subcarpetas que empiezan así y las recientes que lo contienen.
+    fn address_suggestions(&mut self) -> Vec<String> {
+        let text = self.address_edit.clone().unwrap_or_default();
+        let here = self.tab().path.display().to_string();
+        let recent = |f: &dyn Fn(&str) -> bool| -> Vec<String> {
+            self.settings.recent.iter().map(|p| p.display().to_string()).filter(|s| f(s)).collect()
+        };
+        let t = text.trim().trim_matches('"');
+        if t.is_empty() || t == here {
+            let mut v = recent(&|_| true);
+            v.truncate(12);
+            return v;
+        }
+        let mut out = Vec::new();
+        if let Some(cut) = t.rfind(['\\', '/']) {
+            let (dir_txt, prefix) = (&t[..=cut], &t[cut + 1..]);
+            let mut dir = PathBuf::from(super::expand_env(dir_txt));
+            if dir.is_relative() && !dir_txt.starts_with(['\\', '/']) {
+                dir = self.tab().path.join(dir);
+            }
+            // \\servidor\ sin carpeta compartida no se lista (puede tardar mucho).
+            let unc_ok = !dir_txt.starts_with("\\\\") || dir_txt.trim_start_matches('\\').split(['\\', '/']).filter(|s| !s.is_empty()).count() >= 2;
+            if dir.is_absolute() && unc_ok {
+                if self.addr_dir.as_ref().map(|(d, _)| d != &dir).unwrap_or(true) {
+                    let mut names: Vec<String> = std::fs::read_dir(&dir)
+                        .map(|rd| rd.flatten().filter(|e| e.file_type().map(|f| f.is_dir()).unwrap_or(false)).map(|e| e.file_name().to_string_lossy().into_owned()).collect())
+                        .unwrap_or_default();
+                    names.sort_by_key(|s| s.to_lowercase());
+                    self.addr_dir = Some((dir.clone(), names));
+                }
+                let pre = prefix.to_lowercase();
+                if let Some((_, names)) = &self.addr_dir {
+                    out.extend(names.iter().filter(|s| s.to_lowercase().starts_with(&pre)).take(30).map(|s| format!("{dir_txt}{s}")));
+                }
+            }
+        }
+        let low = t.to_lowercase();
+        for s in recent(&|s: &str| s.to_lowercase().contains(&low)) {
+            if out.len() >= 40 {
+                break;
+            }
+            if !out.iter().any(|o| o.eq_ignore_ascii_case(&s)) {
+                out.push(s);
+            }
+        }
+        out
     }
 
     // --- Diálogos (alertas al estilo macOS) ---

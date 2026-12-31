@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5 (2026-12-31)
+
+- Address bar like the Windows File Explorer: click the folder name (or press Ctrl+L) and type a path right in the toolbar.
+  A list drops down with your recent folders and, as you type, the subfolders that match. Arrow keys pick one, Enter opens it,
+  Tab completes the name so you can keep typing the next level, Esc cancels.
+
 ## 0.1.4 (2026-12-31)
 
 - Icon sizes like Windows: extra large, large, medium and small icons (small ones are laid out in rows with the name beside

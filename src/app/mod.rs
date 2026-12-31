@@ -273,6 +273,10 @@ pub struct ExplorerApp {
     /// Pestaña a la que se le está poniendo nombre (id) y el texto.
     pub tab_rename: Option<(u64, String)>,
     pub focus_address: bool,
+    /// Sugerencia marcada con las flechas en la barra de direcciones.
+    pub addr_sel: Option<usize>,
+    /// Subcarpetas de la carpeta que se está escribiendo (se lee una vez por carpeta).
+    pub addr_dir: Option<(PathBuf, Vec<String>)>,
     pub focus_search: bool,
     pub rename: Option<Rename>,
     pub confirm_delete: Option<Vec<PathBuf>>,
@@ -477,6 +481,8 @@ impl ExplorerApp {
             address_edit: None,
             tab_rename: None,
             focus_address: false,
+            addr_sel: None,
+            addr_dir: None,
             focus_search: false,
             rename: None,
             confirm_delete: None,
@@ -2308,7 +2314,7 @@ fn child_name(parent: &Path, child: &Path) -> Option<String> {
 }
 
 /// Expande %VARIABLES% como hace el Explorador en la barra de direcciones.
-fn expand_env(s: &str) -> String {
+pub(super) fn expand_env(s: &str) -> String {
     let mut out = String::new();
     let mut rest = s;
     while let Some(a) = rest.find('%') {

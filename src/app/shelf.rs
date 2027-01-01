@@ -114,7 +114,7 @@ impl ExplorerApp {
 
     pub(super) fn shelf_panel(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) {
         // Arrastrando archivos por la ventana: aparece para poder soltarlos encima.
-        let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
+        let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty()) || self.in_drag.is_some();
         if !self.shelf.open && !hovering {
             self.shelf.rect = None;
             return;

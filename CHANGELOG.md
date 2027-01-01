@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.16 (2027-01-01)
+
+- **Drag and drop to folders**: drag files onto a folder in the list (any view), in the sidebar (favourites and drives),
+  the path bar, a tab or the other side of the split view. The folder lights up and a label next to the pointer says what
+  will happen: on the same drive the files are moved, to another drive they are copied, like in Windows; hold
+  <kbd>Ctrl</kbd> to always copy or <kbd>Shift</kbd> to always move. Dropping on *Recycle Bin* deletes them, and
+  <kbd>Esc</kbd> cancels. Leaving the window turns it into a normal Windows drag, to drop into any other app. Files
+  dragged in from other apps can also be dropped straight onto a folder.
+- **Rename with a click**: click the name of the file or folder that is already selected and, after a moment, the name
+  becomes editable, like in the Finder and in Windows Explorer. A double click still opens it.
+
 ## 0.1.15 (2027-01-01)
 
 - Searching and opening folders now show clearly that Lince is working: a spinner in the middle of the list with what is

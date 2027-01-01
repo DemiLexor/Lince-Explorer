@@ -387,6 +387,15 @@ pub(super) fn galley_trunc(p: &egui::Painter, text: &str, font: FontId, color: C
     p.layout_job(job)
 }
 
+/// Un clic sin teclas sobre el nombre de lo único que ya estaba seleccionado (no un doble clic).
+fn slow_click_on(resp: &egui::Response, name: Rect, selected: bool, n_selected: usize, m: Modifiers) -> bool {
+    selected
+        && n_selected == 1
+        && !m.any()
+        && !resp.double_clicked()
+        && resp.interact_pointer_pos().is_some_and(|p| name.is_positive() && name.expand2(vec2(4.0, 2.0)).contains(p))
+}
+
 pub(super) fn ctx_dark_selection(focused: bool, pal: &Palette) -> (Color32, Color32) {
     if focused { (pal.sel, Color32::WHITE) } else { (pal.sel_inactive, pal.text) }
 }
@@ -404,6 +413,9 @@ impl ExplorerApp {
         if !dropped.is_empty() {
             self.dropped(dropped);
         }
+        // Las zonas donde soltar se vuelven a apuntar al dibujar (lo de arriba usó las anteriores).
+        super::dnd::begin_frame();
+        self.slow_click_tick(&ctx);
         self.keyboard(&ctx, &mut actions);
         self.window_edges(&ctx);
 
@@ -443,6 +455,7 @@ impl ExplorerApp {
         self.organize_window(&ctx);
         self.smart_windows(&ctx);
         self.shelf_panel(&ctx, &mut actions);
+        self.drag_frame(&ctx);
 
         for a in actions {
             self.apply(a);
@@ -805,6 +818,7 @@ impl ExplorerApp {
                         }
                         for (name, p, g, pinned) in places {
                             let r = side_item(ui, &pal, SideIcon::Glyph(g), &name, in_folder && cur == p).on_hover_text(p.display().to_string());
+                            super::dnd::folder(ui, r.rect, p.clone());
                             if r.clicked() {
                                 actions.push(Action::Navigate(p.clone()));
                             }
@@ -841,6 +855,7 @@ impl ExplorerApp {
                             let sel = in_folder && cur.starts_with(&d.root) && cur.components().count() == 1;
                             let frac = (d.total > 0).then(|| d.used_fraction());
                             let r = drive_item(ui, &pal, d.kind, &d.display_name(), frac, sel);
+                            super::dnd::folder(ui, r.rect, d.root.clone());
                             let r = r.on_hover_text(format!("{} libres de {}", format::size_human(d.free), format::size_human(d.total)));
                             if r.clicked() {
                                 actions.push(Action::Navigate(d.root.clone()));
@@ -865,6 +880,7 @@ impl ExplorerApp {
                             });
                         }
                         let r = place(ui, actions, '\u{E74D}', "Papelera", super::places::TRASH, mode == Mode::Trash);
+                        super::dnd::trash(ui, r.rect);
                         r.context_menu(|ui| {
                             if ui.button("Vaciar la Papelera…").clicked() {
                                 actions.push(Action::Navigate(PathBuf::from(super::places::TRASH)));
@@ -1605,6 +1621,9 @@ impl ExplorerApp {
                 let rect = rects[i];
                 let id = self.tabs[i].id;
                 let r = ui.interact(rect, Id::unique(("pestaña", id)), Sense::click_and_drag());
+                if matches!(self.tabs[i].mode, Mode::Folder) {
+                    super::dnd::folder(ui, rect, self.tabs[i].path.clone());
+                }
                 let active = i == self.active;
                 let hover = r.contains_pointer();
                 if active {
@@ -2200,6 +2219,9 @@ impl ExplorerApp {
             let tex = self.icon(&key);
             let g = ui.painter().layout_no_wrap(label.clone(), body(11.5), pal.text2);
             let (rect, r) = ui.allocate_exact_size(vec2(g.size().x + 26.0, 20.0), Sense::click());
+            if !(last_file.is_some() && k + 1 == crumbs.len()) {
+                super::dnd::folder(ui, rect, p.clone());
+            }
             if r.hovered() {
                 ui.painter().rect_filled(rect, 4.0, pal.control);
             }
@@ -2344,6 +2366,10 @@ impl ExplorerApp {
                 let selected = t.selected.contains(&i);
                 let dim = e.is_hidden() || cut.contains(&full_path);
                 let resp = ui.interact(rect, Id::unique(("fila", t.id, i)), Sense::click_and_drag());
+                if e.is_dir() {
+                    super::dnd::folder(ui, rect, full_path.clone());
+                }
+                let mut name_r = Rect::NOTHING;
 
                 // Fondo: rayas alternas y selección redondeada.
                 if r % 2 == 1 && !folder_bg {
@@ -2384,6 +2410,7 @@ impl ExplorerApp {
                 } else {
                     let g = galley_trunc(ui.painter(), &e.name, body(13.0), fg, cols[0].2 - ICON - 20.0 - tag_w);
                     let gw = g.size().x;
+                    name_r = Rect::from_min_size(pos2(text_x, rect.top()), vec2(gw, ROW_H));
                     ui.painter().galley(pos2(text_x, rect.center().y - g.size().y / 2.0), g, fg);
                     draw_tag_dots(ui.painter(), pos2(text_x + gw + 8.0, rect.center().y), &tagv, &settings.tags, if selected { sel_bg } else { pal.bg });
                     if let Some(d) = marks.and_then(|m| m.get(&e.name.to_lowercase())) {
@@ -2443,6 +2470,9 @@ impl ExplorerApp {
                 };
                 if resp.clicked() {
                     clicked = Some((i, false));
+                    if slow_click_on(&resp, name_r, selected, t.selected.len(), modifiers) {
+                        ctx_actions.push(Action::SlowClick(i));
+                    }
                 }
                 if resp.secondary_clicked() {
                     clicked = Some((i, true));
@@ -2491,6 +2521,9 @@ impl ExplorerApp {
     ) {
         let pal = self.pal.clone();
         let ctx = bg.ctx.clone();
+        if clicked.is_some() || double.is_some() || bg.clicked() || bg.secondary_clicked() {
+            self.rename_click = None;
+        }
         let t = &mut self.tabs[self.active];
         if let Some((i, secondary)) = clicked
             && !(secondary && t.selected.contains(&i))
@@ -2687,6 +2720,10 @@ impl ExplorerApp {
                     let hw = (cell_w / 2.0 - 6.0).min(big / 2.0 + 30.0);
                     let hit = if inline { cell.shrink2(vec2(2.0, 1.0)) } else { Rect::from_min_max(pos2(cell.center().x - hw, cell.top() + 2.0), pos2(cell.center().x + hw, cell.bottom() - 6.0)) };
                     let resp = ui.interact(hit, Id::unique(("celda", t.id, i)), Sense::click_and_drag());
+                    if e.is_dir() {
+                        super::dnd::folder(ui, hit, full_path.clone());
+                    }
+                    let mut name_r = Rect::NOTHING;
 
                     if selected && !inline {
                         ui.painter().rect_filled(icon_rect.expand(6.0), 8.0, pal.sel_inactive.gamma_multiply(if pal.dark { 1.0 } else { 0.9 }));
@@ -2791,11 +2828,17 @@ impl ExplorerApp {
                             let x = if inline { first.right() + 6.0 } else { first.left() - 8.0 - dots_w };
                             draw_tag_dots(ui.painter(), pos2(x, first.center().y), &tagv, &settings.tags, pal.bg);
                         }
+                        for row in &g.rows {
+                            name_r = name_r.union(row.rect().translate(pos.to_vec2()));
+                        }
                         ui.painter().galley(pos, g, fg);
                     }
 
                     if resp.clicked() {
                         clicked = Some((i, false));
+                        if slow_click_on(&resp, name_r, selected, t.selected.len(), modifiers) {
+                            ctx_actions.push(Action::SlowClick(i));
+                        }
                     }
                     if resp.secondary_clicked() {
                         clicked = Some((i, true));
@@ -2953,6 +2996,9 @@ impl ExplorerApp {
                 let dim = e.is_hidden() || cut.contains(&full_path);
                 let box_r = Rect::from_center_size(pos2(cell.center().x, cell.top() + 6.0 + THUMB / 2.0), vec2(THUMB, THUMB));
                 let resp = ui.interact(box_r.expand(4.0), Id::unique(("tira", t.id, i)), Sense::click_and_drag());
+                if e.is_dir() {
+                    super::dnd::folder(ui, box_r.expand(4.0), full_path.clone());
+                }
                 if t.cursor == Some(i) {
                     ui.painter().rect_stroke(box_r.expand(4.0), 7.0, Stroke::new(2.5, if focused { pal.accent } else { pal.text3 }), StrokeKind::Inside);
                 } else if selected {

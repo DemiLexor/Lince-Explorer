@@ -244,17 +244,16 @@ impl ExplorerApp {
         Some(pos2(pt.x as f32 / ppp, pt.y as f32 / ppp))
     }
 
-    /// Copia o mueve lo soltado a `target`: en la misma unidad se mueve, como en el Explorador.
+    /// Copia o mueve lo soltado a `target`: en la misma unidad se mueve, como en el Explorador
+    /// (Ctrl copia y Mayús mueve).
     pub(super) fn drop_into(&mut self, files: Vec<PathBuf>, target: PathBuf) {
-        let drive = |p: &Path| p.components().next().map(|c| c.as_os_str().to_string_lossy().to_lowercase());
-        let same_drive = files.iter().all(|f| drive(f) == drive(&target));
-        if files.iter().any(|f| f.parent() == Some(target.as_path()) || target.starts_with(f)) {
+        if super::dnd::pointless(&files, &target) {
             return; // Soltado en su propia carpeta (o dentro de sí mismo).
         }
         if self.add_to_archive(files.clone(), &target) {
             return;
         }
-        let kind = if same_drive { crate::ops::Kind::Move } else { crate::ops::Kind::Copy };
+        let kind = super::dnd::drop_kind(&files, &target);
         self.ops.push(kind, files, target);
         self.ops_open = true;
     }

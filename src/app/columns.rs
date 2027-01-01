@@ -174,6 +174,9 @@ impl ExplorerApp {
                         let (name, is_dir) = &items[r];
                         let rr = Rect::from_min_size(pos2(rect.left(), top + (r - start) as f32 * ROW_H), vec2(COL_W, ROW_H));
                         let resp = ui.interact(rr, Id::unique(("colfila", dir, r)), Sense::click());
+                        if *is_dir {
+                            super::dnd::folder(ui, rr, dir.join(name));
+                        }
                         let state = if Some(r) == mark_row { 2 } else { 0 };
                         row(ui, rr, dir, name, *is_dir, state, icon_cache);
                         if resp.double_clicked() {
@@ -213,6 +216,9 @@ impl ExplorerApp {
                     let is_dir = it.entry.is_dir();
                     let full_path = t.item_path(i);
                     let selected = t.selected.contains(&i);
+                    if is_dir {
+                        super::dnd::folder(ui, rr, full_path.clone());
+                    }
                     row(ui, rr, &here, &name, is_dir, if selected { 1 } else { 0 }, icon_cache);
                     let tagv = tags.get(&full_path);
                     if !tagv.is_empty() {

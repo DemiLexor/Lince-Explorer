@@ -26,6 +26,7 @@ mod shelf;
 mod tools2;
 mod smart;
 mod mini;
+mod dnd;
 pub(crate) mod places;
 mod look;
 mod ui;
@@ -181,6 +182,8 @@ pub enum Action {
     ShellMenu(Vec<PathBuf>),
     /// Empezó a arrastrarse este elemento (con la selección, si es parte de ella).
     DragOut(u32),
+    /// Clic sobre el nombre de lo único seleccionado (para editarlo tras una pausa).
+    SlowClick(u32),
     /// Calcula lo que ocupa cada carpeta de la vista.
     FolderSizes,
     ToggleSidebar,
@@ -387,6 +390,15 @@ pub struct ExplorerApp {
     pub smart: smart::Dialogs,
     /// La carpeta que se ve tiene fondo propio (la lista no pinta rayas encima).
     pub folder_bg: bool,
+    /// Arrastrando lo seleccionado dentro de la ventana.
+    pub in_drag: Option<dnd::InDrag>,
+    /// Clic lento sobre un nombre: (pestaña, elemento, cuándo), para editarlo si no es doble clic.
+    pub rename_click: Option<(u64, u32, PathBuf, Instant)>,
+    /// Desde cuándo tiene la ventana el foco (el clic que la activa no edita nombres).
+    focused_at: Instant,
+    was_focused: bool,
+    /// Demostración: arrastrando lo seleccionado sobre la carpeta con este nombre.
+    demo_drag: Option<String>,
     /// Lince Mini a la vista (la ventana en pequeño, encima de todo).
     pub mini: Option<mini::Mini>,
     /// Tamaños de carpetas ya calculados.
@@ -621,6 +633,11 @@ impl ExplorerApp {
             organize: None,
             smart: Default::default(),
             folder_bg: false,
+            in_drag: None,
+            rename_click: None,
+            focused_at: Instant::now(),
+            was_focused: false,
+            demo_drag: None,
             mini: None,
             settings,
         };
@@ -1835,6 +1852,11 @@ impl ExplorerApp {
                     t.click(i, false, false);
                 }
                 let mut paths = t.selected_paths();
+                if !paths.iter().any(|p| crate::archive::is_inside(p)) {
+                    // Dentro de la ventana se lleva Lince; si sale, pasa a ser de Windows.
+                    self.start_drag(paths);
+                    return;
+                }
                 let parent = paths.first().and_then(|p| p.parent()).map(Path::to_path_buf);
                 paths.retain(|p| p.parent().map(Path::to_path_buf) == parent);
                 if paths.first().is_some_and(|p| crate::archive::is_inside(p)) {
@@ -1867,6 +1889,7 @@ impl ExplorerApp {
                     self.drag_echo = Some((paths, Instant::now()));
                 }
             }
+            Action::SlowClick(i) => self.slow_click(i),
             Action::ShelfAdd(p) => self.shelf_add(p),
             Action::ShelfToggle => {
                 self.shelf.open = !self.shelf.open;
@@ -2215,7 +2238,7 @@ impl ExplorerApp {
             self.drag_echo = None;
             return;
         }
-        if let Some(target) = self.drop_target() {
+        if let Some(target) = self.folder_under_cursor().or_else(|| self.drop_target()) {
             self.drag_echo = None;
             self.drop_into(files, target);
             return;

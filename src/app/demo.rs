@@ -137,6 +137,11 @@ impl ExplorerApp {
                 crate::identity::set(&dir, st);
             }
             "mini_dir" => self.mini_enter(PathBuf::from(arg)),
+            "arrastrar" => {
+                let paths = self.tab().selected_paths();
+                self.start_drag(paths);
+                self.demo_drag = Some(arg);
+            }
             // `mini:texto`: escribe en la búsqueda de Lince Mini.
             "mini" => {
                 if let Some(m) = self.mini.as_mut() {

@@ -86,6 +86,8 @@ Tabs sit at the very top, the toolbar spans the window and the sidebar holds you
 
 ![Command bar with the Sort menu](docs/capturas/barra-comandos.png)
 
+**Drag and drop.** Drag files onto any folder (in the list, the sidebar, the path bar, a tab or the other side of the split view) and it lights up: on the same drive they move, to another drive they are copied, like in Windows; hold <kbd>Ctrl</kbd> to copy or <kbd>Shift</kbd> to move. Drop them on *Recycle Bin* to delete, or drag them out of the window into any other app. **Rename** with a click on the name of the selected file, like in the Finder, or with <kbd>F2</kbd>.
+
 ### Four ways to see a folder
 
 **List** with sortable, resizable columns and the details pane on the right.

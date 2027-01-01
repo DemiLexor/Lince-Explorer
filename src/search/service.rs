@@ -496,12 +496,21 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
 
         let now = usn::current(&slot.root);
         // Solo con el índice cargado: si se está despertando, los cambios esperan a la vuelta siguiente.
-        if let Ok(mut g) = slot.index.write()
-            && let Some(ix) = g.as_mut()
-        {
-            let dirs: Vec<PathBuf> = std::mem::take(&mut *slot.dirty.lock().unwrap()).into_iter().collect();
-            if !dirs.is_empty() {
-                ix.refresh_dirs(&dirs, &cancel);
+        // Lo lento (listar las carpetas en el disco) se hace sin bloquear el índice: solo se bloquea
+        // un momento para saber qué listar y otro para aplicarlo. Así una búsqueda nunca espera a
+        // un disco USB que se está despertando. (Solo este hilo cambia el índice mientras tanto.)
+        let dirs: Vec<PathBuf> = std::mem::take(&mut *slot.dirty.lock().unwrap()).into_iter().collect();
+        if !dirs.is_empty() {
+            let mut targets = match slot.index.read() {
+                Ok(g) => g.as_ref().map(|ix| ix.refresh_targets(&dirs)).unwrap_or_default(),
+                Err(_) => Vec::new(),
+            };
+            while !targets.is_empty() && !cancel.load(Ordering::Relaxed) {
+                let lists = crate::search::index::list_targets(std::mem::take(&mut targets), &cancel);
+                let Ok(mut g) = slot.index.write() else { break };
+                let Some(ix) = g.as_mut() else { break };
+                // Las carpetas nuevas se listan en la vuelta siguiente (también sin bloquear).
+                targets = ix.apply_listings(lists);
             }
         }
         // Todo lo anterior a la marca de la vuelta pasada ya llegó por el vigilante y está aplicado.

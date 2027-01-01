@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.15 (2027-01-01)
+
+- Searching and opening folders now show clearly that Lince is working: a spinner in the middle of the list with what is
+  being searched and where, the seconds elapsed and, in the status bar, how many results were found so far. If it takes
+  more than a few seconds, it explains that a USB or network drive may be waking up and that <kbd>Esc</kbd> cancels.
+- Keeping the search index of a drive up to date no longer blocks searches on that drive: folders are read from the disk
+  first and the index is only locked briefly to apply the changes, so a sleeping USB disk can't hold a search back.
+
 ## 0.1.14 (2026-12-31)
 
 - Fixed: the window could freeze ("Not responding") while searching on a slow or sleeping drive, such as an external USB

@@ -214,6 +214,39 @@ fn walk<'s>(s: &rayon::Scope<'s>, b: &'s Build<'s>, dir: PathBuf, id: u32) {
     b.chunks.lock().unwrap().push(c);
 }
 
+/// Lo que hay ahora en una carpeta indexada (ver [`Index::refresh_targets`]).
+pub struct Listed {
+    id: u32,
+    path: PathBuf,
+    /// Nombre en minúsculas → (nombre, banderas). `None` si no se pudo listar.
+    entries: Option<HashMap<String, (String, u8)>>,
+    exists: bool,
+}
+
+/// Lista esas carpetas en el disco. Es lo lento (un disco USB dormido tarda segundos en
+/// contestar), así que se hace **sin** tener el índice bloqueado: mientras, se sigue buscando.
+pub fn list_targets(targets: Vec<(u32, PathBuf)>, cancel: &AtomicBool) -> Vec<Listed> {
+    let mut out = Vec::with_capacity(targets.len());
+    for (id, path) in targets {
+        if cancel.load(Ordering::Relaxed) {
+            break;
+        }
+        let mut fresh: HashMap<String, (String, u8)> = HashMap::new();
+        let res = for_each_raw(&path, |e| {
+            let len = e.cFileName.iter().position(|&x| x == 0).unwrap_or(260);
+            let name = String::from_utf16_lossy(&e.cFileName[..len]);
+            fresh.insert(name.to_lowercase(), (name, flags_of(e.dwFileAttributes)));
+            true
+        });
+        let (entries, exists) = match res {
+            Ok(()) => (Some(fresh), true),
+            Err(_) => (None, path.exists()),
+        };
+        out.push(Listed { id, path, entries, exists });
+    }
+    out
+}
+
 impl Index {
     /// Entradas indexadas (incluidas las borradas aún no compactadas).
     pub fn len(&self) -> usize {
@@ -510,7 +543,16 @@ impl Index {
 
     /// Vuelve a listar las carpetas `dirs` (y las crea si son nuevas) y aplica las diferencias.
     pub fn refresh_dirs(&mut self, dirs: &[PathBuf], cancel: &AtomicBool) {
-        // Cada ruta se resuelve a la carpeta indexada más cercana que la contiene.
+        let targets = self.refresh_targets(dirs);
+        let lists = list_targets(targets, cancel);
+        for (id, path) in self.apply_listings(lists) {
+            self.add_tree(&path, id, cancel);
+        }
+    }
+
+    /// Las carpetas indexadas que hay que volver a listar para estos cambios: cada ruta se
+    /// resuelve a la carpeta indexada más cercana que la contiene. (Solo memoria: rápido.)
+    pub fn refresh_targets(&self, dirs: &[PathBuf]) -> Vec<(u32, PathBuf)> {
         let mut targets: HashSet<u32, FxBuild> = HashSet::default();
         for d in dirs {
             let mut p = d.clone();
@@ -524,10 +566,17 @@ impl Index {
                 }
             }
         }
-        if targets.is_empty() {
-            return;
+        targets.into_iter().map(|t| (t, self.path(t))).collect()
+    }
+
+    /// Aplica lo listado por [`list_targets`]. Devuelve las carpetas nuevas (id, ruta), cuyo
+    /// contenido aún no está: hay que listarlas también. (Solo memoria: rápido.)
+    pub fn apply_listings(&mut self, lists: Vec<Listed>) -> Vec<(u32, PathBuf)> {
+        let mut new_dirs = Vec::new();
+        if lists.is_empty() {
+            return new_dirs;
         }
-        let mut kids: HashMap<u32, Vec<u32>, FxBuild> = targets.iter().map(|&t| (t, Vec::new())).collect();
+        let mut kids: HashMap<u32, Vec<u32>, FxBuild> = lists.iter().map(|l| (l.id, Vec::new())).collect();
         for i in 1..self.parent.len() {
             if self.flags[i] & REMOVED == 0
                 && let Some(v) = kids.get_mut(&self.parent[i])
@@ -535,26 +584,16 @@ impl Index {
                 v.push(i as u32);
             }
         }
-        for (t, children) in kids {
-            if cancel.load(Ordering::Relaxed) {
-                return;
-            }
-            let path = self.path(t);
-            let mut fresh: HashMap<String, (String, u8)> = HashMap::new();
-            let res = for_each_raw(&path, |e| {
-                let len = e.cFileName.iter().position(|&x| x == 0).unwrap_or(260);
-                let name = String::from_utf16_lossy(&e.cFileName[..len]);
-                fresh.insert(name.to_lowercase(), (name, flags_of(e.dwFileAttributes)));
-                true
-            });
-            if res.is_err() {
-                if t != 0 && !path.exists() {
+        for l in lists {
+            let t = l.id;
+            let Some(mut fresh) = l.entries else {
+                if t != 0 && !l.exists {
                     self.flags[t as usize] |= REMOVED;
                     self.dirty = true;
                 }
                 continue;
-            }
-            for k in children {
+            };
+            for k in kids.remove(&t).unwrap_or_default() {
                 let key = self.name_of(k).to_lowercase();
                 match fresh.remove(&key) {
                     Some((real, f)) if real == self.name_of(k) => {
@@ -576,11 +615,12 @@ impl Index {
             for (_, (name, f)) in fresh {
                 let id = self.push(t, &name, f);
                 if enters(f, &name) {
-                    self.add_tree(&path.join(&name), id, cancel);
+                    new_dirs.push((id, l.path.join(&name)));
                 }
             }
             self.dirty = true;
         }
+        new_dirs
     }
 
     // --- Guardado: el índice se reutiliza al abrir sin recorrer el disco otra vez. ---

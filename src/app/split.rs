@@ -153,12 +153,68 @@ impl ExplorerApp {
             self.dupes_view(ui, actions);
             return;
         }
+        let area = ui.max_rect();
         match self.tab().view_mode {
             ViewMode::List => self.file_list(ui, actions),
             ViewMode::Icons => self.file_grid(ui, actions),
             ViewMode::Columns => self.file_columns(ui, actions),
             ViewMode::Gallery => self.file_gallery(ui, actions),
         }
+        self.loading_notice(ui, area);
+    }
+
+    /// Mientras se busca o se carga y aún no hay nada que enseñar: qué se está haciendo, dónde y
+    /// desde cuándo (una unidad USB dormida o de red puede tardar en contestar).
+    fn loading_notice(&self, ui: &Ui, area: Rect) {
+        let t = self.tab();
+        if !t.loading || !t.view.is_empty() {
+            return;
+        }
+        let secs = t.started.elapsed().as_secs_f32();
+        // Cargar una carpeta casi siempre es instantáneo: el aviso solo si tarda.
+        if !t.is_search() && secs < 0.5 {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+            return;
+        }
+        let pal = &self.pal;
+        let place = |p: &Path| {
+            let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string());
+            match self.drives.iter().find(|d| d.root == p) {
+                Some(d) => d.display_name(),
+                None => name,
+            }
+        };
+        let (title, detail) = match &t.mode {
+            super::tab::Mode::Search { query, everywhere, indexed } => {
+                let wher = if *everywhere { "en todo el equipo".to_string() } else { format!("en «{}»", place(&t.path)) };
+                let how = if *indexed { "Con el índice: suele ser inmediato." } else { "Recorriendo el disco carpeta por carpeta; los resultados aparecen según se encuentran." };
+                (format!("Buscando «{query}» {wher}…"), how)
+            }
+            _ => (format!("Abriendo «{}»…", place(&t.path)), ""),
+        };
+        let slow = if secs >= 3.0 { "Está tardando: si es un disco USB o de red, puede estar despertándose. Puedes seguir usando Lince o pulsar Esc para cancelar." } else { detail };
+        let c = area.center() - vec2(0.0, 40.0);
+        let p = ui.painter();
+        // Un aro que gira, como el de macOS.
+        let a0 = ui.input(|i| i.time) as f32 * 5.0;
+        let pts: Vec<egui::Pos2> = (0..=24).map(|k| {
+            let a = a0 + k as f32 / 24.0 * std::f32::consts::PI * 1.5;
+            c + vec2(a.cos(), a.sin()) * 14.0
+        }).collect();
+        p.circle_stroke(c, 14.0, egui::Stroke::new(3.0, pal.sep));
+        p.add(egui::Shape::line(pts, egui::Stroke::new(3.0, pal.accent)));
+        let g = galley_trunc(p, &title, semibold(14.0), pal.text, area.width() - 40.0);
+        p.galley(pos2(c.x - g.size().x / 2.0, c.y + 28.0), g, pal.text);
+        let mut line = slow.to_string();
+        if secs >= 1.0 {
+            line = if line.is_empty() { format!("{:.0} s", secs) } else { format!("{line} · {:.0} s", secs) };
+        }
+        if !line.is_empty() {
+            let job = egui::text::LayoutJob::simple(line, body(12.0), pal.text3, (area.width() - 80.0).min(460.0));
+            let g = ui.fonts_mut(|f| f.layout_job(job));
+            p.galley(pos2(c.x - g.size().x / 2.0, c.y + 52.0), g, pal.text3);
+        }
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
     }
 
     /// Con la vista doble, el lado bajo el ratón al soltar archivos (y su carpeta).

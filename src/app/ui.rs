@@ -2010,6 +2010,8 @@ impl ExplorerApp {
                         format::count(self.drives.len() as u64, "unidad", "unidades")
                     } else if t.mode == Mode::Trash {
                         format::count(n as u64, "elemento en la Papelera", "elementos en la Papelera")
+                    } else if t.is_search() && t.loading {
+                        format!("Buscando… {} por ahora", format::count(n as u64, "encontrado", "encontrados"))
                     } else if t.is_search() {
                         format::count(n as u64, "resultado", "resultados")
                     } else {

@@ -149,11 +149,14 @@ fn zip(archive: &Path, tmp: &Path, edit: &Edit, cancel: &AtomicBool) -> Result<(
 
 fn seven(archive: &Path, tmp: &Path, edit: &Edit, cancel: &AtomicBool) -> Result<(), String> {
     use sevenz_rust2::{ArchiveEntry, ArchiveReader, ArchiveWriter, Password};
-    if super::password(archive).is_some() {
-        return Err("Los 7z con contraseña no se pueden cambiar por dentro".into());
-    }
+    // Cifrado (una bóveda, un 7z con contraseña): se lee y se vuelve a escribir con la misma.
+    let pw = super::password(archive);
     let mut w = ArchiveWriter::new(BufWriter::new(File::create(tmp).map_err(|e| e.to_string())?)).map_err(|e| e.to_string())?;
-    let mut r = ArchiveReader::open(archive, Password::empty()).map_err(|e| e.to_string())?;
+    if let Some(p) = &pw {
+        w.set_content_methods(super::seven_methods(p, super::is_vault(archive)));
+        w.set_encrypt_header(true);
+    }
+    let mut r = ArchiveReader::open(archive, pw.as_deref().map_or_else(Password::empty, Password::new)).map_err(|e| e.to_string())?;
     let mut err: Option<String> = None;
     r.for_each_entries(|e, data| {
         if cancel.load(std::sync::atomic::Ordering::Relaxed) {
@@ -284,6 +287,57 @@ fn read_all(p: &Path) -> Vec<u8> {
 mod tests {
     use super::*;
     use crate::archive::{Pack, compress_with, extract_to};
+
+    #[test]
+    fn vault() {
+        use crate::archive::{NEEDS_PASSWORD, create_vault, lock, open, set_password};
+        let d = std::env::temp_dir().join(format!("exr-boveda-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("fotos")).unwrap();
+        std::fs::write(d.join("fotos/playa.jpg"), vec![7u8; 50_000]).unwrap();
+        std::fs::write(d.join("nota.txt"), "secreto").unwrap();
+        let no = AtomicBool::new(false);
+        // Vacía: se abre y se le mete algo.
+        let v = d.join("Privado.lvault");
+        create_vault(&v, "clave ñ 1", &[], &no).unwrap();
+        assert_eq!(open(&v).unwrap().totals().0, 0);
+        apply(&v, &Edit::Add { files: vec![d.join("nota.txt"), d.join("fotos")], into: String::new() }, &no).unwrap();
+        apply(&v, &Edit::NewFolder("Vacía".into()), &no).unwrap();
+        apply(&v, &Edit::Rename("nota.txt".into(), "Nota.txt".into()), &no).unwrap();
+        let l = open(&v).unwrap();
+        assert_eq!(l.totals().0, 2);
+        assert!(l.get("Nota.txt").is_some() && l.get("fotos/playa.jpg").is_some_and(|n| n.size == 50_000) && l.is_dir("Vacía"));
+        // Los nombres no se ven en el archivo.
+        let raw = std::fs::read(&v).unwrap();
+        assert!(!raw.windows(4).any(|w| w == b"Nota" || w == b"foto"));
+        // Cerrada: pide la contraseña otra vez, y lo que se sacó al temporal desaparece.
+        let out = crate::archive::materialize(&v.join("Nota.txt"), u64::MAX).unwrap();
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "secreto");
+        assert!(lock(&v));
+        assert!(!out.exists());
+        assert_eq!(open(&v).err().unwrap(), NEEDS_PASSWORD);
+        set_password(&v, "clave ñ 1");
+        apply(&v, &Edit::Delete(vec!["fotos".into()]), &no).unwrap();
+        assert_eq!(open(&v).unwrap().totals().0, 1);
+        // Con contenido desde el principio.
+        let w = d.join("Otra.lvault");
+        create_vault(&w, "x", &[d.join("fotos")], &no).unwrap();
+        assert!(open(&w).unwrap().get("fotos/playa.jpg").is_some());
+        lock(&v);
+        lock(&w);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Para las capturas: `LINCE_BOVEDA=ruta.lvault|contraseña|carpeta a meter`.
+    #[test]
+    #[ignore]
+    fn boveda_de_ejemplo() {
+        let spec = std::env::var("LINCE_BOVEDA").unwrap();
+        let mut it = spec.split('|');
+        let (dest, pw, src) = (it.next().unwrap(), it.next().unwrap(), it.next().unwrap());
+        let kids: Vec<PathBuf> = std::fs::read_dir(src).unwrap().flatten().map(|e| e.path()).collect();
+        crate::archive::create_vault(Path::new(dest), pw, &kids, &AtomicBool::new(false)).unwrap();
+    }
 
     #[test]
     fn edit_zip_7z_tar() {

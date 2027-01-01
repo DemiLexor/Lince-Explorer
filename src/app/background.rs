@@ -45,6 +45,8 @@ impl ExplorerApp {
     pub(super) fn background_logic(&mut self) {
         if std::mem::take(&mut self.bg.hide_pending) && let Some(h) = self.hwnd {
             self.save_session();
+            // Escondida, las bóvedas se cierran: al volver piden otra vez la contraseña.
+            self.lock_all_vaults();
             self.free_for_background();
             crate::win::window::hide(h);
             self.bg.hidden = Some(Instant::now());
@@ -167,6 +169,7 @@ impl ExplorerApp {
     }
 
     pub(super) fn quit(&mut self) {
+        self.lock_all_vaults();
         self.bg.quitting = true;
         self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
     }

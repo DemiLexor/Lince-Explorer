@@ -433,6 +433,11 @@ impl ExplorerApp {
         self.ops_panel(&ctx, &mut actions);
         self.prefs_window(&ctx, &mut actions);
         self.sheets(&ctx, &mut actions);
+        self.rules_window(&ctx);
+        self.versions_window(&ctx);
+        self.vault_window(&ctx);
+        self.organize_window(&ctx);
+        self.shelf_panel(&ctx, &mut actions);
 
         for a in actions {
             self.apply(a);
@@ -694,6 +699,7 @@ impl ExplorerApp {
                 ("split", Action::ToggleSplit),
                 ("switch_pane", Action::SwitchPane),
                 ("sizes", Action::FolderSizes),
+                ("shelf_add", Action::ShelfAdd(Vec::new())),
                 ("redo", Action::Redo),
                 ("undo", Action::Undo),
             ] {
@@ -1112,7 +1118,8 @@ impl ExplorerApp {
                     let in_trash = matches!(t.mode, Mode::Trash);
                     let ext = |p: &PathBuf| p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
                     let images = has_sel && !crate::archive::is_inside(&here) && sel.iter().all(|p| matches!(ext(p).as_str(), "jpg" | "jpeg" | "png" | "bmp" | "tif" | "tiff" | "gif"));
-                    let archive = one && crate::archive::is_archive_path(&sel[0]) && !sel[0].is_dir();
+                    let archive = one && crate::archive::is_archive_path(&sel[0]) && !sel[0].is_dir() && !crate::archive::is_vault(&sel[0]);
+                    let vault = crate::archive::split(&here).map(|(a, _)| a).filter(|a| crate::archive::is_vault(a));
 
                     let r = cmd_button(ui, &pal, '\u{E710}', Some("Nuevo"), true, folder);
                     if self.demo_menu("nuevo") {
@@ -1125,6 +1132,10 @@ impl ExplorerApp {
                         }
                         if menu_glyph(ui, &pal, '\u{E8A5}', "Documento de texto", "") {
                             actions.push(Action::NewTextFile);
+                        }
+                        ui.separator();
+                        if menu_glyph(ui, &pal, '\u{E72E}', "Bóveda cifrada…", "") {
+                            actions.push(Action::NewVault);
                         }
                     });
                     cmd_sep(ui, &pal);
@@ -1201,8 +1212,17 @@ impl ExplorerApp {
                         }
                     });
 
+                    if cmd_button(ui, &pal, '\u{E8F1}', Some("Organizar"), false, folder && !in_trash && crate::archive::split(&here).is_none())
+                        .on_hover_text("Crea una carpeta por tipo de archivo (pdf, html, jpg…) y mete ahí los archivos sueltos")
+                        .clicked()
+                    {
+                        actions.push(Action::Organize);
+                    }
+
                     // Lo propio de lo seleccionado, como en Windows. Si no cabe con texto, solo iconos.
-                    let labels: &[&str] = if images && !in_trash {
+                    let labels: &[&str] = if vault.is_some() {
+                        &["Cerrar bóveda"]
+                    } else if images && !in_trash {
                         if one { &["Establecer como fondo", "Girar a la izquierda", "Girar a la derecha"] } else { &["Girar a la izquierda", "Girar a la derecha"] }
                     } else if archive && !in_trash {
                         &["Extraer todo"]
@@ -1229,6 +1249,12 @@ impl ExplorerApp {
                             actions.push(Action::Extract(sel[0].clone()));
                         }
                     }
+                    if let Some(v) = vault {
+                        cmd_sep(ui, &pal);
+                        if cmd_button(ui, &pal, '\u{E72E}', lab("Cerrar bóveda"), false, true).on_hover_text("Cierra la bóveda: para volver a entrar hará falta la contraseña").clicked() {
+                            actions.push(Action::LockVault(v));
+                        }
+                    }
                     cmd_sep(ui, &pal);
                     let r = cmd_button(ui, &pal, '\u{E712}', None, false, true).on_hover_text("Ver más");
                     if self.demo_menu("vermas") {
@@ -1251,6 +1277,12 @@ impl ExplorerApp {
                         }
                         if has_sel && !in_trash && menu_glyph(ui, &pal, '\u{F012}', "Comprimir en ZIP…", "") {
                             actions.push(Action::CompressDialog);
+                        }
+                        if has_sel && !in_trash && !crate::archive::is_inside(&here) && menu_glyph(ui, &pal, '\u{E7B8}', "Añadir al estante", "Ctrl+Mayús+E") {
+                            actions.push(Action::ShelfAdd(Vec::new()));
+                        }
+                        if one && sel[0].is_file() && menu_glyph(ui, &pal, '\u{E81C}', "Versiones anteriores…", "") {
+                            actions.push(Action::Versions(sel[0].clone()));
                         }
                         if menu_glyph(ui, &pal, '\u{E756}', "Abrir terminal aquí", "") {
                             actions.push(Action::Terminal(here.clone()));
@@ -1400,6 +1432,16 @@ impl ExplorerApp {
             if split {
                 items.push(('\u{E8AB}', "Comparar las dos carpetas", "Marca lo que falta o es distinto en cada lado", "", Some(Action::Compare)));
                 items.push(('\u{E895}', "Sincronizar", "Copia lo que falta para que las dos queden iguales", "", Some(Action::SyncSides)));
+            }
+            let one_file = {
+                let s = self.tab().selected_paths();
+                s.len() == 1 && s[0].is_file()
+            };
+            items.push(('\u{E7B8}', if self.shelf.open { "Esconder el estante" } else { "Estante" }, "Junta archivos de varias carpetas y suéltalos todos en otra", "Ctrl+Mayús+E", Some(Action::ShelfToggle)));
+            items.push(('\u{E945}', "Reglas automáticas", "Ordena sola una carpeta: «los PDF de Descargas a Documentos\\PDF»", "", Some(Action::Rules)));
+            items.push(('\u{E72E}', "Nueva bóveda cifrada", "Una carpeta con contraseña que se abre como cualquier otra", "", Some(Action::NewVault)));
+            if one_file {
+                items.push(('\u{E81C}', "Versiones anteriores", "Recupera cómo era este archivo antes (Historial de archivos)", "", Some(Action::Versions(PathBuf::new()))));
             }
             items.extend([
                 ('\u{E8EA}', "Teléfono por wifi", "Pasa archivos entre el teléfono y el PC con un código QR", "", Some(Action::PhoneReceive)),
@@ -1953,8 +1995,10 @@ impl ExplorerApp {
                         s.push_str(" · recibiendo del teléfono");
                     }
                     if t.in_archive {
-                        let editable = crate::archive::split(&t.path).is_some_and(|(a, _)| crate::archive::edit::editable(&a));
-                        s.push_str(if editable { " · dentro de un comprimido" } else { " · comprimido, solo lectura" });
+                        let arch = crate::archive::split(&t.path).map(|(a, _)| a);
+                        let editable = arch.as_ref().is_some_and(|a| crate::archive::edit::editable(a));
+                        let vault = arch.as_ref().is_some_and(|a| crate::archive::is_vault(a));
+                        s.push_str(if vault { " · bóveda cifrada (AES-256)" } else if editable { " · dentro de un comprimido" } else { " · comprimido, solo lectura" });
                     } else if !t.is_search()
                         && let Some(d) = self.drives.iter().find(|d| t.path.starts_with(&d.root))
                     {
@@ -3544,6 +3588,15 @@ pub(super) fn item_menu(ui: &mut Ui, path: &Path, is_dir: bool, search: bool, de
     }
     if search && ui.button("Mostrar en la carpeta").clicked() {
         push(ui, Action::OpenLocation(path.to_path_buf()));
+    }
+    if crate::archive::is_vault(path) && crate::archive::unlocked(path) && ui.button("Cerrar bóveda").clicked() {
+        push(ui, Action::LockVault(path.to_path_buf()));
+    }
+    if !is_dir && ui.button("Versiones anteriores…").clicked() {
+        push(ui, Action::Versions(path.to_path_buf()));
+    }
+    if ui.add(egui::Button::new("Añadir al estante").shortcut_text("Ctrl+Mayús+E")).clicked() {
+        push(ui, Action::ShelfAdd(Vec::new()));
     }
     ui.separator();
     if ui.button("Mover a la Papelera").clicked() {

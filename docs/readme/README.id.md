@@ -64,12 +64,14 @@
 > Saat pertama kali dijalankan, Windows SmartScreen mungkin menampilkan "Windows protected your PC" karena aplikasi ini belum ditandatangani secara digital: klik
 > **More info**, lalu **Run anyway**.
 
-## Yang baru di 0.1.9
+## Yang baru di 0.1.12
 
-- **Tata letak Windows 11**: tab di bagian paling atas, **bilah alamat** yang bisa Anda ketik, lengkap dengan folder terbaru dan saran folder, serta **bilah perintah** dengan Baru, potong, salin, tempel, ganti nama, bagikan, hapus, Urutkan, dan Tampilan.
-- **Ukuran ikon seperti Windows** (dari kecil sampai ekstra besar), dan zoom halus dengan <kbd>Ctrl</kbd> + roda mouse.
-- **Thumbnail 3D** untuk glTF/GLB, FBX, dan 3MF, selain STL dan OBJ.
-- **Lencana jenis file**: setiap file tetap memakai ikon Windows atau thumbnail-nya, dengan ikon kecil jenisnya di pojok.
+- **Rapikan**: satu tombol di bilah perintah memilah file lepas dalam sebuah folder ke subfolder menurut jenisnya (pdf, html, jpg… atau Gambar, Dokumen, Kode…).
+- **Rak**: kumpulkan file dari beberapa folder lalu taruh semuanya sekaligus di folder lain.
+- **Aturan otomatis**: "apa pun yang masuk ke Unduhan, kalau PDF, dipindahkan ke Dokumen\PDF".
+- **Versi sebelumnya** dari sebuah file, dari salinan yang memang sudah disimpan Windows.
+- **Brankas terenkripsi**: folder yang dilindungi kata sandi dan terbuka seperti folder lainnya.
+- <kbd>Win</kbd>+<kbd>E</kbd> kembali membuka Lince di build Windows 11 terbaru.
 
 Daftar lengkapnya ada di [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Semuanya hanya sejauh satu klik di menu **Alat** (ikon kunci pas), masing-masing
 **Ganti nama massal** (<kbd>F2</kbd> dengan beberapa file terpilih): cari dan ganti, tambahkan di depan atau di belakang, beri nomor, dengan pratinjau setiap nama baru.
 
 ![Ganti nama massal](../capturas/renombrar.png)
+
+### Merapikan dan melindungi
+
+**Rapikan** (bilah perintah, di samping Urutkan dan Tampilan): membuat satu folder untuk setiap jenis file dan memindahkan file-file lepas ke dalamnya, menurut ekstensi (`pdf`, `html`, `jpg`…) atau menurut kategori (Gambar, Dokumen, Video, Kode, Model 3D…). Anda melihat setiap folder sebelum apa pun dipindahkan, file yang masih diunduh atau sedang terbuka tetap di tempatnya, dan <kbd>Ctrl</kbd>+<kbd>Z</kbd> mengembalikan semuanya.
+
+![Merapikan folder menurut jenis file](../capturas/organizar.png)
+
+**Rak** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, atau seret file ke atasnya): wadah untuk file dari folder yang berbeda-beda. Lalu salin atau pindahkan semuanya ke folder tempat Anda berada, atau seret semuanya sekaligus ke aplikasi mana pun.
+
+![Rak berisi file dari beberapa folder](../capturas/estante.png)
+
+**Aturan otomatis**: "apa pun yang masuk ke Unduhan, kalau PDF, dipindahkan ke Dokumen\PDF\\{año}". Setiap file dipindahkan setelah selesai diunduh, selama Lince terbuka atau berjalan di latar belakang; aturan juga bisa menyalin alih-alih memindahkan, mencocokkan sebagian nama, dan diterapkan pada file yang sudah ada. Setiap pemindahan bisa dibatalkan.
+
+![Aturan otomatis](../capturas/reglas.png)
+
+**Brankas terenkripsi** (Baru › Brankas terenkripsi): folder yang dilindungi kata sandi dan terbuka seperti folder lainnya, dengan pratinjau, seret dan lepas, serta ganti nama di dalamnya. Saat tertutup, isinya bahkan nama-nama filenya dienkripsi (AES-256). Brankas menutup sendiri saat Lince masuk ke latar belakang, dan file yang dibuka dari dalamnya dihapus dari folder sementara. Ini file 7z standar, jadi 7-Zip juga bisa membukanya dengan kata sandi.
+
+![Isi brankas yang sedang terbuka](../capturas/boveda.png)
+
+**Versi sebelumnya** dari sebuah file (klik kanan › Versi sebelumnya): salinan yang memang sudah disimpan Windows, dari Riwayat File dan snapshot volume. Buka salah satunya, simpan di samping file, atau pulihkan (file saat ini masuk ke Recycle Bin). Jika Windows tidak menyimpan salinan, aplikasi menjelaskan cara menyalakan Riwayat File.
+
+![Versi sebelumnya dari sebuah file](../capturas/versiones.png)
 
 ### Semua perintah dan pintasan
 

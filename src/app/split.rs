@@ -171,7 +171,7 @@ impl ExplorerApp {
 
     /// Dónde está el ratón ahora mismo, en puntos de la ventana. (Durante un arrastre de OLE la
     /// ventana no recibe movimientos, así que se pregunta a Windows.)
-    fn cursor_in_window(&self) -> Option<egui::Pos2> {
+    pub(super) fn cursor_in_window(&self) -> Option<egui::Pos2> {
         use windows::Win32::Foundation::{HWND, POINT};
         use windows::Win32::Graphics::Gdi::ScreenToClient;
         use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;

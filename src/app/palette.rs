@@ -111,6 +111,15 @@ fn commands() -> Vec<(&'static str, &'static str, Action)> {
         ("Apariencia oscura", "", Action::SetTheme(Theme::Dark)),
         ("Apariencia como Windows", "", Action::SetTheme(Theme::System)),
         ("Cerrar pestaña", "close_tab", Action::CloseActiveTab),
+        ("Añadir la selección al estante", "shelf_add", Action::ShelfAdd(Vec::new())),
+        ("Mostrar u ocultar el estante", "", Action::ShelfToggle),
+        ("Copiar aquí lo del estante", "", Action::ShelfDrop(false)),
+        ("Mover aquí lo del estante", "", Action::ShelfDrop(true)),
+        ("Reglas automáticas (ordenar carpetas solas)…", "", Action::Rules),
+        ("Versiones anteriores del archivo seleccionado…", "", Action::Versions(std::path::PathBuf::new())),
+        ("Nueva bóveda cifrada…", "", Action::NewVault),
+        ("Organizar la carpeta por tipo de archivo…", "", Action::Organize),
+        ("Cerrar la bóveda", "", Action::LockVault(std::path::PathBuf::new())),
     ]
 }
 

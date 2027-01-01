@@ -64,12 +64,14 @@
 > Przy pierwszym uruchomieniu Windows SmartScreen może wyświetlić komunikat „System Windows ochronił ten komputer”, bo aplikacja nie ma jeszcze podpisu cyfrowego: kliknij
 > **Więcej informacji**, a potem **Uruchom mimo to**.
 
-## Co nowego w 0.1.9
+## Co nowego w 0.1.12
 
-- **Układ jak w Windows 11**: karty na samej górze, **pasek adresu**, w którym można pisać, z ostatnio używanymi folderami i podpowiedziami folderów, oraz **pasek poleceń** z opcjami Nowy, wytnij, kopiuj, wklej, zmień nazwę, udostępnij, usuń, Sortuj i Widok.
-- **Rozmiary ikon jak w Windows** (od małych do bardzo dużych) i płynne powiększanie za pomocą <kbd>Ctrl</kbd> + kółka myszy.
-- **Miniatury 3D** dla glTF/GLB, FBX i 3MF, oprócz STL i OBJ.
-- **Znaczki typu pliku**: każdy plik zachowuje swoją ikonę lub miniaturę z Windows, z małą ikoną swojego typu w rogu.
+- **Porządkuj**: jeden przycisk na pasku poleceń rozkłada luźne pliki folderu do podfolderów według typu (pdf, html, jpg… albo Obrazy, Dokumenty, Kod…).
+- **Półka**: zbierz pliki z kilku folderów i upuść je wszystkie razem w innym.
+- **Reguły automatyczne**: „wszystko, co trafi do Pobranych, jeśli to PDF, idzie do Dokumenty\PDF”.
+- **Poprzednie wersje** pliku, z kopii, które Windows już przechowuje.
+- **Szyfrowane sejfy**: folder chroniony hasłem, który otwiera się jak każdy inny.
+- <kbd>Win</kbd>+<kbd>E</kbd> znów otwiera Lince w najnowszych kompilacjach Windows 11.
 
 Pełna lista jest w pliku [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Wszystko jest pod ręką w menu **Narzędzia** (klucz francuski), a przy każdym
 **Masowa zmiana nazw** (<kbd>F2</kbd> przy kilku zaznaczonych plikach): znajdź i zamień, dodaj przed lub po, numeruj, z podglądem każdej nowej nazwy.
 
 ![Masowa zmiana nazw](../capturas/renombrar.png)
+
+### Porządkowanie i ochrona
+
+**Porządkuj** (pasek poleceń, obok Sortuj i Widok): tworzy po jednym folderze na każdy typ pliku i przenosi do nich luźne pliki, według rozszerzenia (`pdf`, `html`, `jpg`…) lub rodzaju (Obrazy, Dokumenty, Wideo, Kod, Modele 3D…). Każdy folder widzisz, zanim cokolwiek zostanie przeniesione, pliki, które wciąż się pobierają lub są otwarte, zostają na miejscu, a <kbd>Ctrl</kbd>+<kbd>Z</kbd> przywraca wszystko.
+
+![Porządkowanie folderu według typu pliku](../capturas/organizar.png)
+
+**Półka** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> lub przeciągnij na nią pliki): tacka na pliki z różnych folderów. Potem skopiuj lub przenieś je wszystkie do folderu, w którym jesteś, albo przeciągnij je razem do dowolnej aplikacji.
+
+![Półka z plikami z kilku folderów](../capturas/estante.png)
+
+**Reguły automatyczne**: „wszystko, co trafi do Pobranych, jeśli to PDF, idzie do Dokumenty\PDF\\{año}”. Każdy plik jest przenoszony po zakończeniu pobierania, gdy Lince jest otwarty lub działa w tle; reguła może też kopiować zamiast przenosić, dopasowywać część nazwy i zostać zastosowana do tego, co już jest w folderze. Każde przeniesienie można cofnąć.
+
+![Reguły automatyczne](../capturas/reglas.png)
+
+**Szyfrowany sejf** (Nowy › Szyfrowany sejf): folder chroniony hasłem, który otwiera się jak każdy inny, z podglądem, przeciąganiem i upuszczaniem oraz zmianą nazw w środku. Po zamknięciu jego zawartość, a nawet nazwy plików są zaszyfrowane (AES-256). Zamyka się sam, gdy Lince przechodzi w tło, a pliki otwarte z sejfu są usuwane z folderu tymczasowego. To standardowy plik 7z, więc po podaniu hasła otworzy go też 7-Zip.
+
+![Wnętrze otwartego sejfu](../capturas/boveda.png)
+
+**Poprzednie wersje** pliku (prawy przycisk myszy › Poprzednie wersje): kopie, które Windows już przechowuje, z Historii plików i migawek woluminu. Otwórz jedną, zapisz ją obok pliku lub przywróć (bieżąca trafia do Kosza). Jeśli Windows nie przechowuje kopii, Lince wyjaśnia, jak włączyć Historię plików.
+
+![Poprzednie wersje pliku](../capturas/versiones.png)
 
 ### Wszystkie polecenia i skróty
 

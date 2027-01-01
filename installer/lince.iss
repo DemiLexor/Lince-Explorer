@@ -121,6 +121,11 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 [Registry]
 Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AppExe}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe}"; Tasks: apppath; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AppExe}"; ValueType: string; ValueName: "Path"; ValueData: "{app}"; Tasks: apppath
+; Vaults (.lvault) open in Lince with a double click.
+Root: HKA; Subkey: "Software\Classes\.lvault"; ValueType: string; ValueName: ""; ValueData: "LinceExplorer.Vault"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\LinceExplorer.Vault"; ValueType: string; ValueName: ""; ValueData: "Lince Explorer vault"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\LinceExplorer.Vault\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\LinceExplorer.Vault\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 
 [Run]
 ; The integration lives in the registry of the user who runs the installer, even when installing

@@ -74,6 +74,7 @@ pub const COMMANDS: &[Command] = &[
     c("switch_pane", "Cambiar de panel", L, &["F6"]),
     c("sizes", "Tamaño de carpetas", L, &["Ctrl+Shift+S"]),
     c("shell_menu", "Menú de Windows", L, &["Shift+F10"]),
+    c("shelf_add", "Añadir al estante", L, &["Ctrl+Shift+E"]),
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]

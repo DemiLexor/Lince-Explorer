@@ -7,6 +7,7 @@ mod core;
 mod gfx;
 mod lan;
 mod ops;
+mod rules;
 mod search;
 mod settings;
 mod trace;

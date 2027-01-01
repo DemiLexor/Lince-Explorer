@@ -41,7 +41,7 @@ pub fn kind(name: &str) -> Option<Kind> {
     let ends = |s: &str| n.len() > s.len() && n.ends_with(s);
     Some(if ends(".zip") || ends(".cbz") {
         Kind::Zip
-    } else if ends(".7z") {
+    } else if ends(".7z") || ends(VAULT_EXT) {
         Kind::SevenZ
     } else if ends(".rar") || ends(".cbr") {
         Kind::Rar
@@ -58,6 +58,15 @@ pub fn kind(name: &str) -> Option<Kind> {
     } else {
         return None;
     })
+}
+
+/// Una bóveda: un 7z cifrado con AES-256 (también los nombres) con su propia extensión, para que
+/// se abra aquí con doble clic y se vea como carpeta protegida. Cualquier programa de 7z la abre
+/// con la contraseña, así que nada queda atado al explorador.
+pub const VAULT_EXT: &str = ".lvault";
+
+pub fn is_vault(path: &Path) -> bool {
+    path.file_name().is_some_and(|n| n.to_string_lossy().to_ascii_lowercase().ends_with(VAULT_EXT))
 }
 
 pub fn kind_of(path: &Path) -> Option<Kind> {
@@ -216,8 +225,33 @@ pub fn set_password(archive: &Path, password: &str) {
     PASSWORDS.lock().unwrap().get_or_insert_default().insert(archive.to_path_buf(), password.to_string());
 }
 
-fn password(archive: &Path) -> Option<String> {
+pub(crate) fn password(archive: &Path) -> Option<String> {
     PASSWORDS.lock().unwrap().as_ref()?.get(archive).cloned()
+}
+
+/// ¿Se conoce ya la contraseña (está abierto)?
+pub fn unlocked(archive: &Path) -> bool {
+    password(archive).is_some()
+}
+
+/// Lo que se sacó a la carpeta temporal de cada comprimido (para borrarlo al cerrar una bóveda).
+static MATERIALIZED: Mutex<Option<HashMap<PathBuf, HashSet<PathBuf>>>> = Mutex::new(None);
+
+/// Cierra un comprimido cifrado: olvida la contraseña y su índice, y borra lo que se sacó de él a
+/// la carpeta temporal (para verlo o abrirlo). Devuelve si estaba abierto.
+pub fn lock(archive: &Path) -> bool {
+    let was = PASSWORDS.lock().unwrap().as_mut().and_then(|m| m.remove(archive)).is_some();
+    CACHE.lock().unwrap().retain(|(k, _)| k.0 != archive);
+    let dirs = MATERIALIZED.lock().unwrap().as_mut().and_then(|m| m.remove(archive)).unwrap_or_default();
+    for d in dirs {
+        let _ = std::fs::remove_dir_all(d);
+    }
+    was
+}
+
+/// Las bóvedas abiertas ahora mismo.
+pub fn unlocked_vaults() -> Vec<PathBuf> {
+    PASSWORDS.lock().unwrap().as_ref().map(|m| m.keys().filter(|p| is_vault(p)).cloned().collect()).unwrap_or_default()
 }
 
 /// ¿Este error se arregla escribiendo la contraseña?
@@ -713,6 +747,7 @@ pub fn materialize(path: &Path, max_size: u64) -> Result<PathBuf, String> {
     let mut h = std::hash::DefaultHasher::new();
     std::hash::Hash::hash(&key, &mut h);
     let dir = temp_root().join(format!("{:016x}", std::hash::Hasher::finish(&h)));
+    MATERIALIZED.lock().unwrap().get_or_insert_default().entry(archive.clone()).or_default().insert(dir.clone());
     // Con las barras de Windows: con «/» el shell no da miniaturas ni vista previa.
     let out = dir.join(inner.replace('/', "\\"));
     if out.metadata().is_ok_and(|m| m.len() == node.size) {
@@ -839,12 +874,34 @@ pub fn compress_with(paths: &[PathBuf], dest: &Path, pack: &Pack, cancel: &Atomi
     r
 }
 
+/// Cómo se cifra un 7z con contraseña. Una bóveda se reescribe entera cada vez que se le mete o
+/// quita algo, así que comprime poco (rápido; fotos y vídeos no se comprimen de todos modos).
+pub(crate) fn seven_methods(password: &str, vault: bool) -> Vec<sevenz_rust2::EncoderConfiguration> {
+    use sevenz_rust2::encoder_options::{AesEncoderOptions, Lzma2Options};
+    use sevenz_rust2::{EncoderMethod, Password};
+    let aes = AesEncoderOptions::new(Password::new(password)).into();
+    if vault { vec![aes, Lzma2Options::from_level(1).into()] } else { vec![aes, EncoderMethod::LZMA2.into()] }
+}
+
+/// Crea una bóveda en `dest` con la contraseña, vacía o con copias de `paths` dentro.
+pub fn create_vault(dest: &Path, password: &str, paths: &[PathBuf], cancel: &AtomicBool) -> Result<(), String> {
+    if password.is_empty() {
+        return Err("La bóveda necesita una contraseña".into());
+    }
+    let r = compress_7z(paths, dest, Some(password), cancel);
+    if r.is_err() {
+        let _ = std::fs::remove_file(dest);
+    } else {
+        set_password(dest, password);
+    }
+    r
+}
+
 fn compress_7z(paths: &[PathBuf], dest: &Path, password: Option<&str>, cancel: &AtomicBool) -> Result<(), String> {
-    use sevenz_rust2::encoder_options::AesEncoderOptions;
-    use sevenz_rust2::{ArchiveEntry, ArchiveWriter, EncoderMethod, Password};
+    use sevenz_rust2::{ArchiveEntry, ArchiveWriter};
     let mut w = ArchiveWriter::new(BufWriter::new(File::create(dest).map_err(|e| e.to_string())?)).map_err(|e| e.to_string())?;
     if let Some(p) = password {
-        w.set_content_methods(vec![AesEncoderOptions::new(Password::new(p)).into(), EncoderMethod::LZMA2.into()]);
+        w.set_content_methods(seven_methods(p, is_vault(dest)));
         w.set_encrypt_header(true);
     }
     fn walk(w: &mut ArchiveWriter<BufWriter<File>>, p: &Path, base: &Path, cancel: &AtomicBool) -> Result<(), String> {

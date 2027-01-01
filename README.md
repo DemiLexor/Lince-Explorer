@@ -64,12 +64,14 @@
 > Windows SmartScreen may say "Windows protected your PC" the first time, because the app isn't code-signed yet: click
 > **More info**, then **Run anyway**.
 
-## What's new in 0.1.9
+## What's new in 0.1.12
 
-- **Windows 11 layout**: tabs at the very top, an **address bar** you can type in with your recent folders and folder suggestions, and a **command bar** with New, cut, copy, paste, rename, share, delete, Sort and View.
-- **Icon sizes like Windows** (small to extra large), and smooth zoom with <kbd>Ctrl</kbd> + mouse wheel.
-- **3D thumbnails** for glTF/GLB, FBX and 3MF, besides STL and OBJ.
-- **File-type badges**: every file keeps its Windows icon or thumbnail, with a small icon of its type in the corner.
+- **Organize**: one button in the command bar sorts the loose files of a folder into subfolders by type (pdf, html, jpg… or Images, Documents, Code…).
+- **Shelf**: collect files from several folders and drop them all together in another one.
+- **Automatic rules**: "whatever lands in Downloads, if it's a PDF, goes to Documents\PDF".
+- **Previous versions** of a file, from the copies Windows already keeps.
+- **Encrypted vaults**: a password-protected folder that opens like any other.
+- <kbd>Win</kbd>+<kbd>E</kbd> opens Lince again on recent Windows 11 builds.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Everything is one click away in the **Tools** menu (the wrench), each with a lin
 **Bulk rename** (<kbd>F2</kbd> with several files selected): find and replace, add before or after, number, with a preview of every new name.
 
 ![Bulk rename](docs/capturas/renombrar.png)
+
+### Tidy up and protect
+
+**Organize** (command bar, next to Sort and View): creates one folder per file type and moves the loose files into it, by extension (`pdf`, `html`, `jpg`…) or by kind (Images, Documents, Videos, Code, 3D models…). You see every folder before anything moves, files that are still downloading or open stay put, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> puts everything back.
+
+![Organize a folder by file type](docs/capturas/organizar.png)
+
+**Shelf** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, or drag files onto it): a tray for files from different folders. Then copy or move them all into the folder you are in, or drag them together into any app.
+
+![The shelf with files from several folders](docs/capturas/estante.png)
+
+**Automatic rules**: "whatever lands in Downloads, if it's a PDF, goes to Documents\PDF\\{year}". Each file is moved when it has finished downloading, while Lince is open or in the background; a rule can also copy instead of move, match part of the name, and be applied to what is already there. Every move can be undone.
+
+![Automatic rules](docs/capturas/reglas.png)
+
+**Encrypted vault** (New › Encrypted vault): a folder protected with a password that opens like any other, with previews, drag and drop and renaming inside. Closed, its contents and even its file names are encrypted (AES-256). It closes itself when Lince goes to the background, and files opened from it are wiped from the temporary folder. It is a standard 7z file, so 7-Zip can open it with the password too.
+
+![Inside an open vault](docs/capturas/boveda.png)
+
+**Previous versions** of a file (right click › Previous versions): the copies Windows already keeps, from File History and volume snapshots. Open one, save it next to the file, or restore it (the current one goes to the Recycle Bin). If Windows isn't keeping copies, it explains how to turn File History on.
+
+![Previous versions of a file](docs/capturas/versiones.png)
 
 ### Every command and shortcut
 

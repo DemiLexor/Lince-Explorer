@@ -64,12 +64,14 @@
 > Uygulama henüz kod imzalı olmadığı için Windows SmartScreen ilk seferde "Windows bilgisayarınızı korudu" diyebilir:
 > **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın.
 
-## 0.1.9'daki yenilikler
+## 0.1.12'deki yenilikler
 
-- **Windows 11 düzeni**: en üstte sekmeler; son klasörleriniz ve klasör önerileriyle içine yazabileceğiniz bir **adres çubuğu**; Yeni, kes, kopyala, yapıştır, yeniden adlandır, paylaş, sil, Sırala ve Görünüm içeren bir **komut çubuğu**.
-- **Windows'taki gibi simge boyutları** (küçükten çok büyüğe) ve <kbd>Ctrl</kbd> + fare tekerleğiyle akıcı yakınlaştırma.
-- STL ve OBJ'nin yanı sıra glTF/GLB, FBX ve 3MF için **3B küçük resimler**.
-- **Dosya türü rozetleri**: her dosya Windows simgesini veya küçük resmini korur, köşesinde de türünü gösteren küçük bir simge bulunur.
+- **Düzenle**: komut çubuğundaki tek bir düğme, bir klasördeki dağınık dosyaları türe göre alt klasörlere ayırır (pdf, html, jpg… ya da Resimler, Belgeler, Kod…).
+- **Raf**: birkaç klasörden dosya toplayın ve hepsini birlikte başka bir klasöre bırakın.
+- **Otomatik kurallar**: "İndirilenler'e ne gelirse, PDF ise Belgeler\PDF klasörüne gider".
+- Windows'un zaten tuttuğu kopyalardan bir dosyanın **önceki sürümleri**.
+- **Şifreli kasalar**: diğer klasörler gibi açılan, parolayla korunan bir klasör.
+- <kbd>Win</kbd>+<kbd>E</kbd>, yeni Windows 11 derlemelerinde yeniden Lince'i açıyor.
 
 Tam liste [CHANGELOG.md](../../CHANGELOG.md) dosyasında.
 
@@ -194,6 +196,28 @@ Herhangi bir dosya veya klasör için **renkli etiketler**; bir etikete sahip t�
 **Toplu yeniden adlandırma** (birkaç dosya seçiliyken <kbd>F2</kbd>): bul ve değiştir, başa veya sona ekle, numaralandır; her yeni adın önizlemesiyle.
 
 ![Toplu yeniden adlandırma](../capturas/renombrar.png)
+
+### Düzenleme ve koruma
+
+**Düzenle** (komut çubuğunda, Sırala ve Görünüm'ün yanında): her dosya türü için bir klasör oluşturur ve dağınık dosyaları içine taşır; uzantıya göre (`pdf`, `html`, `jpg`…) ya da türe göre (Resimler, Belgeler, Videolar, Kod, 3B modeller…). Herhangi bir şey taşınmadan önce her klasörü görürsünüz; hâlâ inmekte olan ya da açık olan dosyalar yerinde kalır ve <kbd>Ctrl</kbd>+<kbd>Z</kbd> her şeyi geri koyar.
+
+![Bir klasörü dosya türüne göre düzenleme](../capturas/organizar.png)
+
+**Raf** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> ya da dosyaları üzerine sürükleyin): farklı klasörlerden dosyalar için bir tepsi. Sonra hepsini bulunduğunuz klasöre kopyalayın veya taşıyın ya da hepsini birlikte herhangi bir uygulamaya sürükleyin.
+
+![Birkaç klasörden dosyalar içeren raf](../capturas/estante.png)
+
+**Otomatik kurallar**: "İndirilenler'e ne gelirse, PDF ise Belgeler\PDF\\{año} klasörüne gider". Her dosya, inmesi bittiğinde taşınır; Lince açıkken de arka plandayken de. Bir kural taşımak yerine kopyalayabilir, adın bir kısmıyla eşleşebilir ve zaten orada olanlara da uygulanabilir. Her taşıma geri alınabilir.
+
+![Otomatik kurallar](../capturas/reglas.png)
+
+**Şifreli kasa** (Yeni › Şifreli kasa): diğer klasörler gibi açılan, parolayla korunan bir klasör; içinde önizleme, sürükle-bırak ve yeniden adlandırma çalışır. Kapalıyken içeriği, hatta dosya adları bile şifrelidir (AES-256). Lince arka plana geçtiğinde kendiliğinden kapanır ve içinden açılan dosyalar geçici klasörden silinir. Standart bir 7z dosyasıdır, bu yüzden 7-Zip de onu parolayla açabilir.
+
+![Açık bir kasanın içi](../capturas/boveda.png)
+
+Bir dosyanın **önceki sürümleri** (sağ tık › Önceki sürümler): Windows'un Dosya Geçmişi ve birim anlık görüntülerinden zaten tuttuğu kopyalar. Birini açın, dosyanın yanına kaydedin ya da geri yükleyin (geçerli sürüm Geri Dönüşüm Kutusu'na gider). Windows kopya tutmuyorsa, Dosya Geçmişi'nin nasıl açılacağını anlatır.
+
+![Bir dosyanın önceki sürümleri](../capturas/versiones.png)
 
 ### Her komut ve kısayol
 

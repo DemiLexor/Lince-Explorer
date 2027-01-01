@@ -109,6 +109,8 @@ pub struct Settings {
     pub background: bool,
     /// Atajos cambiados por el usuario (orden → combinaciones); lo que no está, por defecto.
     pub shortcuts: HashMap<String, Vec<String>>,
+    /// Reglas automáticas (ordenar lo que llega a una carpeta).
+    pub rules: Vec<crate::rules::Rule>,
 }
 
 impl Default for Settings {
@@ -142,6 +144,7 @@ impl Default for Settings {
             servers: Vec::new(),
             background: true,
             shortcuts: HashMap::new(),
+            rules: Vec::new(),
         }
     }
 }

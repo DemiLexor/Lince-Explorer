@@ -267,3 +267,30 @@ pub fn drag_out(paths: &[PathBuf]) -> bool {
         r == DRAGDROP_S_DROP && effect.0 != 0
     }
 }
+
+/// Como [`drag_out`], pero con archivos de carpetas distintas (el estante): el shell arma los
+/// datos del arrastre a partir de la lista completa de rutas.
+pub fn drag_out_any(paths: &[PathBuf]) -> bool {
+    use windows::Win32::UI::Shell::{BHID_DataObject, IShellItemArray, SHCreateShellItemArrayFromIDLists};
+    unsafe {
+        let _ = OleInitialize(None);
+        let mut pidls = Pidls(Vec::new());
+        for p in paths {
+            let w = wide(p);
+            let mut pidl = std::ptr::null_mut();
+            if SHParseDisplayName(PCWSTR(w.as_ptr()), None, &mut pidl, 0, None).is_ok() {
+                pidls.0.push(pidl);
+            }
+        }
+        if pidls.0.is_empty() {
+            return false;
+        }
+        let list: Vec<*const ITEMIDLIST> = pidls.0.iter().map(|&p| p as *const _).collect();
+        let Ok(items): Result<IShellItemArray, _> = SHCreateShellItemArrayFromIDLists(&list) else { return false };
+        let Ok(data) = items.BindToHandler::<_, IDataObject>(None, &BHID_DataObject) else { return false };
+        let source: IDropSource = DropSource.into();
+        let mut effect = DROPEFFECT(0);
+        let r = DoDragDrop(&data, &source, DROPEFFECT_COPY | DROPEFFECT_MOVE | DROPEFFECT_LINK, &mut effect);
+        r == DRAGDROP_S_DROP && effect.0 != 0
+    }
+}

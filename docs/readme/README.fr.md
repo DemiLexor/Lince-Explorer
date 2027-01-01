@@ -64,12 +64,14 @@
 > La première fois, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur », car l'application n'est pas encore signée : cliquez sur
 > **Informations complémentaires**, puis sur **Exécuter quand même**.
 
-## Nouveautés de la 0.1.9
+## Nouveautés de la 0.1.12
 
-- **Disposition Windows 11** : les onglets tout en haut, une **barre d'adresse** dans laquelle vous pouvez taper, avec vos dossiers récents et des suggestions de dossiers, et une **barre de commandes** avec Nouveau, couper, copier, coller, renommer, partager, supprimer, Trier et Affichage.
-- **Tailles d'icônes comme dans Windows** (de petites à très grandes), et un zoom fluide avec <kbd>Ctrl</kbd> + molette de la souris.
-- **Miniatures 3D** pour glTF/GLB, FBX et 3MF, en plus de STL et OBJ.
-- **Badges de type de fichier** : chaque fichier garde son icône ou sa miniature Windows, avec une petite icône de son type dans le coin.
+- **Organiser** : un bouton de la barre de commandes range les fichiers en vrac d'un dossier dans des sous-dossiers par type (pdf, html, jpg… ou Images, Documents, Code…).
+- **Étagère** : rassemblez des fichiers de plusieurs dossiers et déposez-les tous ensemble dans un autre.
+- **Règles automatiques** : « tout ce qui arrive dans Téléchargements, si c'est un PDF, va dans Documents\PDF ».
+- **Versions précédentes** d'un fichier, à partir des copies que Windows conserve déjà.
+- **Coffres chiffrés** : un dossier protégé par mot de passe qui s'ouvre comme n'importe quel autre.
+- <kbd>Win</kbd>+<kbd>E</kbd> ouvre de nouveau Lince sur les versions récentes de Windows 11.
 
 La liste complète se trouve dans [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Tout est à un clic dans le menu **Outils** (la clé à molette), chacun avec un
 **Renommage par lot** (<kbd>F2</kbd> avec plusieurs fichiers sélectionnés) : rechercher et remplacer, ajouter avant ou après, numéroter, avec un aperçu de chaque nouveau nom.
 
 ![Renommage par lot](../capturas/renombrar.png)
+
+### Ranger et protéger
+
+**Organiser** (barre de commandes, à côté de Trier et Affichage) : crée un dossier par type de fichier et y déplace les fichiers en vrac, par extension (`pdf`, `html`, `jpg`…) ou par catégorie (Images, Documents, Vidéos, Code, Modèles 3D…). Vous voyez chaque dossier avant que quoi que ce soit ne bouge, les fichiers encore en téléchargement ou ouverts restent à leur place, et <kbd>Ctrl</kbd>+<kbd>Z</kbd> remet tout comme avant.
+
+![Organiser un dossier par type de fichier](../capturas/organizar.png)
+
+**Étagère** (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>E</kbd>, ou faites-y glisser des fichiers) : un plateau pour des fichiers venant de dossiers différents. Ensuite, copiez-les ou déplacez-les tous dans le dossier où vous êtes, ou faites-les glisser ensemble vers n'importe quelle appli.
+
+![L'étagère avec des fichiers de plusieurs dossiers](../capturas/estante.png)
+
+**Règles automatiques** : « tout ce qui arrive dans Téléchargements, si c'est un PDF, va dans Documents\PDF\\{año} ». Chaque fichier est déplacé une fois son téléchargement terminé, que Lince soit ouvert ou en arrière-plan ; une règle peut aussi copier au lieu de déplacer, porter sur une partie du nom et s'appliquer à ce qui est déjà là. Chaque déplacement peut être annulé.
+
+![Règles automatiques](../capturas/reglas.png)
+
+**Coffre chiffré** (Nouveau › Coffre chiffré) : un dossier protégé par mot de passe qui s'ouvre comme n'importe quel autre, avec aperçus, glisser-déposer et renommage à l'intérieur. Fermé, son contenu et même ses noms de fichiers sont chiffrés (AES-256). Il se ferme tout seul quand Lince passe en arrière-plan, et les fichiers ouverts depuis le coffre sont effacés du dossier temporaire. C'est un fichier 7z standard, donc 7-Zip peut aussi l'ouvrir avec le mot de passe.
+
+![L'intérieur d'un coffre ouvert](../capturas/boveda.png)
+
+**Versions précédentes** d'un fichier (clic droit › Versions précédentes) : les copies que Windows conserve déjà, issues de l'Historique des fichiers et des clichés instantanés de volume. Ouvrez-en une, enregistrez-la à côté du fichier ou restaurez-la (la version actuelle part à la Corbeille). Si Windows ne conserve pas de copies, l'appli explique comment activer l'Historique des fichiers.
+
+![Versions précédentes d'un fichier](../capturas/versiones.png)
 
 ### Toutes les commandes et tous les raccourcis
 

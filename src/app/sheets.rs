@@ -151,8 +151,14 @@ impl ExplorerApp {
                     ui.label(RichText::new("\u{E72E}").font(super::ui::glyph_font(26.0)).color(pal.text2));
                     ui.vertical(|ui| {
                         let name = p.archive.file_name().unwrap_or_default().to_string_lossy().into_owned();
-                        ui.label(RichText::new(format!("«{name}» está protegido")).font(semibold(13.5)).color(pal.text));
-                        ui.label(RichText::new("Escribe la contraseña para abrirlo. Solo se recuerda mientras el explorador esté abierto.").font(body(11.5)).color(pal.text2));
+                        if archive::is_vault(&p.archive) {
+                            let name = p.archive.file_stem().unwrap_or_default().to_string_lossy();
+                            ui.label(RichText::new(format!("Bóveda «{name}»")).font(semibold(13.5)).color(pal.text));
+                            ui.label(RichText::new("Escribe la contraseña para abrirla. Se cierra sola al esconder el explorador, o con «Cerrar bóveda».").font(body(11.5)).color(pal.text2));
+                        } else {
+                            ui.label(RichText::new(format!("«{name}» está protegido")).font(semibold(13.5)).color(pal.text));
+                            ui.label(RichText::new("Escribe la contraseña para abrirlo. Solo se recuerda mientras el explorador esté abierto.").font(body(11.5)).color(pal.text2));
+                        }
                     });
                 });
                 ui.add_space(10.0);

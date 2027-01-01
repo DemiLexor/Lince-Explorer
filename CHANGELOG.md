@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.12 (2026-12-31)
+
+- **Organize** (command bar, next to Sort and View): sorts the loose files of a folder into subfolders by extension
+  (`pdf`, `html`, `jpg`…) or by kind (Images, Documents, Videos, Code, 3D models…). Shows every folder first, skips files
+  that are still downloading or open, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.
+- **Shelf** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, or drop files on it): collect files from several folders, then
+  copy or move them all into the current folder, or drag them together into any app. It is kept between sessions.
+- **Automatic rules**: watch a folder and move (or copy) new files by type and name to another folder, with `{año}`/`{year}`,
+  `{mes}`/`{month}` and `{ext}` in the destination. Files are handled once they finish downloading; every move can be
+  undone, and rules can also be applied to what is already there.
+- **Previous versions** of a file from File History and volume snapshots: open, save a copy next to it, or restore (the
+  current file goes to the Recycle Bin).
+- **Encrypted vaults** (`.lvault`, a 7z with AES-256 and encrypted names): open like a folder with the password, edit
+  inside, and lock again (automatically when Lince goes to the background). Files opened from a vault are removed from the
+  temporary folder when it locks.
+- Password-protected 7z archives can now be changed from inside (add, remove, rename) keeping their password.
+
 ## 0.1.11 (2026-12-31)
 
 - Fixed: *Win+E opens this explorer* did nothing on recent Windows 11 builds, which no longer read the registry key for

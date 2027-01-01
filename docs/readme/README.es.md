@@ -64,12 +64,14 @@
 > Es posible que Windows SmartScreen muestre "Windows protegió tu PC" la primera vez, porque la aplicación aún no tiene firma de código: haz clic en
 > **Más información** y luego en **Ejecutar de todas formas**.
 
-## Novedades de la 0.1.9
+## Novedades de la 0.1.12
 
-- **Diseño de Windows 11**: pestañas arriba del todo, una **barra de direcciones** en la que puedes escribir, con tus carpetas recientes y sugerencias de carpetas, y una **barra de comandos** con Nuevo, cortar, copiar, pegar, renombrar, compartir, eliminar, Ordenar y Vista.
-- **Tamaños de icono como en Windows** (de pequeños a extragrandes) y zoom suave con <kbd>Ctrl</kbd> + rueda del ratón.
-- **Miniaturas 3D** para glTF/GLB, FBX y 3MF, además de STL y OBJ.
-- **Distintivos de tipo de archivo**: cada archivo conserva su icono o miniatura de Windows, con un pequeño icono de su tipo en la esquina.
+- **Organizar**: un botón en la barra de comandos reparte los archivos sueltos de una carpeta en subcarpetas por tipo (pdf, html, jpg… o Imágenes, Documentos, Código…).
+- **Estante**: junta archivos de varias carpetas y suéltalos todos juntos en otra.
+- **Reglas automáticas**: «lo que llegue a Descargas, si es PDF, a Documentos\PDF».
+- **Versiones anteriores** de un archivo, de las copias que Windows ya guarda.
+- **Bóvedas cifradas**: una carpeta con contraseña que se abre como cualquier otra.
+- <kbd>Win</kbd>+<kbd>E</kbd> vuelve a abrir Lince en las versiones recientes de Windows 11.
 
 La lista completa está en [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Todas están a un clic en el menú **Herramientas** (la llave inglesa), cada una
 **Renombrado masivo** (<kbd>F2</kbd> con varios archivos seleccionados): buscar y reemplazar, añadir delante o detrás, numerar, con una vista previa de cada nombre nuevo.
 
 ![Renombrado masivo](../capturas/renombrar.png)
+
+### Ordenar y proteger
+
+**Organizar** (barra de comandos, junto a Ordenar y Vista): crea una carpeta por tipo de archivo y mete en ella los archivos sueltos, por extensión (`pdf`, `html`, `jpg`…) o por tipo (Imágenes, Documentos, Vídeos, Código, Modelos 3D…). Ves todas las carpetas antes de que se mueva nada, lo que aún se está descargando o está abierto se queda donde está, y <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo devuelve todo.
+
+![Organizar una carpeta por tipo de archivo](../capturas/organizar.png)
+
+**Estante** (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>E</kbd>, o arrastra archivos encima): una bandeja para archivos de carpetas distintas. Luego los copias o mueves todos a la carpeta en la que estás, o los arrastras juntos a cualquier programa.
+
+![El estante con archivos de varias carpetas](../capturas/estante.png)
+
+**Reglas automáticas**: «lo que llegue a Descargas, si es PDF, a Documentos\PDF\\{año}». Cada archivo se mueve cuando termina de descargarse, mientras Lince está abierto o en segundo plano; una regla también puede copiar en vez de mover, fijarse en parte del nombre y aplicarse a lo que ya hay. Cada movimiento se puede deshacer.
+
+![Reglas automáticas](../capturas/reglas.png)
+
+**Bóveda cifrada** (Nuevo › Bóveda cifrada): una carpeta protegida con contraseña que se abre como cualquier otra, con vista previa, arrastrar y soltar y cambiar nombres dentro. Cerrada, su contenido y hasta los nombres de los archivos están cifrados (AES-256). Se cierra sola cuando Lince pasa a segundo plano, y lo que se abrió desde ella se borra de la carpeta temporal. Es un archivo 7z normal, así que 7-Zip también la abre con la contraseña.
+
+![Dentro de una bóveda abierta](../capturas/boveda.png)
+
+**Versiones anteriores** de un archivo (clic derecho › Versiones anteriores): las copias que Windows ya guarda, del Historial de archivos y de las instantáneas de volumen. Abre una, guárdala junto al archivo o restáurala (la actual va a la Papelera). Si Windows no está guardando copias, te explica cómo activar el Historial de archivos.
+
+![Versiones anteriores de un archivo](../capturas/versiones.png)
 
 ### Todos los comandos y atajos
 

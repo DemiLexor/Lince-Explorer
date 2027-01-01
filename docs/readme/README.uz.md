@@ -64,12 +64,14 @@
 > Ilova hali kod imzosiga ega boʻlmagani uchun Windows SmartScreen birinchi marta “Windows kompyuteringizni himoya qildi” deyishi mumkin:
 > **Batafsil**, soʻng **Baribir ishga tushirish** tugmasini bosing.
 
-## 0.1.9 versiyasida nima yangi
+## 0.1.12 versiyasida nima yangi
 
-- **Windows 11 tartibi**: varaqlar eng tepada, yoza oladigan **manzil satri** — soʻnggi papkalaringiz va papka takliflari bilan, hamda Yangi, kesish, nusxalash, qoʻyish, qayta nomlash, ulashish, oʻchirish, Saralash va Koʻrinish tugmalari bor **buyruqlar paneli**.
-- **Windows’dagidek belgi oʻlchamlari** (kichikdan juda kattagacha) va <kbd>Ctrl</kbd> + sichqoncha gʻildiragi bilan silliq masshtablash.
-- STL va OBJ dan tashqari glTF/GLB, FBX va 3MF uchun ham **3D eskizlar**.
-- **Fayl turi nishonlari**: har bir fayl oʻzining Windows belgisi yoki eskizini saqlaydi, burchagida esa turini bildiruvchi kichik belgi boʻladi.
+- **Tartiblash**: buyruqlar panelidagi bitta tugma papkadagi tarqoq fayllarni turiga qarab ichki papkalarga ajratadi (pdf, html, jpg… yoki Rasmlar, Hujjatlar, Kod…).
+- **Javon**: bir nechta papkadan fayllarni yigʻing va hammasini birga boshqa papkaga tashlang.
+- **Avtomatik qoidalar**: "Yuklanmalar papkasiga nima tushsa, PDF boʻlsa, Hujjatlar\PDF ga ketadi".
+- Faylning **oldingi versiyalari** — Windows allaqachon saqlab qoʻyadigan nusxalardan.
+- **Shifrlangan seyflar**: parol bilan himoyalangan, boshqa papkalar kabi ochiladigan papka.
+- <kbd>Win</kbd>+<kbd>E</kbd> yangi Windows 11 yigʻmalarida yana Lince’ni ochadi.
 
 Toʻliq roʻyxat [CHANGELOG.md](../../CHANGELOG.md) faylida.
 
@@ -194,6 +196,28 @@ Istalgan fayl yoki papka uchun **rangli teglar**, teg qoʻyilgan barcha fayllarn
 **Ommaviy qayta nomlash** (bir nechta fayl tanlanganda <kbd>F2</kbd>): topish va almashtirish, oldiga yoki ortiga qoʻshish, raqamlash — har bir yangi nomni oldindan koʻrish bilan.
 
 ![Ommaviy qayta nomlash](../capturas/renombrar.png)
+
+### Tartiblash va himoya
+
+**Tartiblash** (buyruqlar panelida, Saralash va Koʻrinish yonida): har bir fayl turi uchun bitta papka yaratadi va tarqoq fayllarni unga koʻchiradi — kengaytma boʻyicha (`pdf`, `html`, `jpg`…) yoki tur boʻyicha (Rasmlar, Hujjatlar, Videolar, Kod, 3D modellar…). Hech narsa koʻchirilishidan oldin har bir papkani koʻrasiz, hali yuklanayotgan yoki ochiq fayllar joyida qoladi, <kbd>Ctrl</kbd>+<kbd>Z</kbd> esa hammasini joyiga qaytaradi.
+
+![Papkani fayl turi boʻyicha tartiblash](../capturas/organizar.png)
+
+**Javon** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> yoki fayllarni ustiga torting): turli papkalardagi fayllar uchun patnis. Soʻng hammasini turgan papkangizga nusxalang yoki koʻchiring yoxud ularni birga istalgan ilovaga torting.
+
+![Bir nechta papkadan fayllar solingan javon](../capturas/estante.png)
+
+**Avtomatik qoidalar**: "Yuklanmalar papkasiga nima tushsa, PDF boʻlsa, Hujjatlar\PDF\\{año} ga ketadi". Har bir fayl yuklab olinishi tugagach koʻchiriladi — Lince ochiq boʻlganda ham, fonda ishlaganda ham; qoida koʻchirish oʻrniga nusxalashi, nomning bir qismiga mos kelishi va papkada allaqachon bor narsalarga ham qoʻllanishi mumkin. Har bir koʻchirishni bekor qilish mumkin.
+
+![Avtomatik qoidalar](../capturas/reglas.png)
+
+**Shifrlangan seyf** (Yangi › Shifrlangan seyf): parol bilan himoyalangan, boshqa papkalar kabi ochiladigan papka; ichida oldindan koʻrish, sudrab tashlash va qayta nomlash ishlaydi. Yopiq holatda uning tarkibi va hatto fayl nomlari ham shifrlangan boʻladi (AES-256). Lince fonga oʻtganda seyf oʻzi yopiladi, undan ochilgan fayllar esa vaqtinchalik papkadan oʻchirib tashlanadi. Bu standart 7z fayli, shuning uchun uni 7-Zip ham parol bilan ocha oladi.
+
+![Ochiq seyf ichida](../capturas/boveda.png)
+
+Faylning **oldingi versiyalari** (oʻng tugma › Oldingi versiyalar): Windows Fayllar tarixi va tom suratlaridan allaqachon saqlab qoʻyadigan nusxalar. Birini oching, fayl yoniga saqlang yoki tiklang (joriysi Savatga ketadi). Agar Windows nusxa saqlamayotgan boʻlsa, Fayllar tarixini qanday yoqishni tushuntiradi.
+
+![Faylning oldingi versiyalari](../capturas/versiones.png)
 
 ### Barcha buyruqlar va yorliqlar
 

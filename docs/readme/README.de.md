@@ -64,12 +64,14 @@
 > Beim ersten Start meldet Windows SmartScreen eventuell „Der Computer wurde durch Windows geschützt“, weil die App noch nicht signiert ist: Klicke auf
 > **Weitere Informationen** und dann auf **Trotzdem ausführen**.
 
-## Neu in 0.1.9
+## Neu in 0.1.12
 
-- **Windows-11-Layout**: Tabs ganz oben, eine **Adressleiste**, in die du tippen kannst, mit deinen zuletzt besuchten Ordnern und Ordnervorschlägen, und eine **Befehlsleiste** mit Neu, Ausschneiden, Kopieren, Einfügen, Umbenennen, Teilen, Löschen, Sortieren und Ansicht.
-- **Symbolgrößen wie in Windows** (von klein bis extra groß) und stufenloser Zoom mit <kbd>Strg</kbd> + Mausrad.
-- **3D-Miniaturen** für glTF/GLB, FBX und 3MF, zusätzlich zu STL und OBJ.
-- **Dateityp-Abzeichen**: Jede Datei behält ihr Windows-Symbol oder ihre Miniatur, mit einem kleinen Symbol ihres Typs in der Ecke.
+- **Organisieren**: Ein Knopf in der Befehlsleiste sortiert die losen Dateien eines Ordners nach Typ in Unterordner (pdf, html, jpg… oder Bilder, Dokumente, Code…).
+- **Ablage**: Sammle Dateien aus mehreren Ordnern und lege sie alle zusammen in einem anderen ab.
+- **Automatische Regeln**: „Was in Downloads landet, kommt nach Dokumente\PDF, wenn es ein PDF ist“.
+- **Vorgängerversionen** einer Datei, aus den Kopien, die Windows ohnehin aufbewahrt.
+- **Verschlüsselte Tresore**: ein passwortgeschützter Ordner, der sich wie jeder andere öffnen lässt.
+- <kbd>Win</kbd>+<kbd>E</kbd> öffnet Lince wieder auf aktuellen Builds von Windows 11.
 
 Die vollständige Liste steht in [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Alles ist mit einem Klick im Menü **Werkzeuge** (der Schraubenschlüssel) errei
 **Massenumbenennung** (<kbd>F2</kbd> bei mehreren ausgewählten Dateien): Suchen und Ersetzen, vorn oder hinten anfügen, nummerieren, mit einer Vorschau jedes neuen Namens.
 
 ![Massenumbenennung](../capturas/renombrar.png)
+
+### Aufräumen und schützen
+
+**Organisieren** (Befehlsleiste, neben Sortieren und Ansicht): legt für jeden Dateityp einen Ordner an und verschiebt die losen Dateien hinein, nach Erweiterung (`pdf`, `html`, `jpg`…) oder nach Art (Bilder, Dokumente, Videos, Code, 3D-Modelle…). Du siehst jeden Ordner, bevor irgendetwas verschoben wird, Dateien, die noch heruntergeladen werden oder geöffnet sind, bleiben, wo sie sind, und <kbd>Strg</kbd>+<kbd>Z</kbd> stellt alles wieder her.
+
+![Einen Ordner nach Dateityp organisieren](../capturas/organizar.png)
+
+**Ablage** (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>E</kbd>, oder Dateien daraufziehen): eine Sammelstelle für Dateien aus verschiedenen Ordnern. Danach kopierst oder verschiebst du sie alle in den Ordner, in dem du gerade bist, oder ziehst sie gemeinsam in eine beliebige App.
+
+![Die Ablage mit Dateien aus mehreren Ordnern](../capturas/estante.png)
+
+**Automatische Regeln**: „Was in Downloads landet, kommt nach Dokumente\PDF\\{año}, wenn es ein PDF ist“. Jede Datei wird verschoben, sobald sie fertig heruntergeladen ist, während Lince geöffnet ist oder im Hintergrund läuft; eine Regel kann auch kopieren statt verschieben, auf einen Teil des Namens reagieren und auf bereits Vorhandenes angewendet werden. Jede Verschiebung lässt sich rückgängig machen.
+
+![Automatische Regeln](../capturas/reglas.png)
+
+**Verschlüsselter Tresor** (Neu › Verschlüsselter Tresor): ein passwortgeschützter Ordner, der sich wie jeder andere öffnen lässt, mit Vorschauen, Drag & Drop und Umbenennen darin. Geschlossen sind sein Inhalt und sogar die Dateinamen verschlüsselt (AES-256). Er schließt sich selbst, wenn Lince in den Hintergrund geht, und daraus geöffnete Dateien werden aus dem temporären Ordner gelöscht. Es ist eine gewöhnliche 7z-Datei, also kann auch 7-Zip sie mit dem Passwort öffnen.
+
+![In einem geöffneten Tresor](../capturas/boveda.png)
+
+**Vorgängerversionen** einer Datei (Rechtsklick › Vorgängerversionen): die Kopien, die Windows ohnehin aufbewahrt, aus dem Dateiversionsverlauf und den Volumeschattenkopien. Öffne eine, speichere sie neben der Datei oder stelle sie wieder her (die aktuelle wandert in den Papierkorb). Wenn Windows keine Kopien aufbewahrt, wird erklärt, wie du den Dateiversionsverlauf einschaltest.
+
+![Vorgängerversionen einer Datei](../capturas/versiones.png)
 
 ### Alle Befehle und Tastenkürzel
 

@@ -64,12 +64,14 @@
 > Windows SmartScreen kan de eerste keer "Uw pc is beveiligd door Windows" melden, omdat de app nog niet ondertekend is: klik op
 > **Meer informatie** en daarna op **Toch uitvoeren**.
 
-## Nieuw in 0.1.9
+## Nieuw in 0.1.12
 
-- **Windows 11-indeling**: tabbladen helemaal bovenaan, een **adresbalk** waarin je kunt typen, met je recente mappen en mapsuggesties, en een **opdrachtbalk** met Nieuw, knippen, kopiëren, plakken, naam wijzigen, delen, verwijderen, Sorteren en Weergave.
-- **Pictogramgroottes zoals in Windows** (van klein tot extra groot), en vloeiend zoomen met <kbd>Ctrl</kbd> + muiswiel.
-- **3D-miniaturen** voor glTF/GLB, FBX en 3MF, naast STL en OBJ.
-- **Bestandstype-badges**: elk bestand houdt zijn Windows-pictogram of miniatuur, met een klein pictogram van het type in de hoek.
+- **Ordenen**: één knop in de opdrachtbalk sorteert de losse bestanden van een map in submappen per type (pdf, html, jpg… of Afbeeldingen, Documenten, Code…).
+- **Plank**: verzamel bestanden uit verschillende mappen en zet ze allemaal tegelijk neer in een andere.
+- **Automatische regels**: "alles wat in Downloads binnenkomt en een PDF is, gaat naar Documenten\PDF".
+- **Vorige versies** van een bestand, uit de kopieën die Windows al bewaart.
+- **Versleutelde kluizen**: een map met een wachtwoord die opengaat als elke andere.
+- <kbd>Win</kbd>+<kbd>E</kbd> opent weer Lince in recente builds van Windows 11.
 
 De volledige lijst staat in [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Alles zit op één klik afstand in het menu **Hulpmiddelen** (de moersleutel), e
 **Batchgewijs hernoemen** (<kbd>F2</kbd> met meerdere bestanden geselecteerd): zoeken en vervangen, iets ervoor of erachter toevoegen, nummeren, met een voorbeeld van elke nieuwe naam.
 
 ![Batchgewijs hernoemen](../capturas/renombrar.png)
+
+### Opruimen en beveiligen
+
+**Ordenen** (opdrachtbalk, naast Sorteren en Weergave): maakt één map per bestandstype en verplaatst de losse bestanden erin, op extensie (`pdf`, `html`, `jpg`…) of op soort (Afbeeldingen, Documenten, Video's, Code, 3D-modellen…). Je ziet elke map voordat er iets wordt verplaatst, bestanden die nog downloaden of geopend zijn blijven staan, en <kbd>Ctrl</kbd>+<kbd>Z</kbd> zet alles terug.
+
+![Een map ordenen op bestandstype](../capturas/organizar.png)
+
+**Plank** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, of sleep er bestanden op): een bakje voor bestanden uit verschillende mappen. Kopieer of verplaats ze daarna allemaal naar de map waarin je bent, of sleep ze samen naar elke app.
+
+![De plank met bestanden uit verschillende mappen](../capturas/estante.png)
+
+**Automatische regels**: "alles wat in Downloads binnenkomt en een PDF is, gaat naar Documenten\PDF\\{año}". Elk bestand wordt verplaatst zodra het klaar is met downloaden, terwijl Lince open is of op de achtergrond; een regel kan ook kopiëren in plaats van verplaatsen, op een deel van de naam letten en worden toegepast op wat er al staat. Elke verplaatsing kan ongedaan worden gemaakt.
+
+![Automatische regels](../capturas/reglas.png)
+
+**Versleutelde kluis** (Nieuw › Versleutelde kluis): een map beveiligd met een wachtwoord die opengaat als elke andere, met voorbeelden, slepen en neerzetten en naam wijzigen binnenin. Gesloten zijn de inhoud en zelfs de bestandsnamen versleuteld (AES-256). De kluis sluit zichzelf wanneer Lince naar de achtergrond gaat, en bestanden die eruit geopend zijn worden uit de tijdelijke map gewist. Het is een standaard 7z-bestand, dus 7-Zip kan het met het wachtwoord ook openen.
+
+![In een geopende kluis](../capturas/boveda.png)
+
+**Vorige versies** van een bestand (rechtsklik › Vorige versies): de kopieën die Windows al bewaart, uit Bestandsgeschiedenis en volumeschaduwkopieën. Open er een, sla hem naast het bestand op of zet hem terug (de huidige gaat naar de Prullenbak). Als Windows geen kopieën bewaart, legt Lince uit hoe je Bestandsgeschiedenis aanzet.
+
+![Vorige versies van een bestand](../capturas/versiones.png)
 
 ### Alle opdrachten en sneltoetsen
 

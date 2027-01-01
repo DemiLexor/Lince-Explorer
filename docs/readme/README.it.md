@@ -64,12 +64,14 @@
 > La prima volta Windows SmartScreen potrebbe mostrare "PC protetto da Windows", perché l'app non ha ancora una firma digitale: fai clic su
 > **Ulteriori informazioni** e poi su **Esegui comunque**.
 
-## Novità della 0.1.9
+## Novità della 0.1.12
 
-- **Layout di Windows 11**: schede in cima, una **barra degli indirizzi** in cui puoi scrivere, con le cartelle recenti e i suggerimenti di cartelle, e una **barra dei comandi** con Nuovo, taglia, copia, incolla, rinomina, condividi, elimina, Ordina e Visualizza.
-- **Dimensioni delle icone come in Windows** (da piccole a molto grandi) e zoom fluido con <kbd>Ctrl</kbd> + rotellina del mouse.
-- **Miniature 3D** per glTF/GLB, FBX e 3MF, oltre a STL e OBJ.
-- **Badge del tipo di file**: ogni file mantiene la sua icona o miniatura di Windows, con una piccola icona del suo tipo nell'angolo.
+- **Organizza**: un pulsante nella barra dei comandi sistema i file sparsi di una cartella in sottocartelle per tipo (pdf, html, jpg… oppure Immagini, Documenti, Codice…).
+- **Scaffale**: raccogli file da più cartelle e rilasciali tutti insieme in un'altra.
+- **Regole automatiche**: "tutto ciò che arriva in Download, se è un PDF, va in Documenti\PDF".
+- **Versioni precedenti** di un file, dalle copie che Windows conserva già.
+- **Casseforti cifrate**: una cartella protetta da password che si apre come qualsiasi altra.
+- <kbd>Win</kbd>+<kbd>E</kbd> torna ad aprire Lince nelle build recenti di Windows 11.
 
 L'elenco completo è in [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Tutto è a portata di clic nel menu **Strumenti** (la chiave inglese), ognuno co
 **Rinomina multipla** (<kbd>F2</kbd> con più file selezionati): trova e sostituisci, aggiungi prima o dopo, numera, con l'anteprima di ogni nuovo nome.
 
 ![Rinomina multipla](../capturas/renombrar.png)
+
+### Riordinare e proteggere
+
+**Organizza** (barra dei comandi, accanto a Ordina e Visualizza): crea una cartella per ogni tipo di file e vi sposta i file sparsi, per estensione (`pdf`, `html`, `jpg`…) o per genere (Immagini, Documenti, Video, Codice, Modelli 3D…). Vedi ogni cartella prima che qualcosa venga spostato, i file ancora in download o aperti restano dove sono e <kbd>Ctrl</kbd>+<kbd>Z</kbd> rimette tutto a posto.
+
+![Organizzare una cartella per tipo di file](../capturas/organizar.png)
+
+**Scaffale** (<kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>E</kbd>, o trascinandoci sopra dei file): un vassoio per file di cartelle diverse. Poi copiali o spostali tutti nella cartella in cui ti trovi, oppure trascinali insieme in qualsiasi app.
+
+![Lo scaffale con file da più cartelle](../capturas/estante.png)
+
+**Regole automatiche**: "tutto ciò che arriva in Download, se è un PDF, va in Documenti\PDF\\{año}". Ogni file viene spostato quando ha finito di scaricarsi, con Lince aperto o in background; una regola può anche copiare invece di spostare, cercare una parte del nome ed essere applicata a ciò che c'è già. Ogni spostamento si può annullare.
+
+![Regole automatiche](../capturas/reglas.png)
+
+**Cassaforte cifrata** (Nuovo › Cassaforte cifrata): una cartella protetta da password che si apre come qualsiasi altra, con anteprime, trascina e rilascia e rinomina al suo interno. Da chiusa, il contenuto e perfino i nomi dei file sono cifrati (AES-256). Si chiude da sola quando Lince va in background e i file aperti da lì vengono cancellati dalla cartella temporanea. È un normale file 7z, quindi anche 7-Zip può aprirlo con la password.
+
+![Dentro una cassaforte aperta](../capturas/boveda.png)
+
+**Versioni precedenti** di un file (clic destro › Versioni precedenti): le copie che Windows conserva già, dalla Cronologia file e dagli snapshot del volume. Aprine una, salvala accanto al file o ripristinala (quella attuale va nel Cestino). Se Windows non conserva copie, Lince spiega come attivare la Cronologia file.
+
+![Versioni precedenti di un file](../capturas/versiones.png)
 
 ### Tutti i comandi e le scorciatoie
 

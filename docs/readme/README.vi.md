@@ -64,12 +64,14 @@
 > Lần đầu chạy, Windows SmartScreen có thể báo "Windows đã bảo vệ PC của bạn" vì ứng dụng chưa được ký mã: hãy bấm
 > **Thông tin thêm**, rồi bấm **Vẫn chạy**.
 
-## Có gì mới trong 0.1.9
+## Có gì mới trong 0.1.12
 
-- **Bố cục Windows 11**: thẻ nằm trên cùng, **thanh địa chỉ** có thể gõ vào, kèm các thư mục gần đây và gợi ý thư mục, cùng **thanh lệnh** với Mới, cắt, sao chép, dán, đổi tên, chia sẻ, xóa, Sắp xếp và Xem.
-- **Kích thước biểu tượng giống Windows** (từ nhỏ đến cực lớn), và thu phóng mượt bằng <kbd>Ctrl</kbd> + con lăn chuột.
-- **Hình thu nhỏ 3D** cho glTF/GLB, FBX và 3MF, bên cạnh STL và OBJ.
-- **Huy hiệu loại tệp**: mỗi tệp giữ nguyên biểu tượng Windows hoặc hình thu nhỏ của nó, kèm một biểu tượng nhỏ cho biết loại tệp ở góc.
+- **Tổ chức**: một nút trên thanh lệnh xếp các tệp nằm rải rác trong thư mục vào các thư mục con theo loại (pdf, html, jpg… hoặc Hình ảnh, Tài liệu, Mã nguồn…).
+- **Kệ**: gom tệp từ nhiều thư mục rồi thả tất cả cùng lúc vào một thư mục khác.
+- **Quy tắc tự động**: "mọi thứ rơi vào Tải xuống, nếu là PDF, sẽ chuyển tới Tài liệu\PDF".
+- **Phiên bản trước** của một tệp, từ các bản sao mà Windows vốn đã lưu.
+- **Két mã hóa**: một thư mục được bảo vệ bằng mật khẩu, mở ra như mọi thư mục khác.
+- <kbd>Win</kbd>+<kbd>E</kbd> lại mở Lince trên các bản dựng Windows 11 gần đây.
 
 Danh sách đầy đủ có trong [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Mọi thứ chỉ cách một cú nhấp trong menu **Công cụ** (biểu tư�
 **Đổi tên hàng loạt** (<kbd>F2</kbd> khi đã chọn nhiều tệp): tìm và thay thế, thêm vào trước hoặc sau, đánh số, có xem trước từng tên mới.
 
 ![Đổi tên hàng loạt](../capturas/renombrar.png)
+
+### Dọn gọn và bảo vệ
+
+**Tổ chức** (thanh lệnh, cạnh Sắp xếp và Xem): tạo một thư mục cho mỗi loại tệp và chuyển các tệp rải rác vào đó, theo phần mở rộng (`pdf`, `html`, `jpg`…) hoặc theo nhóm (Hình ảnh, Tài liệu, Video, Mã nguồn, Mô hình 3D…). Bạn thấy từng thư mục trước khi có gì được di chuyển, các tệp đang tải xuống hoặc đang mở sẽ được giữ nguyên, và <kbd>Ctrl</kbd>+<kbd>Z</kbd> đưa mọi thứ về chỗ cũ.
+
+![Tổ chức một thư mục theo loại tệp](../capturas/organizar.png)
+
+**Kệ** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, hoặc kéo tệp thả vào): một khay chứa tệp từ các thư mục khác nhau. Sau đó sao chép hoặc di chuyển tất cả vào thư mục bạn đang mở, hoặc kéo chúng cùng lúc vào bất kỳ ứng dụng nào.
+
+![Kệ chứa tệp từ nhiều thư mục](../capturas/estante.png)
+
+**Quy tắc tự động**: "mọi thứ rơi vào Tải xuống, nếu là PDF, sẽ chuyển tới Tài liệu\PDF\\{año}". Mỗi tệp được di chuyển khi đã tải xong, lúc Lince đang mở hoặc chạy nền; quy tắc cũng có thể sao chép thay vì di chuyển, khớp theo một phần tên và áp dụng cho những gì đã có sẵn. Mọi lần di chuyển đều có thể hoàn tác.
+
+![Quy tắc tự động](../capturas/reglas.png)
+
+**Két mã hóa** (Mới › Két mã hóa): một thư mục được bảo vệ bằng mật khẩu, mở ra như mọi thư mục khác, bên trong vẫn có xem trước, kéo thả và đổi tên. Khi đóng, nội dung và cả tên tệp đều được mã hóa (AES-256). Két tự đóng khi Lince chuyển xuống nền, và các tệp mở từ két sẽ bị xóa khỏi thư mục tạm. Đây là một tệp 7z tiêu chuẩn, nên 7-Zip cũng mở được nếu có mật khẩu.
+
+![Bên trong một két đang mở](../capturas/boveda.png)
+
+**Phiên bản trước** của một tệp (nhấp chuột phải › Phiên bản trước): các bản sao mà Windows vốn đã lưu, từ Lịch sử Tệp và ảnh chụp nhanh ổ đĩa. Mở một bản, lưu nó cạnh tệp, hoặc khôi phục (bản hiện tại sẽ vào Thùng rác). Nếu Windows không lưu bản sao, Lince sẽ hướng dẫn cách bật Lịch sử Tệp.
+
+![Các phiên bản trước của một tệp](../capturas/versiones.png)
 
 ### Mọi lệnh và phím tắt
 

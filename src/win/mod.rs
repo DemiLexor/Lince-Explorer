@@ -19,5 +19,6 @@ pub mod registry;
 pub mod shell;
 pub mod shellmenu;
 pub mod usn;
+pub mod versions;
 pub mod wide;
 pub mod window;

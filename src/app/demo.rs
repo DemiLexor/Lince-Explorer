@@ -3,7 +3,8 @@
 //! sin tocar el ratón ni el teclado. Sin la variable no hace nada.
 //!
 //! Pasos: `sel:a|b`, `act:NOMBRE`, `paleta:texto`, `ajustes:N`, `buscar:texto`, `dir:texto`,
-//! `menu:NOMBRE`, `pestaña:RUTA`, `ir:RUTA`, `activa:N`, `espera:N` (fotogramas).
+//! `menu:NOMBRE`, `pestaña:RUTA`, `ir:RUTA`, `activa:N`, `espera:N` (fotogramas), `estante+:a|b`,
+//! `clave:COMPRIMIDO|contraseña`.
 
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -86,6 +87,12 @@ impl ExplorerApp {
                     "galeria" => Some(Action::SetView(crate::settings::ViewMode::Gallery)),
                     "abrir" => Some(Action::OpenSelected),
                     "servidor" => Some(Action::ConnectServer),
+                    "estante" => Some(Action::ShelfAdd(Vec::new())),
+                    "reglas" => Some(Action::Rules),
+                    "versiones" => Some(Action::Versions(PathBuf::new())),
+                    "boveda" => Some(Action::NewVault),
+                    "organizar" => Some(Action::Organize),
+                    "cerrar_boveda" => Some(Action::LockVault(PathBuf::new())),
                     x if x.starts_with("etiqueta") => x[8..].parse().ok().map(Action::ToggleTag),
                     _ => None,
                 };
@@ -94,6 +101,14 @@ impl ExplorerApp {
                 }
             }
             "paleta" => self.apply(Action::Palette(arg)),
+            // `estante+:RUTA|RUTA`: deja esas rutas en el estante (de carpetas distintas).
+            "estante+" => self.apply(Action::ShelfAdd(arg.split('|').map(PathBuf::from).collect())),
+            // `clave:COMPRIMIDO|contraseña`: como si se hubiera escrito la contraseña.
+            "clave" => {
+                if let Some((a, pw)) = arg.split_once('|') {
+                    crate::archive::set_password(std::path::Path::new(a), pw);
+                }
+            }
             "ajustes" => {
                 self.prefs.open = true;
                 self.prefs.tab = arg.parse().unwrap_or(0);

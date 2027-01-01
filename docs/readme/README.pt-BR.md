@@ -64,12 +64,14 @@
 > Na primeira vez, o Windows SmartScreen pode dizer "O Windows protegeu o computador", porque o app ainda não tem assinatura de código: clique em
 > **Mais informações** e depois em **Executar assim mesmo**.
 
-## Novidades da 0.1.9
+## Novidades da 0.1.12
 
-- **Layout do Windows 11**: abas bem no topo, uma **barra de endereços** em que você pode digitar, com suas pastas recentes e sugestões de pastas, e uma **barra de comandos** com Novo, recortar, copiar, colar, renomear, compartilhar, excluir, Classificar e Exibir.
-- **Tamanhos de ícone como no Windows** (de pequenos a extra grandes) e zoom suave com <kbd>Ctrl</kbd> + roda do mouse.
-- **Miniaturas 3D** para glTF/GLB, FBX e 3MF, além de STL e OBJ.
-- **Selos de tipo de arquivo**: cada arquivo mantém seu ícone ou miniatura do Windows, com um pequeno ícone do seu tipo no canto.
+- **Organizar**: um botão na barra de comandos separa os arquivos soltos de uma pasta em subpastas por tipo (pdf, html, jpg… ou Imagens, Documentos, Código…).
+- **Estante**: junte arquivos de várias pastas e solte todos de uma vez em outra.
+- **Regras automáticas**: "tudo o que cair em Downloads, se for PDF, vai para Documentos\PDF".
+- **Versões anteriores** de um arquivo, a partir das cópias que o Windows já guarda.
+- **Cofres criptografados**: uma pasta protegida por senha que abre como qualquer outra.
+- <kbd>Win</kbd>+<kbd>E</kbd> volta a abrir o Lince nas builds recentes do Windows 11.
 
 A lista completa está em [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -194,6 +196,28 @@ Tudo fica a um clique no menu **Ferramentas** (a chave inglesa), cada uma com um
 **Renomeação em lote** (<kbd>F2</kbd> com vários arquivos selecionados): localizar e substituir, adicionar antes ou depois, numerar, com uma pré-visualização de cada nome novo.
 
 ![Renomeação em lote](../capturas/renombrar.png)
+
+### Organizar e proteger
+
+**Organizar** (barra de comandos, ao lado de Classificar e Exibir): cria uma pasta para cada tipo de arquivo e move para ela os arquivos soltos, por extensão (`pdf`, `html`, `jpg`…) ou por categoria (Imagens, Documentos, Vídeos, Código, Modelos 3D…). Você vê cada pasta antes de qualquer coisa ser movida, arquivos que ainda estão baixando ou abertos ficam onde estão e <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz tudo.
+
+![Organizar uma pasta por tipo de arquivo](../capturas/organizar.png)
+
+**Estante** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, ou arraste arquivos até ela): uma bandeja para arquivos de pastas diferentes. Depois copie ou mova todos para a pasta em que você está, ou arraste-os juntos para qualquer app.
+
+![A estante com arquivos de várias pastas](../capturas/estante.png)
+
+**Regras automáticas**: "tudo o que cair em Downloads, se for PDF, vai para Documentos\PDF\\{año}". Cada arquivo é movido quando termina de baixar, com o Lince aberto ou em segundo plano; uma regra também pode copiar em vez de mover, procurar parte do nome e ser aplicada ao que já está lá. Toda movimentação pode ser desfeita.
+
+![Regras automáticas](../capturas/reglas.png)
+
+**Cofre criptografado** (Novo › Cofre criptografado): uma pasta protegida por senha que abre como qualquer outra, com pré-visualizações, arrastar e soltar e renomeação lá dentro. Fechado, seu conteúdo e até os nomes dos arquivos ficam criptografados (AES-256). Ele se fecha sozinho quando o Lince vai para segundo plano, e os arquivos abertos a partir dele são apagados da pasta temporária. É um arquivo 7z padrão, então o 7-Zip também consegue abri-lo com a senha.
+
+![Dentro de um cofre aberto](../capturas/boveda.png)
+
+**Versões anteriores** de um arquivo (clique direito › Versões anteriores): as cópias que o Windows já guarda, do Histórico de Arquivos e dos snapshots de volume. Abra uma, salve-a ao lado do arquivo ou restaure-a (a atual vai para a Lixeira). Se o Windows não estiver guardando cópias, o Lince explica como ativar o Histórico de Arquivos.
+
+![Versões anteriores de um arquivo](../capturas/versiones.png)
 
 ### Todos os comandos e atalhos
 

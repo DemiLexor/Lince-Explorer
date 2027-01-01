@@ -101,6 +101,20 @@ de vídeo. Y lo nuevo: cambiar ZIP, 7z, tar, tar.gz y tar.bz2 (añadir, quitar, 
 y choques de nombres), el formato `$I` de la Papelera de Windows, las marcas al comparar los dos
 lados y las diferencias línea a línea.
 
+## Organizar, estante, reglas, versiones y bóvedas
+
+- `src/rules.rs`: las reglas automáticas (un `notify` por carpeta vigilada; cada archivo se mueve
+  cuando deja de crecer y nadie lo tiene abierto) y «Organizar» (una subcarpeta por tipo).
+- `src/app/shelf.rs`: el estante. Se guarda en `estante.json`; arrastrar desde él usa
+  `shellmenu::drag_out_any`, que acepta archivos de carpetas distintas.
+- `src/win/versions.rs`: versiones anteriores del Historial de archivos (la carpeta `Data` del
+  destino, con la fecha UTC en el nombre) y de las instantáneas (`HarddiskVolumeShadowCopyN`, del
+  volumen con el mismo número de serie).
+- Bóvedas: un 7z con AES-256 y cabeceras cifradas, con la extensión `.lvault` (`archive::VAULT_EXT`).
+  Se cambian por dentro como cualquier 7z (`archive::edit`, que ahora conserva la contraseña), y
+  `archive::lock` olvida la contraseña y borra lo que se sacó al temporal.
+- `src/app/tools2.rs`: las ventanas de todo lo anterior.
+
 ## Capturas para la documentación
 
 Las capturas de `docs/capturas/` se hacen sin tocar el ratón ni el teclado: con la variable
@@ -109,7 +123,9 @@ Las capturas de `docs/capturas/` se hacen sin tocar el ratón ni el teclado: con
 - `sel:a.jpg|b.jpg` elige archivos de la carpeta abierta.
 - `act:NOMBRE` abre una herramienta: `vistazo`, `mapa`, `duplicados`, `doble`, `comparar`,
   `sincronizar`, `telefono`, `telefono_qr`, `avanzada`, `comprimir`, `renombrar`, `tamaños`,
-  `etiqueta0`…`etiqueta6`, o cambia de vista (`lista`, `iconos`, `columnas`, `galeria`).
+  `etiqueta0`…`etiqueta6`, `estante`, `reglas`, `versiones`, `boveda`, `cerrar_boveda`, `organizar`,
+  o cambia de vista (`lista`, `iconos`, `columnas`, `galeria`).
+- `estante+:RUTA|RUTA` deja esas rutas en el estante; `clave:BÓVEDA|contraseña` la abre sin escribirla.
 - `menu:NOMBRE` abre un menú (`herramientas`, `mas`, `nuevo`, `ordenar`, `ver`, `vermas`).
 - `buscar:texto`, `paleta:texto`, `dir:texto` (barra de direcciones), `ajustes:N` (pestaña de
   Configuración), `pestaña:RUTA`, `activa:N`, `ir:RUTA` y `espera:N` (fotogramas).

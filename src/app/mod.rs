@@ -22,6 +22,8 @@ mod sync;
 mod highlight;
 mod archedit;
 mod background;
+mod shelf;
+mod tools2;
 pub(crate) mod places;
 mod look;
 mod ui;
@@ -90,6 +92,17 @@ pub enum Msg {
     TrashChanged(Result<String, String>),
     /// Un comprimido pidió contraseña: preguntarla y repetir `Action` (`true` si la dada falló).
     NeedPassword(PathBuf, Action, bool),
+    /// Una regla automática movió o copió un archivo (origen, destino, copiado).
+    RuleDone(Result<(PathBuf, PathBuf, bool), String>),
+    /// Terminó «Ordenar ahora».
+    RulesApplied(Vec<Result<(PathBuf, PathBuf, bool), String>>),
+    /// Versiones anteriores encontradas de un archivo (y si hay de dónde sacarlas).
+    Versions(PathBuf, Vec<crate::win::versions::Version>, bool),
+    /// Terminó abrir, guardar o restaurar una versión (`true` = restaurada).
+    VersionDone(Result<String, String>, bool),
+    VaultCreated(Result<PathBuf, String>),
+    /// Terminó «Organizar»: lo movido y los errores.
+    Organized(Vec<(PathBuf, PathBuf)>, Vec<String>),
 }
 
 #[derive(Clone, Debug)]
@@ -212,6 +225,21 @@ pub enum Action {
     ColumnLeft,
     /// Pasa el foco al otro lado de la vista doble.
     SwitchPane,
+    /// Dejar en el estante (vacío = la selección).
+    ShelfAdd(Vec<PathBuf>),
+    ShelfToggle,
+    /// Copiar (`false`) o mover (`true`) lo del estante a la carpeta actual.
+    ShelfDrop(bool),
+    ShelfClear,
+    /// La ventana de las reglas automáticas.
+    Rules,
+    /// Versiones anteriores de un archivo (vacío = el seleccionado).
+    Versions(PathBuf),
+    NewVault,
+    /// Cerrar una bóveda (vacío = en la que se está).
+    LockVault(PathBuf),
+    /// Organizar la carpeta actual en subcarpetas por tipo de archivo.
+    Organize,
 }
 
 /// Lo que hay cargado de la vista previa de un archivo, en un hueco (panel, vista rápida, ratón).
@@ -321,6 +349,14 @@ pub struct ExplorerApp {
     drag_echo: Option<(Vec<PathBuf>, Instant)>,
     /// Diálogo de cambiar el nombre de varios.
     pub bulk: Option<bulk::BulkRename>,
+    /// El estante (archivos de varias carpetas para soltarlos juntos en otra).
+    pub shelf: shelf::Shelf,
+    pub rules_dlg: Option<tools2::RulesDlg>,
+    /// Vigila las carpetas de las reglas automáticas.
+    rule_watch: Option<crate::rules::Watcher>,
+    pub versions: Option<tools2::VersionsDlg>,
+    pub vault_new: Option<tools2::NewVault>,
+    pub organize: Option<tools2::OrganizeDlg>,
     /// Tamaños de carpetas ya calculados.
     pub dir_sizes: HashMap<PathBuf, u64>,
     /// Hay un cálculo de tamaños en curso (se cancela si se pide otro).
@@ -541,8 +577,15 @@ impl ExplorerApp {
             bg: Default::default(),
             frames: 0,
             trash_confirm: None,
+            shelf: shelf::Shelf { items: shelf::load(), ..Default::default() },
+            rules_dlg: None,
+            rule_watch: None,
+            versions: None,
+            vault_new: None,
+            organize: None,
             settings,
         };
+        app.restart_rules();
         app.load_icon_cache();
         app.keymap = keymap::Keymap::new(&app.settings.shortcuts);
         crate::trace::mark("new: iconos guardados");
@@ -778,6 +821,17 @@ impl ExplorerApp {
                     }
                 }
                 Msg::Info(s) => self.notify(s, false),
+                Msg::RuleDone(r) => self.rule_done(r),
+                Msg::RulesApplied(r) => self.rules_applied(r),
+                Msg::Versions(file, list, any) => {
+                    if let Some(d) = self.versions.as_mut().filter(|d| d.file == file) {
+                        d.list = Some(list);
+                        d.any_source = any;
+                    }
+                }
+                Msg::VersionDone(r, restored) => self.version_done(r, restored),
+                Msg::VaultCreated(r) => self.vault_created(r),
+                Msg::Organized(done, errors) => self.organized(done, errors),
                 Msg::Undoable(op) => {
                     self.select_after(&op.result_paths(true));
                     self.record(op);
@@ -1767,6 +1821,29 @@ impl ExplorerApp {
                     self.drag_echo = Some((paths, Instant::now()));
                 }
             }
+            Action::ShelfAdd(p) => self.shelf_add(p),
+            Action::ShelfToggle => {
+                self.shelf.open = !self.shelf.open;
+                self.shelf.prune();
+            }
+            Action::ShelfDrop(mv) => self.shelf_drop(mv),
+            Action::ShelfClear => {
+                self.shelf.items.clear();
+                shelf::save(&self.shelf.items);
+            }
+            Action::Rules => self.open_rules(),
+            Action::Versions(p) => {
+                let p = if p.as_os_str().is_empty() { self.tab().selected_paths().into_iter().next().unwrap_or_default() } else { p };
+                self.open_versions(p);
+            }
+            Action::NewVault => self.new_vault_dialog(),
+            Action::Organize => self.open_organize(),
+            Action::LockVault(p) => {
+                let v = if p.as_os_str().is_empty() { self.current_vault() } else { Some(p) };
+                if let Some(v) = v {
+                    self.lock_vault(&v, false);
+                }
+            }
             Action::FolderSizes => {
                 if let Some(c) = self.sizing.take() {
                     c.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -2079,6 +2156,10 @@ impl ExplorerApp {
 
     /// Archivos soltados sobre la ventana: se copian a la carpeta actual.
     pub fn dropped(&mut self, files: Vec<PathBuf>) {
+        if self.drop_on_shelf(&files) {
+            self.drag_echo = None;
+            return;
+        }
         if let Some(target) = self.drop_target() {
             self.drag_echo = None;
             self.drop_into(files, target);
@@ -2368,7 +2449,7 @@ fn child_name(parent: &Path, child: &Path) -> Option<String> {
 }
 
 /// Expande %VARIABLES% como hace el Explorador en la barra de direcciones.
-pub(super) fn expand_env(s: &str) -> String {
+pub(crate) fn expand_env(s: &str) -> String {
     let mut out = String::new();
     let mut rest = s;
     while let Some(a) = rest.find('%') {

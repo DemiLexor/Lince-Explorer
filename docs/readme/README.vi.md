@@ -64,14 +64,11 @@
 > Lần đầu chạy, Windows SmartScreen có thể báo "Windows đã bảo vệ PC của bạn" vì ứng dụng chưa được ký mã: hãy bấm
 > **Thông tin thêm**, rồi bấm **Vẫn chạy**.
 
-## Có gì mới trong 0.1.12
+## Có gì mới trong 0.1.13
 
-- **Tổ chức**: một nút trên thanh lệnh xếp các tệp nằm rải rác trong thư mục vào các thư mục con theo loại (pdf, html, jpg… hoặc Hình ảnh, Tài liệu, Mã nguồn…).
-- **Kệ**: gom tệp từ nhiều thư mục rồi thả tất cả cùng lúc vào một thư mục khác.
-- **Quy tắc tự động**: "mọi thứ rơi vào Tải xuống, nếu là PDF, sẽ chuyển tới Tài liệu\PDF".
-- **Phiên bản trước** của một tệp, từ các bản sao mà Windows vốn đã lưu.
-- **Két mã hóa**: một thư mục được bảo vệ bằng mật khẩu, mở ra như mọi thư mục khác.
-- <kbd>Win</kbd>+<kbd>E</kbd> lại mở Lince trên các bản dựng Windows 11 gần đây.
+- **Lince Mini**: nhấn <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> trong bất kỳ ứng dụng nào, tìm một tệp rồi kéo thẳng nó vào Premiere, Blender hoặc trình soạn thảo mã của bạn.
+- **Thao tác hợp với thứ bạn chọn**: hình ảnh (chuyển đổi, đổi kích thước, nén, siêu dữ liệu, so sánh), tệp nén (xem bên trong, giải nén tại đây, kiểm tra) và dự án mã nguồn (terminal, trình soạn thảo, trạng thái Git và các thay đổi).
+- **Nhận diện thư mục**: cho thư mục màu, huy hiệu, biểu tượng và hình nền riêng.
 
 Danh sách đầy đủ có trong [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Mọi thứ chỉ cách một cú nhấp trong menu **Công cụ** (biểu tư�
 
 ![Các phiên bản trước của một tệp](../capturas/versiones.png)
 
+### Lince Mini
+
+Nhấn <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> khi bạn đang dựng video, tạo mô hình trong Blender hay viết mã: một cửa sổ Lince nhỏ hiện ra cạnh con trỏ chuột, nằm trên mọi thứ. Gõ để tìm tệp (hoặc duyệt từ kệ, các thư mục gần đây và các vị trí) rồi kéo thẳng nó vào ứng dụng bạn đang dùng. Không phải chuyển cửa sổ, không cần mở cả trình quản lý tệp, không mất tập trung. <kbd>Ctrl</kbd>+nhấp để chọn nhiều tệp và kéo cùng lúc, <kbd>Enter</kbd> để mở, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> để hiện tệp trong Lince đầy đủ, còn <kbd>Esc</kbd> hoặc nhấp vào bất kỳ chỗ nào khác sẽ đưa mọi thứ về như cũ.
+
+![Lince Mini](../capturas/mini.png)
+
+### Thao tác hợp với thứ bạn chọn
+
+Nhấp chuột phải (hoặc nút xuất hiện trên thanh lệnh) đưa những gì hợp lý với lựa chọn lên đầu, không có menu con và không có tùy chọn không dùng được:
+
+- **Hình ảnh**: chuyển sang PNG, JPG, WebP, BMP, TIFF hoặc GIF; đổi kích thước theo phần trăm hoặc về kích thước tối đa; nén thành JPG; sửa tiêu đề, tác giả, thẻ, nhận xét và xếp hạng; xóa dữ liệu máy ảnh, GPS và các siêu dữ liệu khác mà không nén lại; so sánh hai ảnh cạnh nhau. Luôn có một tệp mới được tạo cạnh tệp gốc, và <kbd>Ctrl</kbd>+<kbd>Z</kbd> sẽ xóa nó.
+- **Tệp nén**: xem bên trong, giải nén tại đây (không có thư mục thừa), giải nén vào một thư mục, và kiểm tra xem có gì bị hỏng không.
+- **Dự án mã nguồn** (Rust, Node.js, Python, .NET, Go, Unity… hoặc bất kỳ kho Git nào): mở terminal, mở thư mục trong VS Code, Cursor, VSCodium hoặc Zed, xem trạng thái Git (nhánh, các tệp đã thay đổi, commit gần nhất) và các thay đổi, có tô màu.
+
+![Thao tác hình ảnh trên thanh lệnh](../capturas/acciones-imagen.png)
+
+![Đổi kích thước ba ảnh cùng lúc](../capturas/redimensionar.png)
+
+![Thao tác với tệp nén](../capturas/acciones-zip.png)
+
+![Các thay đổi Git của một dự án](../capturas/git.png)
+
+### Thư mục của bạn, theo cách của bạn
+
+**Tùy chỉnh thư mục** (nhấp chuột phải vào một thư mục): một màu, một huy hiệu (hình ảnh, nhạc, mã, Git, Blender, ổ khóa…), hình ảnh của riêng bạn làm biểu tượng, và một màu hoặc hình ảnh làm nền khi bạn mở nó. Lince tự lưu những thiết lập này, nên chúng hoạt động trên mọi ổ đĩa, không đụng đến thư mục hay tệp `desktop.ini` của nó, và đi theo thư mục khi bạn đổi tên.
+
+![Các thư mục có màu và huy hiệu riêng](../capturas/identidad.png)
+
+![Tùy chỉnh thư mục](../capturas/personalizar.png)
+
+![Một thư mục có hình nền riêng](../capturas/fondo.png)
+
 ### Mọi lệnh và phím tắt
 
-**Bảng lệnh** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, hoặc <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> từ bất kỳ ứng dụng nào): gõ điều bạn muốn làm.
+**Bảng lệnh** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): gõ điều bạn muốn làm.
 
 ![Bảng lệnh](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Mọi phím tắt đều có thể thay đổi trong Cài đặt › Phím tắt
 
 | Phím | Chức năng |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> hoặc <kbd>F1</kbd> | Bảng lệnh (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> từ bất kỳ ứng dụng nào) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> hoặc <kbd>F1</kbd> | Bảng lệnh |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini, từ bất kỳ ứng dụng nào |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Tìm kiếm / tìm kiếm nâng cao |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Đi đến thư mục |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Thẻ mới / đóng thẻ |

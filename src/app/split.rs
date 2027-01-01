@@ -144,6 +144,7 @@ impl ExplorerApp {
     }
 
     fn list_view(&mut self, ui: &mut Ui, actions: &mut Vec<Action>) {
+        self.folder_bg = self.paint_folder_background(ui);
         if self.showing_disk_map() {
             self.disk_view(ui, actions);
             return;

@@ -673,6 +673,7 @@ impl ExplorerApp {
         if !done.is_empty() {
             for (a, b) in &done {
                 self.tags.renamed(a, b);
+                crate::identity::renamed(a, b);
             }
             self.undo.push(super::undo::UndoOp::Moved(done));
             self.redo.clear();

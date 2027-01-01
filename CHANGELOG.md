@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.13 (2026-12-31)
+
+- **Lince Mini**: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> from any app shows a small Lince window next to the mouse,
+  on top of everything. Search or browse (shelf, recent folders, places), then drag files straight into the app you were
+  using; <kbd>Ctrl</kbd>+click picks several. <kbd>Enter</kbd> opens, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> shows the file in the
+  full window, and <kbd>Esc</kbd> or clicking elsewhere puts the window back as it was (hidden, normal or maximized).
+  Settings › Shortcuts can switch the shortcut back to the command palette.
+- **Contextual actions**, at the top of the right-click menu and as a button in the command bar, only for what is selected:
+  - Images: convert (PNG, JPG, WebP, BMP, TIFF, GIF), resize, compress, edit metadata (title, subject, authors, tags,
+    comments, rating), remove metadata without recompressing (EXIF, GPS, XMP, comments), and compare two images.
+    A new file is always written next to the original; <kbd>Ctrl</kbd>+<kbd>Z</kbd> removes it.
+  - Archives: look inside, extract here (without an extra folder), extract to a folder, and check integrity.
+  - Code projects and Git repositories: open a terminal, open in VS Code / Cursor / VSCodium / Zed, Git status (branch,
+    ahead/behind, changed files, last commit) and the coloured diff.
+- **Folder identity** (right click › Customize folder): colour, badge, your own image as icon, and a colour or picture as
+  background when the folder is open. Stored by Lince (no `desktop.ini`), works on any drive and follows renames.
+- Tool windows no longer let list shortcuts (like <kbd>Space</kbd> for Quick Look) act behind them.
+
 ## 0.1.12 (2026-12-31)
 
 - **Organize** (command bar, next to Sort and View): sorts the loose files of a folder into subfolders by extension

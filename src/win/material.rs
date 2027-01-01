@@ -26,6 +26,12 @@ pub fn svg_for(ext: &str) -> Option<&'static [u8]> {
     Some(if f & LIGHT != 0 { light.unwrap_or(dark) } else { dark })
 }
 
+/// Un icono por su nombre (para las insignias de carpetas), aunque los iconos Material estén quitados.
+pub fn svg_named(name: &str) -> Option<&'static [u8]> {
+    let light = FLAGS.load(Ordering::Relaxed) & LIGHT != 0;
+    map::ICONS.iter().find(|(n, _, _)| *n == name).map(|(_, dark, l)| if light { l.unwrap_or(dark) } else { dark })
+}
+
 pub fn active_for(ext: &str) -> bool {
     svg_for(ext).is_some()
 }

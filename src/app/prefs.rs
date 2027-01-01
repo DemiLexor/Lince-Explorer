@@ -262,9 +262,17 @@ impl ExplorerApp {
                                 ui.end_row();
                             });
                             let mut b = self.settings.global_hotkey;
-                            row(ui, "Atajo global Ctrl+Alt+Espacio", "Abre la paleta desde cualquier aplicación (al volver a abrir el explorador)", |ui| {
+                            row(ui, "Atajo global Ctrl+Alt+Espacio", "Funciona desde cualquier aplicación (al volver a abrir el explorador)", |ui| {
                                 if ui.checkbox(&mut b, "").changed() {
                                     self.settings.global_hotkey = b;
+                                    save = true;
+                                }
+                            });
+                            let mut m = self.settings.hotkey_mini;
+                            row(ui, "El atajo abre Lince Mini", "Una ventanita encima de lo que uses (Premiere, Blender, tu editor) para buscar un archivo y arrastrarlo ahí. Si no, abre Lince entero con la paleta", |ui| {
+                                if ui.checkbox(&mut m, "").changed() {
+                                    self.settings.hotkey_mini = m;
+                                    crate::win::window::HOTKEY_MINI.store(m, std::sync::atomic::Ordering::Relaxed);
                                     save = true;
                                 }
                             });

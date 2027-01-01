@@ -64,14 +64,11 @@
 > Uygulama henüz kod imzalı olmadığı için Windows SmartScreen ilk seferde "Windows bilgisayarınızı korudu" diyebilir:
 > **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın.
 
-## 0.1.12'deki yenilikler
+## 0.1.13'teki yenilikler
 
-- **Düzenle**: komut çubuğundaki tek bir düğme, bir klasördeki dağınık dosyaları türe göre alt klasörlere ayırır (pdf, html, jpg… ya da Resimler, Belgeler, Kod…).
-- **Raf**: birkaç klasörden dosya toplayın ve hepsini birlikte başka bir klasöre bırakın.
-- **Otomatik kurallar**: "İndirilenler'e ne gelirse, PDF ise Belgeler\PDF klasörüne gider".
-- Windows'un zaten tuttuğu kopyalardan bir dosyanın **önceki sürümleri**.
-- **Şifreli kasalar**: diğer klasörler gibi açılan, parolayla korunan bir klasör.
-- <kbd>Win</kbd>+<kbd>E</kbd>, yeni Windows 11 derlemelerinde yeniden Lince'i açıyor.
+- **Lince Mini**: herhangi bir uygulamada <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> tuşlarına basın, bir dosya bulun ve onu doğrudan Premiere, Blender ya da kod düzenleyicinize sürükleyin.
+- **Seçtiğinize uyan eylemler**: resimler (dönüştür, yeniden boyutlandır, sıkıştır, meta veriler, karşılaştır), arşivler (içine bak, buraya çıkar, denetle) ve kod projeleri (terminal, düzenleyici, Git durumu ve değişiklikler).
+- **Klasör kimliği**: bir klasöre kendi rengini, rozetini, simgesini ve arka planını verin.
 
 Tam liste [CHANGELOG.md](../../CHANGELOG.md) dosyasında.
 
@@ -219,9 +216,41 @@ Bir dosyanın **önceki sürümleri** (sağ tık › Önceki sürümler): Window
 
 ![Bir dosyanın önceki sürümleri](../capturas/versiones.png)
 
+### Lince Mini
+
+Video düzenlerken, Blender'da modelleme yaparken ya da kod yazarken <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> tuşlarına basın: farenin yanında, her şeyin üstünde küçük bir Lince penceresi belirir. Bir dosya bulmak için yazın (ya da raf, son klasörleriniz ve konumlar arasında gezinin) ve onu doğrudan kullandığınız uygulamaya sürükleyin. Pencere değiştirmek yok, gezginin tamamını açmak yok, odak kaybı yok. <kbd>Ctrl</kbd>+tık birlikte sürüklemek için birkaç dosya seçer, <kbd>Enter</kbd> açar, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> dosyayı tam Lince'te gösterir, <kbd>Esc</kbd> ya da başka herhangi bir yere tıklamak ise her şeyi eski haline getirir.
+
+![Lince Mini](../capturas/mini.png)
+
+### Seçtiğinize uyan eylemler
+
+Sağ tık (ya da komut çubuğunda beliren düğme), seçime uygun olanı en üste koyar; alt menüler ve işe yaramayan seçenekler olmadan:
+
+- **Resimler**: PNG, JPG, WebP, BMP, TIFF veya GIF'e dönüştürme; yüzdeyle ya da en fazla belirli bir boyuta yeniden boyutlandırma; JPG olarak sıkıştırma; başlık, yazarlar, etiketler, yorumlar ve derecelendirmeyi düzenleme; kamera, GPS ve diğer meta verileri yeniden sıkıştırmadan kaldırma; iki resmi yan yana karşılaştırma. Her zaman orijinalin yanında yeni bir dosya oluşturulur ve <kbd>Ctrl</kbd>+<kbd>Z</kbd> onu kaldırır.
+- **Arşivler**: içine bakma, buraya çıkarma (fazladan klasör olmadan), bir klasöre çıkarma ve hiçbir şeyin bozuk olmadığını denetleme.
+- **Kod projeleri** (Rust, Node.js, Python, .NET, Go, Unity… ya da herhangi bir Git deposu): terminal açma, klasörü VS Code, Cursor, VSCodium veya Zed'de açma, Git durumunu (dal, değişen dosyalar, son commit) ve değişiklikleri renkli olarak görme.
+
+![Komut çubuğunda resim eylemleri](../capturas/acciones-imagen.png)
+
+![Üç fotoğrafı aynı anda yeniden boyutlandırma](../capturas/redimensionar.png)
+
+![Arşiv eylemleri](../capturas/acciones-zip.png)
+
+![Bir projenin Git değişiklikleri](../capturas/git.png)
+
+### Klasörleriniz, sizin tarzınız
+
+**Klasörü özelleştir** (bir klasöre sağ tık): bir renk, bir rozet (resimler, müzik, kod, Git, Blender, kilit…), simge olarak kendi resminiz ve açtığınızda arka plan olarak bir renk ya da resim. Lince bunları kendisi saklar; bu yüzden her sürücüde çalışır, klasöre ya da onun `desktop.ini` dosyasına dokunmaz ve klasörü yeniden adlandırdığınızda onu izler.
+
+![Kendi renkleri ve rozetleri olan klasörler](../capturas/identidad.png)
+
+![Klasörü özelleştir](../capturas/personalizar.png)
+
+![Kendi arka planı olan bir klasör](../capturas/fondo.png)
+
 ### Her komut ve kısayol
 
-**Komut paleti** (<kbd>Ctrl</kbd>+<kbd>P</kbd> veya herhangi bir uygulamadan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>): ne yapmak istediğinizi yazın.
+**Komut paleti** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): ne yapmak istediğinizi yazın.
 
 ![Komut paleti](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Her kısayol Ayarlar › Kısayollar bölümünden değiştirilebilir.
 
 | Tuşlar | Ne yapar |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> veya <kbd>F1</kbd> | Komut paleti (herhangi bir uygulamadan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> veya <kbd>F1</kbd> | Komut paleti |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini, herhangi bir uygulamadan |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Arama / gelişmiş arama |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Bir klasöre git |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Yeni sekme / sekmeyi kapat |

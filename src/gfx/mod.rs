@@ -294,7 +294,14 @@ impl Runner {
             }
         }
         if let Some(r) = &mut self.run {
-            r.window.set_visible(true);
+            // En las capturas de prueba se enseña sin activarla: no le quita el foco (ni las
+            // teclas) a lo que se esté usando.
+            match hwnd_of(&r.window).filter(|_| std::env::var_os("LINCE_CAPTURAS").is_some()) {
+                Some(h) => unsafe {
+                    let _ = windows::Win32::UI::WindowsAndMessaging::ShowWindow(HWND(h as *mut _), windows::Win32::UI::WindowsAndMessaging::SW_SHOWNOACTIVATE);
+                },
+                None => r.window.set_visible(true),
+            }
             r.shown = true;
             r.shown_at = Some(Instant::now());
         }

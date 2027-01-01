@@ -64,14 +64,11 @@
 > 首次运行时，Windows SmartScreen 可能会提示“Windows 已保护你的电脑”，因为应用尚未进行代码签名：请点击
 > **更多信息**，然后点击 **仍要运行**。
 
-## 0.1.12 版本新功能
+## 0.1.13 版本新功能
 
-- **整理**：命令栏中的一个按钮即可按类型把文件夹中零散的文件归入子文件夹（pdf、html、jpg……，或图片、文档、代码……）。
-- **暂存架**：从多个文件夹收集文件，再一起放到另一个文件夹。
-- **自动规则**：“下载文件夹里新来的文件，如果是 PDF，就移到文档\PDF”。
-- 文件的**以前的版本**，来自 Windows 本来就保存的副本。
-- **加密保险库**：受密码保护的文件夹，打开方式和普通文件夹一样。
-- 在较新的 Windows 11 版本中，<kbd>Win</kbd>+<kbd>E</kbd> 又能打开 Lince 了。
+- **Lince Mini**：在任何应用中按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>，找到文件后直接拖进 Premiere、Blender 或你的代码编辑器。
+- **随所选内容而变的操作**：图片（转换、调整大小、压缩、元数据、比较）、压缩包（查看内容、解压到此处、检查）和代码项目（终端、编辑器、Git 状态和更改）。
+- **文件夹个性化**：为文件夹设置专属的颜色、徽标、图标和背景。
 
 完整列表见 [CHANGELOG.md](../../CHANGELOG.md)。
 
@@ -219,9 +216,41 @@ RAR 由一个用 Rust 编写的读取器读取，无需 WinRAR。
 
 ![文件的以前的版本](../capturas/versiones.png)
 
+### Lince Mini
+
+无论是在剪辑视频、在 Blender 里建模还是在写代码，按下 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>，鼠标旁边就会出现一个置顶的 Lince 小窗口。输入文字查找文件（或从暂存架、最近的文件夹和位置中浏览），然后把它直接拖进你正在用的应用。不用切换窗口，不用打开完整的文件管理器，也不会打断思路。<kbd>Ctrl</kbd>+单击可选中多个文件一起拖动，<kbd>Enter</kbd> 打开，<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 在完整的 Lince 中显示该文件，按 <kbd>Esc</kbd> 或点击其他任何地方，一切都会恢复原样。
+
+![Lince Mini](../capturas/mini.png)
+
+### 随所选内容而变的操作
+
+右键（或命令栏中出现的按钮）会把适合当前所选内容的操作放在最上面，没有子菜单，也没有用不上的选项：
+
+- **图片**：转换为 PNG、JPG、WebP、BMP、TIFF 或 GIF；按百分比或最大尺寸调整大小；压缩为 JPG；编辑标题、作者、标记、备注和分级；在不重新压缩的情况下删除相机、GPS 等元数据；并排比较两张图片。始终会在原文件旁边新建一个文件，按 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 即可删除它。
+- **压缩包**：查看内容、解压到此处（不多建文件夹）、解压到文件夹，以及检查是否有损坏。
+- **代码项目**（Rust、Node.js、Python、.NET、Go、Unity……或任何 Git 仓库）：打开终端，在 VS Code、Cursor、VSCodium 或 Zed 中打开文件夹，查看 Git 状态（分支、已更改的文件、最近一次提交）以及带颜色的更改内容。
+
+![命令栏中的图片操作](../capturas/acciones-imagen.png)
+
+![一次调整三张照片的大小](../capturas/redimensionar.png)
+
+![压缩包操作](../capturas/acciones-zip.png)
+
+![项目的 Git 更改](../capturas/git.png)
+
+### 你的文件夹，你做主
+
+**自定义文件夹**（在文件夹上右键）：颜色、徽标（图片、音乐、代码、Git、Blender、锁……）、用你自己的图片作图标，以及打开时用作背景的颜色或图片。这些设置由 Lince 自己保存，所以在任何驱动器上都能用，不会改动文件夹本身或它的 `desktop.ini`，重命名文件夹后设置也会跟着走。
+
+![拥有专属颜色和徽标的文件夹](../capturas/identidad.png)
+
+![自定义文件夹](../capturas/personalizar.png)
+
+![带有专属背景的文件夹](../capturas/fondo.png)
+
 ### 所有命令和快捷键
 
-**命令面板**（<kbd>Ctrl</kbd>+<kbd>P</kbd>，或在任何应用中按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>）：输入你想做的事即可。
+**命令面板**（<kbd>Ctrl</kbd>+<kbd>P</kbd>）：输入你想做的事即可。
 
 ![命令面板](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ RAR 由一个用 Rust 编写的读取器读取，无需 WinRAR。
 
 | 按键 | 功能 |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> 或 <kbd>F1</kbd> | 命令面板（在任何应用中按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>） |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> 或 <kbd>F1</kbd> | 命令面板 |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini，可在任何应用中使用 |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | 搜索 / 高级搜索 |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | 转到文件夹 |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | 新建标签页 / 关闭标签页 |

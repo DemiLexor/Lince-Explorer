@@ -711,6 +711,43 @@ pub fn extract_items(items: &[PathBuf], dest: &Path, cancel: &AtomicBool) -> Res
     Ok(roots.into_iter().map(|(_, o)| o).collect())
 }
 
+/// Lee entero cada archivo de dentro (así se comprueban las sumas CRC de ZIP, 7z y RAR). Devuelve
+/// cuántos archivos y bytes se leyeron, o el primer error.
+pub fn verify(archive: &Path, cancel: &AtomicBool) -> Result<(usize, u64), String> {
+    let l = open(archive)?;
+    let (mut files, mut bytes) = (0usize, 0u64);
+    each_file(l.kind, archive, cancel, &mut |_| true, &mut |p, r| {
+        let n = std::io::copy(r, &mut std::io::sink()).map_err(|e| format!("«{p}»: {e}"))?;
+        files += 1;
+        bytes += n;
+        Ok(())
+    })?;
+    let expected = l.nodes.iter().filter(|n| !n.dir).count();
+    if files < expected {
+        return Err(format!("Solo se pudieron leer {files} de {expected} archivos"));
+    }
+    Ok((files, bytes))
+}
+
+/// Extrae todo junto al comprimido, sin carpeta nueva (lo que choque con algo que ya existe se
+/// llama «nombre (2)»). Devuelve lo creado arriba del todo.
+pub fn extract_here(archive: &Path, cancel: &AtomicBool) -> Result<Vec<PathBuf>, String> {
+    let dir = archive.parent().ok_or("Sin carpeta")?;
+    let tmp = dir.join(format!(".lince-extrayendo-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    let r = extract_to(archive, &tmp, cancel).and_then(|_| {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(&tmp).map_err(|e| e.to_string())?.flatten() {
+            let to = free_name(&dir.join(e.file_name()));
+            std::fs::rename(e.path(), &to).map_err(|e| e.to_string())?;
+            out.push(to);
+        }
+        Ok(out)
+    });
+    let _ = std::fs::remove_dir_all(&tmp);
+    r
+}
+
 /// Carpeta de temporales del explorador para lo que se abre desde dentro de un comprimido.
 pub fn temp_root() -> PathBuf {
     std::env::temp_dir().join("Lince").join("comprimidos")
@@ -970,6 +1007,41 @@ fn add(w: &mut ZipWriter<BufWriter<File>>, p: &Path, base: &Path, opts: zip::wri
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn extract_here_and_verify() {
+        let base = std::env::temp_dir().join(format!("lince-aqui-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let src = base.join("fuente");
+        std::fs::create_dir_all(src.join("sub")).unwrap();
+        std::fs::write(src.join("a.txt"), "hola").unwrap();
+        std::fs::write(src.join("sub").join("b.txt"), "adiós").unwrap();
+        let out = base.join("salida");
+        std::fs::create_dir_all(&out).unwrap();
+        let zip = out.join("x.zip");
+        super::compress(&[src.join("a.txt"), src.join("sub")], &zip, &Default::default()).unwrap();
+        let (n, bytes) = super::verify(&zip, &Default::default()).unwrap();
+        assert_eq!((n, bytes), (2, 4 + "adiós".len() as u64));
+        let items = super::extract_here(&zip, &Default::default()).unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(std::fs::read_to_string(out.join("a.txt")).unwrap(), "hola");
+        assert!(out.join("sub").join("b.txt").is_file());
+        // Otra vez: no pisa, busca nombres libres.
+        let again = super::extract_here(&zip, &Default::default()).unwrap();
+        assert!(again.iter().all(|p| p.exists() && !items.contains(p)));
+        assert!(!std::fs::read_dir(&out).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with(".lince-extrayendo")));
+        // Un comprimido roto no pasa la comprobación.
+        let mut b = std::fs::read(&zip).unwrap();
+        let mid = b.len() / 3;
+        for x in &mut b[mid..mid + 8] {
+            *x ^= 0xFF;
+        }
+        let bad = out.join("roto.zip");
+        std::fs::write(&bad, b).unwrap();
+        assert!(super::verify(&bad, &Default::default()).is_err());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
     use super::*;
 
     fn sandbox(name: &str) -> PathBuf {

@@ -93,6 +93,15 @@ impl ExplorerApp {
                     "boveda" => Some(Action::NewVault),
                     "organizar" => Some(Action::Organize),
                     "cerrar_boveda" => Some(Action::LockVault(PathBuf::new())),
+                    x if x.starts_with("imagen") => x[6..].parse().ok().map(Action::ImageTool),
+                    "metadatos" => self.tab().selected_paths().into_iter().next().map(Action::ImageMeta),
+                    "git" => Some(Action::GitWindow(PathBuf::new(), 0)),
+                    "git_cambios" => Some(Action::GitWindow(PathBuf::new(), 1)),
+                    "personalizar" => Some(Action::CustomizeFolder(PathBuf::new())),
+                    "mini" => {
+                        self.toggle_mini();
+                        None
+                    }
                     x if x.starts_with("etiqueta") => x[8..].parse().ok().map(Action::ToggleTag),
                     _ => None,
                 };
@@ -107,6 +116,31 @@ impl ExplorerApp {
             "clave" => {
                 if let Some((a, pw)) = arg.split_once('|') {
                     crate::archive::set_password(std::path::Path::new(a), pw);
+                }
+            }
+            // `estilo:CARPETA|color=RRGGBB|badge=nombre|icon=RUTA|bg=RRGGBB|bgimg=RUTA`.
+            "estilo" => {
+                let mut parts = arg.split('|');
+                let dir = PathBuf::from(parts.next().unwrap_or_default());
+                let mut st = crate::identity::Style::default();
+                let rgb = |v: &str| (v.len() == 6).then(|| [0, 2, 4].map(|i| u8::from_str_radix(&v[i..i + 2], 16).unwrap_or(0)));
+                for p in parts {
+                    match p.split_once('=') {
+                        Some(("color", v)) => st.color = rgb(v),
+                        Some(("badge", v)) => st.badge = Some(v.to_string()),
+                        Some(("icon", v)) => st.icon = Some(PathBuf::from(v)),
+                        Some(("bg", v)) => st.bg_color = rgb(v),
+                        Some(("bgimg", v)) => st.bg_image = Some(PathBuf::from(v)),
+                        _ => {}
+                    }
+                }
+                crate::identity::set(&dir, st);
+            }
+            "mini_dir" => self.mini_enter(PathBuf::from(arg)),
+            // `mini:texto`: escribe en la búsqueda de Lince Mini.
+            "mini" => {
+                if let Some(m) = self.mini.as_mut() {
+                    m.query = arg;
                 }
             }
             "ajustes" => {

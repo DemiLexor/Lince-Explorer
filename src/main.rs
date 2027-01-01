@@ -8,6 +8,8 @@ mod gfx;
 mod lan;
 mod ops;
 mod rules;
+mod identity;
+mod imgtools;
 mod search;
 mod settings;
 mod trace;

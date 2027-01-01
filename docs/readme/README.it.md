@@ -64,14 +64,11 @@
 > La prima volta Windows SmartScreen potrebbe mostrare "PC protetto da Windows", perché l'app non ha ancora una firma digitale: fai clic su
 > **Ulteriori informazioni** e poi su **Esegui comunque**.
 
-## Novità della 0.1.12
+## Novità della 0.1.13
 
-- **Organizza**: un pulsante nella barra dei comandi sistema i file sparsi di una cartella in sottocartelle per tipo (pdf, html, jpg… oppure Immagini, Documenti, Codice…).
-- **Scaffale**: raccogli file da più cartelle e rilasciali tutti insieme in un'altra.
-- **Regole automatiche**: "tutto ciò che arriva in Download, se è un PDF, va in Documenti\PDF".
-- **Versioni precedenti** di un file, dalle copie che Windows conserva già.
-- **Casseforti cifrate**: una cartella protetta da password che si apre come qualsiasi altra.
-- <kbd>Win</kbd>+<kbd>E</kbd> torna ad aprire Lince nelle build recenti di Windows 11.
+- **Lince Mini**: premi <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spazio</kbd> in qualsiasi app, trova un file e trascinalo direttamente in Premiere, Blender o nel tuo editor di codice.
+- **Azioni adatte a ciò che selezioni**: immagini (converti, ridimensiona, comprimi, metadati, confronta), archivi (guarda dentro, estrai qui, verifica) e progetti di codice (terminale, editor, stato e modifiche Git).
+- **Identità delle cartelle**: dai a una cartella il suo colore, badge, icona e sfondo.
 
 L'elenco completo è in [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Tutto è a portata di clic nel menu **Strumenti** (la chiave inglese), ognuno co
 
 ![Versioni precedenti di un file](../capturas/versiones.png)
 
+### Lince Mini
+
+Premi <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spazio</kbd> mentre monti un video, modelli in Blender o scrivi codice: accanto al mouse appare una piccola finestra di Lince, sopra tutto. Scrivi per trovare un file (o sfoglia dallo scaffale, dalle cartelle recenti e dai luoghi) e trascinalo direttamente nell'app che stavi usando. Niente cambi di finestra, niente explorer completo, niente concentrazione persa. <kbd>Ctrl</kbd>+clic ne sceglie diversi da trascinare insieme, <kbd>Invio</kbd> apre, <kbd>Ctrl</kbd>+<kbd>Invio</kbd> mostra il file nel Lince completo, e <kbd>Esc</kbd> o un clic in qualsiasi altro punto rimette tutto com'era.
+
+![Lince Mini](../capturas/mini.png)
+
+### Azioni adatte a ciò che selezioni
+
+Il clic destro (o il pulsante che compare nella barra dei comandi) mette in cima ciò che ha senso per la selezione, senza sottomenu e senza opzioni che non c'entrano:
+
+- **Immagini**: converti in PNG, JPG, WebP, BMP, TIFF o GIF; ridimensiona in percentuale o a una dimensione massima; comprimi come JPG; modifica titolo, autori, tag, commenti e valutazione; rimuovi i dati della fotocamera, il GPS e gli altri metadati senza ricomprimere; confrontane due affiancate. Viene sempre creato un nuovo file accanto all'originale, e <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo elimina.
+- **Archivi**: guarda dentro, estrai qui (senza cartelle in più), estrai in una cartella e verifica che niente sia danneggiato.
+- **Progetti di codice** (Rust, Node.js, Python, .NET, Go, Unity… o qualsiasi repository Git): apri un terminale, apri la cartella in VS Code, Cursor, VSCodium o Zed, guarda lo stato di Git (branch, file modificati, ultimo commit) e le modifiche, a colori.
+
+![Azioni per le immagini nella barra dei comandi](../capturas/acciones-imagen.png)
+
+![Ridimensionare tre foto in una volta](../capturas/redimensionar.png)
+
+![Azioni per gli archivi](../capturas/acciones-zip.png)
+
+![Modifiche Git di un progetto](../capturas/git.png)
+
+### Le tue cartelle, a modo tuo
+
+**Personalizza cartella** (clic destro su una cartella): un colore, un badge (immagini, musica, codice, Git, Blender, un lucchetto…), una tua immagine come icona, e un colore o un'immagine come sfondo quando la apri. Lo conserva Lince stesso, quindi funziona su qualsiasi unità, non tocca la cartella né il suo `desktop.ini`, e segue la cartella quando la rinomini.
+
+![Cartelle con i loro colori e badge](../capturas/identidad.png)
+
+![Personalizza cartella](../capturas/personalizar.png)
+
+![Una cartella con il suo sfondo](../capturas/fondo.png)
+
 ### Tutti i comandi e le scorciatoie
 
-**Tavolozza dei comandi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, o <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spazio</kbd> da qualsiasi app): scrivi quello che vuoi fare.
+**Tavolozza dei comandi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): scrivi quello che vuoi fare.
 
 ![Tavolozza dei comandi](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Ogni scorciatoia si può cambiare in Impostazioni › Scorciatoie.
 
 | Tasti | Cosa fanno |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> o <kbd>F1</kbd> | Tavolozza dei comandi (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spazio</kbd> da qualsiasi app) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> o <kbd>F1</kbd> | Tavolozza dei comandi |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spazio</kbd> | Lince Mini, da qualsiasi app |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>F</kbd> | Cerca / ricerca avanzata |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Vai a una cartella |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Nuova scheda / chiudi scheda |

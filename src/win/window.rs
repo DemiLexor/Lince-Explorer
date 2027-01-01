@@ -36,6 +36,10 @@ pub fn global_hotkey(hwnd: isize, on_press: impl Fn() + Send + 'static) {
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
             if msg.message == WM_HOTKEY {
+                if HOTKEY_MINI.load(std::sync::atomic::Ordering::Relaxed) {
+                    on_press();
+                    continue;
+                }
                 let h = HWND(hwnd as *mut _);
                 if !windows::Win32::UI::WindowsAndMessaging::IsWindowVisible(h).as_bool() {
                     let _ = ShowWindow(h, windows::Win32::UI::WindowsAndMessaging::SW_SHOW);
@@ -197,5 +201,78 @@ pub fn trim_memory() {
     use windows::Win32::System::Threading::{GetCurrentProcess, SetProcessWorkingSetSize};
     unsafe {
         let _ = SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
+    }
+}
+
+/// El atajo global abre Lince Mini (el hilo del atajo no toca la ventana: lo hace la aplicación).
+pub static HOTKEY_MINI: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Dónde y cómo estaba la ventana antes de pasar a Lince Mini.
+#[derive(Clone)]
+pub struct Placement {
+    wp: windows::Win32::UI::WindowsAndMessaging::WINDOWPLACEMENT,
+    pub visible: bool,
+}
+
+pub fn placement(hwnd: isize) -> Placement {
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindowPlacement, WINDOWPLACEMENT};
+    let mut wp = WINDOWPLACEMENT { length: std::mem::size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+    unsafe {
+        let _ = GetWindowPlacement(HWND(hwnd as *mut _), &mut wp);
+    }
+    Placement { wp, visible: is_visible(hwnd) }
+}
+
+/// Lince Mini: `w`×`h` puntos junto al ratón (dentro de la pantalla donde está), siempre encima.
+/// No la enseña si estaba escondida (eso lo hace el primer fotograma).
+pub fn enter_mini(hwnd: isize, w: f32, h: f32, topmost: bool) {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint};
+    use windows::Win32::UI::HiDpi::GetDpiForWindow;
+    use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, HWND_TOPMOST, IsZoomed, SW_RESTORE, SWP_NOACTIVATE, SetWindowPos, ShowWindow};
+    let hw = HWND(hwnd as *mut _);
+    unsafe {
+        if IsZoomed(hw).as_bool() && is_visible(hwnd) {
+            let _ = ShowWindow(hw, SW_RESTORE);
+        }
+        let mut pt = POINT::default();
+        let _ = GetCursorPos(&mut pt);
+        let mon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let _ = GetMonitorInfoW(mon, &mut mi);
+        let wa = mi.rcWork;
+        // El tamaño en píxeles con la escala de esa pantalla (la ventana se mueve a ella).
+        let dpi = windows::Win32::UI::HiDpi::GetDpiForMonitor;
+        let mut dx = 0u32;
+        let mut dy = 0u32;
+        let scale = if dpi(mon, windows::Win32::UI::HiDpi::MDT_EFFECTIVE_DPI, &mut dx, &mut dy).is_ok() && dx > 0 { dx as f32 / 96.0 } else { GetDpiForWindow(hw) as f32 / 96.0 };
+        let (pw, ph) = ((w * scale) as i32, (h * scale) as i32);
+        let x = (pt.x - pw / 2).clamp(wa.left + 8, (wa.right - pw - 8).max(wa.left));
+        let y = (pt.y - 40).clamp(wa.top + 8, (wa.bottom - ph - 8).max(wa.top));
+        let _ = SetWindowPos(hw, topmost.then_some(HWND_TOPMOST), x, y, pw, ph, SWP_NOACTIVATE | if topmost { Default::default() } else { windows::Win32::UI::WindowsAndMessaging::SWP_NOZORDER });
+    }
+}
+
+/// Deja la ventana como estaba antes de Lince Mini (sin «siempre encima»). Si estaba escondida,
+/// se esconde. Sin `activate` (se cerró al usar otro programa) se queda detrás de ese programa.
+pub fn leave_mini(hwnd: isize, p: &Placement, activate: bool) {
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, HWND_NOTOPMOST, SW_HIDE, SW_SHOWMAXIMIZED, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPlacement, SetWindowPos};
+    let hw = HWND(hwnd as *mut _);
+    unsafe {
+        if !p.visible {
+            hide(hwnd);
+        }
+        let _ = SetWindowPos(hw, Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        let mut wp = p.wp;
+        if !p.visible {
+            wp.showCmd = SW_HIDE.0 as u32;
+        } else if !activate && wp.showCmd != SW_SHOWMAXIMIZED.0 as u32 {
+            wp.showCmd = SW_SHOWNOACTIVATE.0 as u32;
+        }
+        let _ = SetWindowPlacement(hw, &wp);
+        let fg = GetForegroundWindow();
+        if p.visible && !activate && !fg.is_invalid() && fg != hw {
+            let _ = SetWindowPos(hw, Some(fg), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
     }
 }

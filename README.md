@@ -64,14 +64,11 @@
 > Windows SmartScreen may say "Windows protected your PC" the first time, because the app isn't code-signed yet: click
 > **More info**, then **Run anyway**.
 
-## What's new in 0.1.12
+## What's new in 0.1.13
 
-- **Organize**: one button in the command bar sorts the loose files of a folder into subfolders by type (pdf, html, jpg… or Images, Documents, Code…).
-- **Shelf**: collect files from several folders and drop them all together in another one.
-- **Automatic rules**: "whatever lands in Downloads, if it's a PDF, goes to Documents\PDF".
-- **Previous versions** of a file, from the copies Windows already keeps.
-- **Encrypted vaults**: a password-protected folder that opens like any other.
-- <kbd>Win</kbd>+<kbd>E</kbd> opens Lince again on recent Windows 11 builds.
+- **Lince Mini**: press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> in any app, find a file and drag it straight into Premiere, Blender or your code editor.
+- **Actions that fit what you select**: images (convert, resize, compress, metadata, compare), archives (look inside, extract here, check) and code projects (terminal, editor, Git status and changes).
+- **Folder identity**: give a folder its own colour, badge, icon and background.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Everything is one click away in the **Tools** menu (the wrench), each with a lin
 
 ![Previous versions of a file](docs/capturas/versiones.png)
 
+### Lince Mini
+
+Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> while you are editing a video, modelling in Blender or writing code: a small Lince window appears next to the mouse, on top of everything. Type to find a file (or browse from the shelf, your recent folders and places) and drag it straight into the app you were using. No switching windows, no full explorer, no lost focus. <kbd>Ctrl</kbd>+click picks several to drag together, <kbd>Enter</kbd> opens, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> shows the file in the full Lince, and <kbd>Esc</kbd> or clicking anywhere else puts everything back as it was.
+
+![Lince Mini](docs/capturas/mini.png)
+
+### Actions that fit what you select
+
+Right click (or the button that appears in the command bar) puts what makes sense for the selection at the top, without submenus and without options that don't apply:
+
+- **Images**: convert to PNG, JPG, WebP, BMP, TIFF or GIF; resize by percentage or to a maximum size; compress as JPG; edit title, authors, tags, comments and rating; remove camera, GPS and other metadata without recompressing; compare two side by side. A new file is always created next to the original, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> removes it.
+- **Archives**: look inside, extract here (no extra folder), extract to a folder, and check that nothing is damaged.
+- **Code projects** (Rust, Node.js, Python, .NET, Go, Unity… or any Git repository): open a terminal, open the folder in VS Code, Cursor, VSCodium or Zed, see the Git status (branch, changed files, last commit) and the changes, coloured.
+
+![Image actions in the command bar](docs/capturas/acciones-imagen.png)
+
+![Resize three photos at once](docs/capturas/redimensionar.png)
+
+![Archive actions](docs/capturas/acciones-zip.png)
+
+![Git changes of a project](docs/capturas/git.png)
+
+### Your folders, your way
+
+**Customize folder** (right click on a folder): a colour, a badge (pictures, music, code, Git, Blender, a lock…), your own image as the icon, and a colour or picture as the background when you open it. Lince keeps this itself, so it works on any drive, doesn't touch the folder or its `desktop.ini`, and follows the folder when you rename it.
+
+![Folders with their own colours and badges](docs/capturas/identidad.png)
+
+![Customize folder](docs/capturas/personalizar.png)
+
+![A folder with its own background](docs/capturas/fondo.png)
+
 ### Every command and shortcut
 
-**Command palette** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> from any app): type what you want to do.
+**Command palette** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): type what you want to do.
 
 ![Command palette](docs/capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Every shortcut can be changed in Settings › Shortcuts.
 
 | Keys | What they do |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> or <kbd>F1</kbd> | Command palette (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> from any app) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> or <kbd>F1</kbd> | Command palette |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini, from any app |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Search / advanced search |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Go to a folder |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | New tab / close tab |

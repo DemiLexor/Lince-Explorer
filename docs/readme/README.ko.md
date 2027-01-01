@@ -64,14 +64,11 @@
 > 앱에 아직 코드 서명이 되어 있지 않아 처음 실행할 때 Windows SmartScreen이 "Windows의 PC 보호"라고 표시할 수 있습니다:
 > **추가 정보**를 클릭한 다음 **실행**을 클릭하세요.
 
-## 0.1.12의 새로운 기능
+## 0.1.13의 새로운 기능
 
-- **정리**: 명령 모음의 버튼 하나로 폴더에 흩어진 파일을 형식별 하위 폴더로 나눕니다(pdf, html, jpg… 또는 이미지, 문서, 코드…).
-- **선반**: 여러 폴더에서 파일을 모아 다른 폴더에 한꺼번에 놓습니다.
-- **자동 규칙**: "다운로드에 들어온 파일이 PDF라면 문서\PDF로".
-- Windows가 이미 보관하고 있는 사본에서 파일의 **이전 버전**을 꺼낼 수 있습니다.
-- **암호화된 금고**: 암호로 보호되면서도 다른 폴더처럼 열리는 폴더.
-- 최신 Windows 11 빌드에서 <kbd>Win</kbd>+<kbd>E</kbd>로 다시 Lince가 열립니다.
+- **Lince Mini**: 어느 앱에서든 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>를 누르고 파일을 찾아 Premiere, Blender 또는 코드 편집기로 바로 끌어다 놓으세요.
+- **선택한 항목에 맞는 작업**: 이미지(변환, 크기 조정, 압축, 메타데이터, 비교), 압축 파일(내용 보기, 여기에 풀기, 검사), 코드 프로젝트(터미널, 편집기, Git 상태와 변경 내용).
+- **폴더 개성**: 폴더마다 고유한 색, 배지, 아이콘, 배경을 지정하세요.
 
 전체 목록은 [CHANGELOG.md](../../CHANGELOG.md)에 있습니다.
 
@@ -219,9 +216,41 @@ ZIP 또는 7z로 **압축**하고, 원하면 AES-256 암호를 걸 수 있습니
 
 ![파일의 이전 버전](../capturas/versiones.png)
 
+### Lince Mini
+
+동영상을 편집하거나 Blender로 모델링하거나 코드를 작성하는 중에 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>를 누르면 마우스 옆에 작은 Lince 창이 모든 창 위에 나타납니다. 입력해서 파일을 찾고(또는 선반, 최근 폴더, 위치에서 둘러보고) 사용하던 앱으로 바로 끌어다 놓으세요. 창을 전환할 필요도, 탐색기 전체를 열 필요도 없고, 흐름도 끊기지 않습니다. <kbd>Ctrl</kbd>+클릭으로 여러 개를 골라 함께 끌고, <kbd>Enter</kbd>로 열고, <kbd>Ctrl</kbd>+<kbd>Enter</kbd>로 전체 Lince에서 파일을 보여 주며, <kbd>Esc</kbd>를 누르거나 다른 곳을 클릭하면 모든 것이 원래대로 돌아갑니다.
+
+![Lince Mini](../capturas/mini.png)
+
+### 선택한 항목에 맞는 작업
+
+마우스 오른쪽 클릭(또는 명령 모음에 나타나는 버튼)으로 선택한 항목에 맞는 작업이 맨 위에 표시됩니다. 하위 메뉴도, 해당되지 않는 옵션도 없습니다:
+
+- **이미지**: PNG, JPG, WebP, BMP, TIFF 또는 GIF로 변환, 백분율이나 최대 크기로 크기 조정, JPG로 압축, 제목·만든 이·태그·설명·등급 편집, 다시 압축하지 않고 카메라, GPS 등의 메타데이터 제거, 두 장을 나란히 비교. 항상 원본 옆에 새 파일이 만들어지며, <kbd>Ctrl</kbd>+<kbd>Z</kbd>로 지울 수 있습니다.
+- **압축 파일**: 내용 보기, 여기에 풀기(불필요한 폴더 없이), 폴더에 풀기, 손상 여부 검사.
+- **코드 프로젝트**(Rust, Node.js, Python, .NET, Go, Unity… 또는 모든 Git 저장소): 터미널 열기, VS Code, Cursor, VSCodium 또는 Zed에서 폴더 열기, Git 상태(브랜치, 변경된 파일, 마지막 커밋)와 변경 내용을 색으로 구분해 보기.
+
+![명령 모음의 이미지 작업](../capturas/acciones-imagen.png)
+
+![사진 세 장을 한 번에 크기 조정](../capturas/redimensionar.png)
+
+![압축 파일 작업](../capturas/acciones-zip.png)
+
+![프로젝트의 Git 변경 내용](../capturas/git.png)
+
+### 내 폴더를 내 방식대로
+
+**폴더 사용자 지정**(폴더를 마우스 오른쪽 클릭): 색, 배지(사진, 음악, 코드, Git, Blender, 자물쇠…), 아이콘으로 쓸 나만의 이미지, 폴더를 열었을 때 배경으로 쓸 색이나 그림. Lince가 직접 저장하므로 어떤 드라이브에서든 작동하고, 폴더나 그 `desktop.ini`를 건드리지 않으며, 폴더 이름을 바꿔도 따라갑니다.
+
+![고유한 색과 배지가 있는 폴더](../capturas/identidad.png)
+
+![폴더 사용자 지정](../capturas/personalizar.png)
+
+![고유한 배경이 있는 폴더](../capturas/fondo.png)
+
 ### 모든 명령과 단축키
 
-**명령 팔레트**(<kbd>Ctrl</kbd>+<kbd>P</kbd>, 또는 어느 앱에서든 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>): 하고 싶은 일을 입력하세요.
+**명령 팔레트**(<kbd>Ctrl</kbd>+<kbd>P</kbd>): 하고 싶은 일을 입력하세요.
 
 ![명령 팔레트](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ ZIP 또는 7z로 **압축**하고, 원하면 AES-256 암호를 걸 수 있습니
 
 | 키 | 기능 |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> 또는 <kbd>F1</kbd> | 명령 팔레트(어느 앱에서든 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> 또는 <kbd>F1</kbd> | 명령 팔레트 |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | 어느 앱에서든 Lince Mini |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | 검색 / 고급 검색 |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | 폴더로 이동 |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | 새 탭 / 탭 닫기 |

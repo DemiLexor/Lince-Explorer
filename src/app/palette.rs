@@ -120,6 +120,15 @@ fn commands() -> Vec<(&'static str, &'static str, Action)> {
         ("Nueva bóveda cifrada…", "", Action::NewVault),
         ("Organizar la carpeta por tipo de archivo…", "", Action::Organize),
         ("Cerrar la bóveda", "", Action::LockVault(std::path::PathBuf::new())),
+        ("Personalizar carpeta (color, insignia, icono, fondo)…", "", Action::CustomizeFolder(std::path::PathBuf::new())),
+        ("Convertir formato de imagen…", "", Action::ImageTool(0)),
+        ("Redimensionar imágenes…", "", Action::ImageTool(1)),
+        ("Comprimir imágenes…", "", Action::ImageTool(2)),
+        ("Quitar los metadatos de las imágenes…", "", Action::ImageTool(3)),
+        ("Comparar las dos imágenes elegidas", "", Action::CompareImages),
+        ("Abrir la carpeta en el editor de código", "", Action::OpenEditor(std::path::PathBuf::new())),
+        ("Estado de Git…", "", Action::GitWindow(std::path::PathBuf::new(), 0)),
+        ("Ver los cambios de Git…", "", Action::GitWindow(std::path::PathBuf::new(), 1)),
     ]
 }
 

@@ -64,14 +64,11 @@
 > Saat pertama kali dijalankan, Windows SmartScreen mungkin menampilkan "Windows protected your PC" karena aplikasi ini belum ditandatangani secara digital: klik
 > **More info**, lalu **Run anyway**.
 
-## Yang baru di 0.1.12
+## Yang baru di 0.1.13
 
-- **Rapikan**: satu tombol di bilah perintah memilah file lepas dalam sebuah folder ke subfolder menurut jenisnya (pdf, html, jpg… atau Gambar, Dokumen, Kode…).
-- **Rak**: kumpulkan file dari beberapa folder lalu taruh semuanya sekaligus di folder lain.
-- **Aturan otomatis**: "apa pun yang masuk ke Unduhan, kalau PDF, dipindahkan ke Dokumen\PDF".
-- **Versi sebelumnya** dari sebuah file, dari salinan yang memang sudah disimpan Windows.
-- **Brankas terenkripsi**: folder yang dilindungi kata sandi dan terbuka seperti folder lainnya.
-- <kbd>Win</kbd>+<kbd>E</kbd> kembali membuka Lince di build Windows 11 terbaru.
+- **Lince Mini**: tekan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> di aplikasi mana pun, temukan file, lalu seret langsung ke Premiere, Blender, atau editor kode Anda.
+- **Tindakan yang sesuai dengan pilihan Anda**: gambar (konversi, ubah ukuran, kompres, metadata, bandingkan), arsip (lihat isinya, ekstrak di sini, periksa), dan proyek kode (terminal, editor, status dan perubahan Git).
+- **Identitas folder**: beri folder warna, lencana, ikon, dan latar belakangnya sendiri.
 
 Daftar lengkapnya ada di [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Semuanya hanya sejauh satu klik di menu **Alat** (ikon kunci pas), masing-masing
 
 ![Versi sebelumnya dari sebuah file](../capturas/versiones.png)
 
+### Lince Mini
+
+Tekan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> saat Anda sedang mengedit video, membuat model di Blender, atau menulis kode: jendela Lince kecil muncul di samping mouse, di atas semua jendela lain. Ketik untuk mencari file (atau jelajahi dari rak, folder terbaru, dan lokasi Anda) lalu seret langsung ke aplikasi yang sedang Anda pakai. Tanpa berpindah jendela, tanpa membuka penjelajah lengkap, tanpa kehilangan fokus. <kbd>Ctrl</kbd>+klik memilih beberapa file untuk diseret bersama, <kbd>Enter</kbd> membuka, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> menampilkan file di Lince versi lengkap, dan <kbd>Esc</kbd> atau klik di tempat lain mengembalikan semuanya seperti semula.
+
+![Lince Mini](../capturas/mini.png)
+
+### Tindakan yang sesuai dengan pilihan Anda
+
+Klik kanan (atau tombol yang muncul di bilah perintah) menaruh apa yang masuk akal untuk pilihan Anda di bagian atas, tanpa submenu dan tanpa opsi yang tidak relevan:
+
+- **Gambar**: konversi ke PNG, JPG, WebP, BMP, TIFF, atau GIF; ubah ukuran menurut persentase atau ke ukuran maksimum; kompres sebagai JPG; edit judul, penulis, tag, komentar, dan rating; hapus data kamera, GPS, dan metadata lain tanpa kompresi ulang; bandingkan dua gambar berdampingan. File baru selalu dibuat di samping file asli, dan <kbd>Ctrl</kbd>+<kbd>Z</kbd> menghapusnya.
+- **Arsip**: lihat isinya, ekstrak di sini (tanpa folder tambahan), ekstrak ke folder, dan periksa bahwa tidak ada yang rusak.
+- **Proyek kode** (Rust, Node.js, Python, .NET, Go, Unity… atau repositori Git apa pun): buka terminal, buka folder di VS Code, Cursor, VSCodium, atau Zed, lihat status Git (branch, file yang berubah, commit terakhir) dan perubahannya, berwarna.
+
+![Tindakan gambar di bilah perintah](../capturas/acciones-imagen.png)
+
+![Mengubah ukuran tiga foto sekaligus](../capturas/redimensionar.png)
+
+![Tindakan arsip](../capturas/acciones-zip.png)
+
+![Perubahan Git sebuah proyek](../capturas/git.png)
+
+### Folder Anda, sesuai selera Anda
+
+**Sesuaikan folder** (klik kanan pada folder): warna, lencana (gambar, musik, kode, Git, Blender, gembok…), gambar Anda sendiri sebagai ikon, serta warna atau gambar sebagai latar belakang saat Anda membukanya. Lince menyimpannya sendiri, jadi fitur ini berfungsi di drive mana pun, tidak menyentuh folder maupun `desktop.ini`-nya, dan tetap mengikuti folder saat Anda mengganti namanya.
+
+![Folder dengan warna dan lencananya sendiri](../capturas/identidad.png)
+
+![Sesuaikan folder](../capturas/personalizar.png)
+
+![Folder dengan latar belakangnya sendiri](../capturas/fondo.png)
+
 ### Semua perintah dan pintasan
 
-**Palet perintah** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, atau <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> dari aplikasi mana pun): ketik apa yang ingin Anda lakukan.
+**Palet perintah** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): ketik apa yang ingin Anda lakukan.
 
 ![Palet perintah](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Semua pintasan bisa diubah di Pengaturan › Pintasan.
 
 | Tombol | Fungsi |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> atau <kbd>F1</kbd> | Palet perintah (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> dari aplikasi mana pun) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> atau <kbd>F1</kbd> | Palet perintah |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini, dari aplikasi mana pun |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Cari / pencarian lanjutan |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Buka folder |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Tab baru / tutup tab |

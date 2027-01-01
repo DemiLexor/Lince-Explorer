@@ -115,6 +115,26 @@ lados y las diferencias línea a línea.
   `archive::lock` olvida la contraseña y borra lo que se sacó al temporal.
 - `src/app/tools2.rs`: las ventanas de todo lo anterior.
 
+## Acciones contextuales, identidad de carpetas y Lince Mini
+
+- `src/app/smart.rs`: qué es lo elegido (`Smart`: imágenes, un comprimido o un proyecto) y sus
+  acciones, en el menú contextual y en el botón de la barra de comandos; también sus ventanas
+  (herramientas de imagen, metadatos, Git, «Personalizar carpeta») y el fondo de la carpeta. Lo
+  elegido se recuerda entre fotogramas para no mirar el disco en cada uno.
+- `src/imgtools.rs`: convertir, redimensionar, comprimir y quitar metadatos (crate `image`; el JPEG y
+  el PNG se limpian sin volver a comprimir). Siempre escribe un archivo nuevo al lado.
+- `src/win/props.rs`: metadatos con el sistema de propiedades de Windows (lo mismo que ve el
+  Explorador). `src/win/devtools.rs`: tipo de proyecto, `git status`/`git diff` y el editor instalado.
+- `archive::verify` lee todo el comprimido comprobando cada archivo; `archive::extract_here` extrae a
+  una carpeta temporal al lado y luego mueve lo extraído con nombres libres.
+- `src/identity.rs`: el estilo de cada carpeta (`carpetas.json`). `IconKey::for_entry` da
+  `IconKey::Styled(spec)` a las carpetas con estilo y el hilo de iconos las dibuja con resvg (carpeta
+  de color, imagen propia e insignia de Material Icon Theme). No se guardan en la caché de iconos.
+- `src/app/mini.rs`: Lince Mini. Es la misma ventana: el atajo global guarda su posición
+  (`window::placement`), la pone pequeña y encima de todo junto al ratón (`window::enter_mini`) y
+  `draw` pinta solo la ventanita. Al cerrar (Esc, perder el foco, soltar lo arrastrado en otro
+  programa) `window::leave_mini` la deja como estaba; si estaba escondida vuelve a segundo plano.
+
 ## Capturas para la documentación
 
 Las capturas de `docs/capturas/` se hacen sin tocar el ratón ni el teclado: con la variable
@@ -124,9 +144,12 @@ Las capturas de `docs/capturas/` se hacen sin tocar el ratón ni el teclado: con
 - `act:NOMBRE` abre una herramienta: `vistazo`, `mapa`, `duplicados`, `doble`, `comparar`,
   `sincronizar`, `telefono`, `telefono_qr`, `avanzada`, `comprimir`, `renombrar`, `tamaños`,
   `etiqueta0`…`etiqueta6`, `estante`, `reglas`, `versiones`, `boveda`, `cerrar_boveda`, `organizar`,
-  o cambia de vista (`lista`, `iconos`, `columnas`, `galeria`).
+  `imagen0`…`imagen3` (convertir, redimensionar, comprimir, quitar metadatos), `metadatos`, `git`,
+  `git_cambios`, `personalizar`, `mini`, o cambia de vista (`lista`, `iconos`, `columnas`, `galeria`).
 - `estante+:RUTA|RUTA` deja esas rutas en el estante; `clave:BÓVEDA|contraseña` la abre sin escribirla.
-- `menu:NOMBRE` abre un menú (`herramientas`, `mas`, `nuevo`, `ordenar`, `ver`, `vermas`).
+- `estilo:CARPETA|color=RRGGBB|badge=nombre|icon=RUTA|bg=RRGGBB|bgimg=RUTA` personaliza una carpeta.
+- `mini_dir:RUTA` y `mini:texto`: qué carpeta muestra Lince Mini y qué se escribe en su búsqueda.
+- `menu:NOMBRE` abre un menú (`herramientas`, `mas`, `nuevo`, `ordenar`, `ver`, `vermas`, `contextual`).
 - `buscar:texto`, `paleta:texto`, `dir:texto` (barra de direcciones), `ajustes:N` (pestaña de
   Configuración), `pestaña:RUTA`, `activa:N`, `ir:RUTA` y `espera:N` (fotogramas).
 
@@ -137,4 +160,5 @@ set LINCE_CAPTURAS=pestaña:D:\Demo\b;activa:0;act:doble;act:comparar
 lince.exe D:\Demo\a
 ```
 
-Sin la variable no hace nada.
+Sin la variable no hace nada. Con ella la ventana se enseña sin activarse, para no quitarle el foco
+(ni las teclas) a lo que se esté usando mientras se hacen las capturas.

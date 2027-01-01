@@ -396,6 +396,10 @@ impl ExplorerApp {
         let ctx = ui.ctx().clone();
         let mut actions: Vec<Action> = Vec::new();
 
+        if self.mini.is_some() {
+            egui::CentralPanel::default().frame(egui::Frame::new().fill(self.pal.bg)).show(ui, |ui| self.mini_ui(ui));
+            return;
+        }
         let dropped: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()).collect());
         if !dropped.is_empty() {
             self.dropped(dropped);
@@ -437,6 +441,7 @@ impl ExplorerApp {
         self.versions_window(&ctx);
         self.vault_window(&ctx);
         self.organize_window(&ctx);
+        self.smart_windows(&ctx);
         self.shelf_panel(&ctx, &mut actions);
 
         for a in actions {
@@ -590,7 +595,7 @@ impl ExplorerApp {
                 }
             });
         }
-        if self.confirm_delete.is_some() || self.rename.is_some() || self.bulk.is_some() || self.palette.is_some() || self.prefs.open || self.tab_rename.is_some() || self.pack.is_some() || self.pw.is_some() || self.sync.is_some() {
+        if self.confirm_delete.is_some() || self.rename.is_some() || self.bulk.is_some() || self.palette.is_some() || self.prefs.open || self.tab_rename.is_some() || self.pack.is_some() || self.pw.is_some() || self.sync.is_some() || self.modal_tool_open() {
             return;
         }
         let km = std::mem::take(&mut self.keymap);
@@ -1120,6 +1125,7 @@ impl ExplorerApp {
                     let images = has_sel && !crate::archive::is_inside(&here) && sel.iter().all(|p| matches!(ext(p).as_str(), "jpg" | "jpeg" | "png" | "bmp" | "tif" | "tiff" | "gif"));
                     let archive = one && crate::archive::is_archive_path(&sel[0]) && !sel[0].is_dir() && !crate::archive::is_vault(&sel[0]);
                     let vault = crate::archive::split(&here).map(|(a, _)| a).filter(|a| crate::archive::is_vault(a));
+                    let smart = if in_trash || !folder { None } else { super::smart::current(&sel, &here) };
 
                     let r = cmd_button(ui, &pal, '\u{E710}', Some("Nuevo"), true, folder);
                     if self.demo_menu("nuevo") {
@@ -1229,7 +1235,12 @@ impl ExplorerApp {
                     } else {
                         &[]
                     };
-                    let need: f32 = labels.iter().map(|l| cmd_width(ui, Some(l), false)).sum::<f32>() + 13.0 * 2.0 + 38.0 + cmd_width(ui, Some("Detalles"), false) + 8.0;
+                    let need: f32 = labels.iter().map(|l| cmd_width(ui, Some(l), false)).sum::<f32>()
+                        + 13.0 * 2.0
+                        + 38.0
+                        + cmd_width(ui, Some("Detalles"), false)
+                        + 8.0
+                        + smart.as_ref().map_or(0.0, |s| cmd_width(ui, Some(super::smart::button_label(s).1), true));
                     let wide = ui.available_width() >= need;
                     let lab = |l: &'static str| if wide { Some(l) } else { None };
                     if images && !in_trash {
@@ -1248,6 +1259,17 @@ impl ExplorerApp {
                         if cmd_button(ui, &pal, '\u{E8B7}', lab("Extraer todo"), false, true).on_hover_text("Extraer todo").clicked() {
                             actions.push(Action::Extract(sel[0].clone()));
                         }
+                    }
+                    if let Some(s) = &smart {
+                        let (g, l) = super::smart::button_label(s);
+                        let r = cmd_button(ui, &pal, g, Some(l), true, true);
+                        if self.demo_menu("contextual") {
+                            egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+                        }
+                        egui::Popup::menu(&r).show(|ui| {
+                            ui.set_min_width(230.0);
+                            super::smart::menu_items(ui, s, actions);
+                        });
                     }
                     if let Some(v) = vault {
                         cmd_sep(ui, &pal);
@@ -1283,6 +1305,12 @@ impl ExplorerApp {
                         }
                         if one && sel[0].is_file() && menu_glyph(ui, &pal, '\u{E81C}', "Versiones anteriores…", "") {
                             actions.push(Action::Versions(sel[0].clone()));
+                        }
+                        let folder_target = if one && sel[0].is_dir() { Some(sel[0].clone()) } else if !has_sel && folder && here.is_dir() { Some(here.clone()) } else { None };
+                        if let Some(f) = folder_target
+                            && menu_glyph(ui, &pal, '\u{E790}', "Personalizar carpeta…", "")
+                        {
+                            actions.push(Action::CustomizeFolder(f));
                         }
                         if menu_glyph(ui, &pal, '\u{E756}', "Abrir terminal aquí", "") {
                             actions.push(Action::Terminal(here.clone()));
@@ -2196,6 +2224,7 @@ impl ExplorerApp {
         let focused = ui.input(|i| i.viewport().focused.unwrap_or(true));
         let search = self.tabs[self.active].is_search();
         let pal = self.pal.clone();
+        let folder_bg = self.folder_bg;
 
         let mut clicked: Option<(u32, bool)> = None;
         let mut double: Option<u32> = None;
@@ -2315,7 +2344,7 @@ impl ExplorerApp {
                 let resp = ui.interact(rect, Id::unique(("fila", t.id, i)), Sense::click_and_drag());
 
                 // Fondo: rayas alternas y selección redondeada.
-                if r % 2 == 1 {
+                if r % 2 == 1 && !folder_bg {
                     ui.painter().rect_filled(rect, 0.0, pal.stripe);
                 }
                 let (sel_bg, sel_fg) = ctx_dark_selection(focused, &pal);
@@ -3573,7 +3602,20 @@ pub(super) fn item_menu(ui: &mut Ui, path: &Path, is_dir: bool, search: bool, de
     if ui.button("Abrir").clicked() {
         push(ui, Action::OpenSelected);
     }
+    // Lo propio de lo elegido (imagen, comprimido, proyecto): justo arriba, sin submenús.
+    if let Some(s) = super::smart::for_item(path) {
+        ui.separator();
+        let mut picked = Vec::new();
+        super::smart::menu_items(ui, &s, &mut picked);
+        for a in picked {
+            push(ui, a);
+        }
+        ui.separator();
+    }
     if is_dir {
+        if ui.button("Personalizar carpeta…").on_hover_text("Color, insignia, icono y fondo").clicked() {
+            push(ui, Action::CustomizeFolder(path.to_path_buf()));
+        }
         if ui.button("Abrir en una pestaña nueva").clicked() {
             push(ui, Action::NewTabAt(path.to_path_buf()));
         }
@@ -3620,10 +3662,6 @@ pub(super) fn item_menu(ui: &mut Ui, path: &Path, is_dir: bool, search: bool, de
     }
     if ui.add(egui::Button::new("Copiar ruta").shortcut_text("Ctrl+Mayús+C")).clicked() {
         push(ui, Action::CopyPath);
-    }
-    let is_zip = crate::archive::is_archive_path(path) && !crate::archive::is_inside(path);
-    if is_zip && ui.button("Extraer aquí").clicked() {
-        push(ui, Action::Extract(path.to_path_buf()));
     }
     if !is_dir && ui.button("Enviar al teléfono").clicked() {
         push(ui, Action::SendToPhone(Vec::new()));

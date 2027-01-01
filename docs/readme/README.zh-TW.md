@@ -64,14 +64,11 @@
 > 第一次執行時，Windows SmartScreen 可能會顯示「Windows 已保護您的電腦」，因為應用程式尚未進行程式碼簽署：請按一下
 > **其他資訊**，再按 **仍要執行**。
 
-## 0.1.12 版新功能
+## 0.1.13 版新功能
 
-- **整理**：命令列上的一個按鈕，就能依類型把資料夾中零散的檔案分到子資料夾（pdf、html、jpg…，或圖片、文件、程式碼…）。
-- **暫存架**：從多個資料夾收集檔案，再一起放到另一個資料夾。
-- **自動規則**：「只要進到下載資料夾的檔案是 PDF，就移到文件\PDF」。
-- 檔案的**舊版**，來自 Windows 本來就會保留的複本。
-- **加密保險箱**：受密碼保護的資料夾，開啟方式和一般資料夾一樣。
-- 在較新的 Windows 11 組建上，<kbd>Win</kbd>+<kbd>E</kbd> 又能開啟 Lince 了。
+- **Lince Mini**：在任何應用程式中按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>，找到檔案後直接拖進 Premiere、Blender 或你的程式碼編輯器。
+- **隨選取內容而變的動作**：圖片（轉換、調整大小、壓縮、中繼資料、比較）、壓縮檔（查看內容、解壓縮到這裡、檢查）和程式碼專案（終端機、編輯器、Git 狀態與變更）。
+- **資料夾個人化**：為資料夾設定專屬的顏色、徽章、圖示和背景。
 
 完整清單請見 [CHANGELOG.md](../../CHANGELOG.md)。
 
@@ -219,9 +216,41 @@ RAR 由以 Rust 撰寫的讀取器讀取，不需要 WinRAR。
 
 ![檔案的舊版](../capturas/versiones.png)
 
+### Lince Mini
+
+不論是在剪輯影片、在 Blender 中建模還是在寫程式，按下 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>，滑鼠旁邊就會出現一個置頂的 Lince 小視窗。輸入文字尋找檔案（或從暫存架、最近的資料夾和位置中瀏覽），再把它直接拖進你正在使用的應用程式。不必切換視窗，不必開啟完整的檔案總管，也不會打斷思緒。<kbd>Ctrl</kbd>+按一下可選取多個檔案一起拖曳，<kbd>Enter</kbd> 開啟，<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 在完整的 Lince 中顯示該檔案，按 <kbd>Esc</kbd> 或按一下其他任何地方，一切都會恢復原狀。
+
+![Lince Mini](../capturas/mini.png)
+
+### 隨選取內容而變的動作
+
+按右鍵（或命令列上出現的按鈕）會把適合目前選取項目的動作放在最上方，沒有子選單，也沒有用不到的選項：
+
+- **圖片**：轉換成 PNG、JPG、WebP、BMP、TIFF 或 GIF；依百分比或最大尺寸調整大小；壓縮成 JPG；編輯標題、作者、標籤、註解和分級；在不重新壓縮的情況下移除相機、GPS 等中繼資料；並排比較兩張圖片。一律會在原始檔案旁邊建立新檔案，按 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 即可移除。
+- **壓縮檔**：查看內容、解壓縮到這裡（不多建資料夾）、解壓縮到資料夾，以及檢查是否有損壞。
+- **程式碼專案**（Rust、Node.js、Python、.NET、Go、Unity…或任何 Git 存放庫）：開啟終端機、在 VS Code、Cursor、VSCodium 或 Zed 中開啟資料夾、查看 Git 狀態（分支、已變更的檔案、最後一次提交）以及以顏色標示的變更。
+
+![命令列上的圖片動作](../capturas/acciones-imagen.png)
+
+![一次調整三張相片的大小](../capturas/redimensionar.png)
+
+![壓縮檔動作](../capturas/acciones-zip.png)
+
+![專案的 Git 變更](../capturas/git.png)
+
+### 你的資料夾，由你作主
+
+**自訂資料夾**（在資料夾上按右鍵）：顏色、徽章（圖片、音樂、程式碼、Git、Blender、鎖頭…）、以你自己的圖片作為圖示，以及開啟時作為背景的顏色或圖片。這些設定由 Lince 自行保存，所以在任何磁碟機上都能使用，不會更動資料夾本身或它的 `desktop.ini`，重新命名資料夾後也會跟著走。
+
+![擁有專屬顏色與徽章的資料夾](../capturas/identidad.png)
+
+![自訂資料夾](../capturas/personalizar.png)
+
+![有專屬背景的資料夾](../capturas/fondo.png)
+
 ### 所有命令與快速鍵
 
-**命令選擇區**（<kbd>Ctrl</kbd>+<kbd>P</kbd>，或在任何應用程式中按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>）：輸入你想做的事即可。
+**命令選擇區**（<kbd>Ctrl</kbd>+<kbd>P</kbd>）：輸入你想做的事即可。
 
 ![命令選擇區](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ RAR 由以 Rust 撰寫的讀取器讀取，不需要 WinRAR。
 
 | 按鍵 | 功能 |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> 或 <kbd>F1</kbd> | 命令選擇區（在任何應用程式中按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>） |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> 或 <kbd>F1</kbd> | 命令選擇區 |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini，可在任何應用程式中使用 |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | 搜尋 / 進階搜尋 |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | 前往資料夾 |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | 新增分頁 / 關閉分頁 |

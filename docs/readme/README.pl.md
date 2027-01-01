@@ -64,14 +64,11 @@
 > Przy pierwszym uruchomieniu Windows SmartScreen może wyświetlić komunikat „System Windows ochronił ten komputer”, bo aplikacja nie ma jeszcze podpisu cyfrowego: kliknij
 > **Więcej informacji**, a potem **Uruchom mimo to**.
 
-## Co nowego w 0.1.12
+## Co nowego w 0.1.13
 
-- **Porządkuj**: jeden przycisk na pasku poleceń rozkłada luźne pliki folderu do podfolderów według typu (pdf, html, jpg… albo Obrazy, Dokumenty, Kod…).
-- **Półka**: zbierz pliki z kilku folderów i upuść je wszystkie razem w innym.
-- **Reguły automatyczne**: „wszystko, co trafi do Pobranych, jeśli to PDF, idzie do Dokumenty\PDF”.
-- **Poprzednie wersje** pliku, z kopii, które Windows już przechowuje.
-- **Szyfrowane sejfy**: folder chroniony hasłem, który otwiera się jak każdy inny.
-- <kbd>Win</kbd>+<kbd>E</kbd> znów otwiera Lince w najnowszych kompilacjach Windows 11.
+- **Lince Mini**: naciśnij <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> w dowolnej aplikacji, znajdź plik i przeciągnij go prosto do Premiere, Blender lub swojego edytora kodu.
+- **Akcje dopasowane do zaznaczenia**: obrazy (konwersja, zmiana rozmiaru, kompresja, metadane, porównanie), archiwa (podgląd zawartości, wypakuj tutaj, sprawdź) i projekty kodu (terminal, edytor, stan i zmiany Git).
+- **Tożsamość folderów**: nadaj folderowi własny kolor, plakietkę, ikonę i tło.
 
 Pełna lista jest w pliku [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Wszystko jest pod ręką w menu **Narzędzia** (klucz francuski), a przy każdym
 
 ![Poprzednie wersje pliku](../capturas/versiones.png)
 
+### Lince Mini
+
+Naciśnij <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>, gdy montujesz wideo, modelujesz w programie Blender lub piszesz kod: obok kursora myszy pojawi się małe okno Lince, nad wszystkimi innymi. Pisz, aby znaleźć plik (albo przeglądaj z półki, ostatnich folderów i miejsc), i przeciągnij go prosto do aplikacji, której używałeś. Bez przełączania okien, bez pełnego eksploratora, bez utraty skupienia. <kbd>Ctrl</kbd>+kliknięcie wybiera kilka plików do przeciągnięcia razem, <kbd>Enter</kbd> otwiera, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> pokazuje plik w pełnym Lince, a <kbd>Esc</kbd> lub kliknięcie w dowolnym innym miejscu przywraca wszystko do poprzedniego stanu.
+
+![Lince Mini](../capturas/mini.png)
+
+### Akcje dopasowane do zaznaczenia
+
+Prawy przycisk myszy (lub przycisk, który pojawia się na pasku poleceń) wyświetla na górze to, co ma sens dla zaznaczenia, bez podmenu i bez opcji, które nie pasują:
+
+- **Obrazy**: konwersja do PNG, JPG, WebP, BMP, TIFF lub GIF; zmiana rozmiaru procentowo lub do maksymalnego rozmiaru; kompresja jako JPG; edycja tytułu, autorów, tagów, komentarzy i oceny; usuwanie danych aparatu, GPS i innych metadanych bez ponownej kompresji; porównanie dwóch obok siebie. Zawsze powstaje nowy plik obok oryginału, a <kbd>Ctrl</kbd>+<kbd>Z</kbd> go usuwa.
+- **Archiwa**: podgląd zawartości, wypakowanie tutaj (bez dodatkowego folderu), wypakowanie do folderu i sprawdzenie, czy nic nie jest uszkodzone.
+- **Projekty kodu** (Rust, Node.js, Python, .NET, Go, Unity… lub dowolne repozytorium Git): otwarcie terminala, otwarcie folderu w VS Code, Cursor, VSCodium lub Zed, podgląd stanu Git (gałąź, zmienione pliki, ostatni commit) i zmian, w kolorach.
+
+![Akcje dla obrazów na pasku poleceń](../capturas/acciones-imagen.png)
+
+![Zmiana rozmiaru trzech zdjęć naraz](../capturas/redimensionar.png)
+
+![Akcje dla archiwów](../capturas/acciones-zip.png)
+
+![Zmiany Git w projekcie](../capturas/git.png)
+
+### Twoje foldery, po Twojemu
+
+**Dostosuj folder** (prawy przycisk myszy na folderze): kolor, plakietka (obrazy, muzyka, kod, Git, Blender, kłódka…), własny obraz jako ikona oraz kolor lub obraz jako tło po otwarciu. Lince przechowuje to sam, więc działa na każdym dysku, nie zmienia folderu ani jego `desktop.ini` i podąża za folderem, gdy zmienisz jego nazwę.
+
+![Foldery z własnymi kolorami i plakietkami](../capturas/identidad.png)
+
+![Dostosuj folder](../capturas/personalizar.png)
+
+![Folder z własnym tłem](../capturas/fondo.png)
+
 ### Wszystkie polecenia i skróty
 
-**Paleta poleceń** (<kbd>Ctrl</kbd>+<kbd>P</kbd> lub <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> z dowolnej aplikacji): wpisz, co chcesz zrobić.
+**Paleta poleceń** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): wpisz, co chcesz zrobić.
 
 ![Paleta poleceń](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Każdy skrót można zmienić w Ustawienia › Skróty.
 
 | Klawisze | Działanie |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> lub <kbd>F1</kbd> | Paleta poleceń (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> z dowolnej aplikacji) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> lub <kbd>F1</kbd> | Paleta poleceń |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini, z dowolnej aplikacji |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Wyszukiwanie / wyszukiwanie zaawansowane |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Przejdź do folderu |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Nowa karta / zamknij kartę |

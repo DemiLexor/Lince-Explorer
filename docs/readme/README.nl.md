@@ -64,14 +64,11 @@
 > Windows SmartScreen kan de eerste keer "Uw pc is beveiligd door Windows" melden, omdat de app nog niet ondertekend is: klik op
 > **Meer informatie** en daarna op **Toch uitvoeren**.
 
-## Nieuw in 0.1.12
+## Nieuw in 0.1.13
 
-- **Ordenen**: één knop in de opdrachtbalk sorteert de losse bestanden van een map in submappen per type (pdf, html, jpg… of Afbeeldingen, Documenten, Code…).
-- **Plank**: verzamel bestanden uit verschillende mappen en zet ze allemaal tegelijk neer in een andere.
-- **Automatische regels**: "alles wat in Downloads binnenkomt en een PDF is, gaat naar Documenten\PDF".
-- **Vorige versies** van een bestand, uit de kopieën die Windows al bewaart.
-- **Versleutelde kluizen**: een map met een wachtwoord die opengaat als elke andere.
-- <kbd>Win</kbd>+<kbd>E</kbd> opent weer Lince in recente builds van Windows 11.
+- **Lince Mini**: druk in elke app op <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spatiebalk</kbd>, zoek een bestand en sleep het direct naar Premiere, Blender of je code-editor.
+- **Acties die passen bij wat je selecteert**: afbeeldingen (converteren, formaat wijzigen, comprimeren, metadata, vergelijken), archieven (inhoud bekijken, hier uitpakken, controleren) en codeprojecten (terminal, editor, Git-status en wijzigingen).
+- **Mapidentiteit**: geef een map een eigen kleur, badge, pictogram en achtergrond.
 
 De volledige lijst staat in [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Alles zit op één klik afstand in het menu **Hulpmiddelen** (de moersleutel), e
 
 ![Vorige versies van een bestand](../capturas/versiones.png)
 
+### Lince Mini
+
+Druk op <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spatiebalk</kbd> terwijl je een video bewerkt, in Blender modelleert of code schrijft: naast de muis verschijnt een klein Lince-venster, boven alles. Typ om een bestand te zoeken (of blader vanuit de plank, je recente mappen en locaties) en sleep het direct naar de app die je aan het gebruiken was. Geen vensters wisselen, geen volledige verkenner, geen verloren focus. <kbd>Ctrl</kbd>+klik kiest er meerdere om samen te slepen, <kbd>Enter</kbd> opent, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> toont het bestand in de volledige Lince, en <kbd>Esc</kbd> of ergens anders klikken zet alles terug zoals het was.
+
+![Lince Mini](../capturas/mini.png)
+
+### Acties die passen bij wat je selecteert
+
+Rechtsklik (of de knop die in de opdrachtbalk verschijnt) zet bovenaan wat zinvol is voor de selectie, zonder submenu's en zonder opties die niet van toepassing zijn:
+
+- **Afbeeldingen**: converteren naar PNG, JPG, WebP, BMP, TIFF of GIF; het formaat wijzigen met een percentage of tot een maximale grootte; comprimeren als JPG; titel, auteurs, tags, opmerkingen en beoordeling bewerken; camera-, GPS- en andere metadata verwijderen zonder opnieuw te comprimeren; er twee naast elkaar vergelijken. Er wordt altijd een nieuw bestand naast het origineel gemaakt, en <kbd>Ctrl</kbd>+<kbd>Z</kbd> verwijdert het.
+- **Archieven**: de inhoud bekijken, hier uitpakken (zonder extra map), uitpakken naar een map en controleren of er niets beschadigd is.
+- **Codeprojecten** (Rust, Node.js, Python, .NET, Go, Unity… of elke Git-repository): een terminal openen, de map openen in VS Code, Cursor, VSCodium of Zed, de Git-status (branch, gewijzigde bestanden, laatste commit) en de wijzigingen bekijken, in kleur.
+
+![Afbeeldingsacties in de opdrachtbalk](../capturas/acciones-imagen.png)
+
+![Het formaat van drie foto's tegelijk wijzigen](../capturas/redimensionar.png)
+
+![Archiefacties](../capturas/acciones-zip.png)
+
+![Git-wijzigingen van een project](../capturas/git.png)
+
+### Jouw mappen, op jouw manier
+
+**Map aanpassen** (rechtsklik op een map): een kleur, een badge (afbeeldingen, muziek, code, Git, Blender, een slot…), je eigen afbeelding als pictogram, en een kleur of afbeelding als achtergrond wanneer je hem opent. Lince bewaart dit zelf, dus het werkt op elke schijf, laat de map en zijn `desktop.ini` ongemoeid, en volgt de map als je hem een andere naam geeft.
+
+![Mappen met hun eigen kleuren en badges](../capturas/identidad.png)
+
+![Map aanpassen](../capturas/personalizar.png)
+
+![Een map met een eigen achtergrond](../capturas/fondo.png)
+
 ### Alle opdrachten en sneltoetsen
 
-**Opdrachtpalet** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, of <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spatiebalk</kbd> vanuit elke app): typ wat je wilt doen.
+**Opdrachtpalet** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): typ wat je wilt doen.
 
 ![Opdrachtpalet](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Elke sneltoets is aan te passen in Instellingen › Sneltoetsen.
 
 | Toetsen | Wat ze doen |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> of <kbd>F1</kbd> | Opdrachtpalet (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spatiebalk</kbd> vanuit elke app) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> of <kbd>F1</kbd> | Opdrachtpalet |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Spatiebalk</kbd> | Lince Mini, vanuit elke app |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Zoeken / geavanceerd zoeken |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Naar een map gaan |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Nieuw tabblad / tabblad sluiten |

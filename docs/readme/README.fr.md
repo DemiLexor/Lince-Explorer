@@ -64,14 +64,11 @@
 > La première fois, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur », car l'application n'est pas encore signée : cliquez sur
 > **Informations complémentaires**, puis sur **Exécuter quand même**.
 
-## Nouveautés de la 0.1.12
+## Nouveautés de la 0.1.13
 
-- **Organiser** : un bouton de la barre de commandes range les fichiers en vrac d'un dossier dans des sous-dossiers par type (pdf, html, jpg… ou Images, Documents, Code…).
-- **Étagère** : rassemblez des fichiers de plusieurs dossiers et déposez-les tous ensemble dans un autre.
-- **Règles automatiques** : « tout ce qui arrive dans Téléchargements, si c'est un PDF, va dans Documents\PDF ».
-- **Versions précédentes** d'un fichier, à partir des copies que Windows conserve déjà.
-- **Coffres chiffrés** : un dossier protégé par mot de passe qui s'ouvre comme n'importe quel autre.
-- <kbd>Win</kbd>+<kbd>E</kbd> ouvre de nouveau Lince sur les versions récentes de Windows 11.
+- **Lince Mini** : appuyez sur <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> dans n'importe quelle appli, trouvez un fichier et faites-le glisser directement dans Premiere, Blender ou votre éditeur de code.
+- **Des actions adaptées à la sélection** : images (convertir, redimensionner, compresser, métadonnées, comparer), archives (voir le contenu, extraire ici, vérifier) et projets de code (terminal, éditeur, état Git et modifications).
+- **Identité des dossiers** : donnez à un dossier sa propre couleur, son badge, son icône et son arrière-plan.
 
 La liste complète se trouve dans [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Tout est à un clic dans le menu **Outils** (la clé à molette), chacun avec un
 
 ![Versions précédentes d'un fichier](../capturas/versiones.png)
 
+### Lince Mini
+
+Appuyez sur <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> pendant que vous montez une vidéo, modélisez dans Blender ou écrivez du code : une petite fenêtre Lince apparaît à côté de la souris, au-dessus de tout. Tapez pour trouver un fichier (ou parcourez l'étagère, vos dossiers récents et vos emplacements) et faites-le glisser directement dans l'appli que vous utilisiez. Sans changer de fenêtre, sans explorateur complet, sans perdre le fil. <kbd>Ctrl</kbd>+clic en sélectionne plusieurs à faire glisser ensemble, <kbd>Entrée</kbd> ouvre, <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> affiche le fichier dans Lince en entier, et <kbd>Échap</kbd> ou un clic n'importe où ailleurs remet tout comme avant.
+
+![Lince Mini](../capturas/mini.png)
+
+### Des actions adaptées à la sélection
+
+Le clic droit (ou le bouton qui apparaît dans la barre de commandes) place en haut ce qui a du sens pour la sélection, sans sous-menus et sans options inutiles :
+
+- **Images** : convertir en PNG, JPG, WebP, BMP, TIFF ou GIF ; redimensionner en pourcentage ou à une taille maximale ; compresser en JPG ; modifier le titre, les auteurs, les mots-clés, les commentaires et la note ; supprimer les données de l'appareil photo, le GPS et les autres métadonnées sans recompresser ; en comparer deux côte à côte. Un nouveau fichier est toujours créé à côté de l'original, et <kbd>Ctrl</kbd>+<kbd>Z</kbd> le supprime.
+- **Archives** : voir le contenu, extraire ici (sans dossier en trop), extraire dans un dossier et vérifier que rien n'est endommagé.
+- **Projets de code** (Rust, Node.js, Python, .NET, Go, Unity… ou n'importe quel dépôt Git) : ouvrir un terminal, ouvrir le dossier dans VS Code, Cursor, VSCodium ou Zed, voir l'état Git (branche, fichiers modifiés, dernier commit) et les modifications, en couleur.
+
+![Actions d'image dans la barre de commandes](../capturas/acciones-imagen.png)
+
+![Redimensionner trois photos à la fois](../capturas/redimensionar.png)
+
+![Actions d'archive](../capturas/acciones-zip.png)
+
+![Modifications Git d'un projet](../capturas/git.png)
+
+### Vos dossiers, à votre façon
+
+**Personnaliser le dossier** (clic droit sur un dossier) : une couleur, un badge (images, musique, code, Git, Blender, un cadenas…), votre propre image comme icône, et une couleur ou une image en arrière-plan quand vous l'ouvrez. Lince conserve tout cela lui-même : cela fonctionne donc sur n'importe quel lecteur, ne touche ni au dossier ni à son `desktop.ini`, et suit le dossier quand vous le renommez.
+
+![Des dossiers avec leurs propres couleurs et badges](../capturas/identidad.png)
+
+![Personnaliser le dossier](../capturas/personalizar.png)
+
+![Un dossier avec son propre arrière-plan](../capturas/fondo.png)
+
 ### Toutes les commandes et tous les raccourcis
 
-**Palette de commandes** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, ou <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> depuis n'importe quelle appli) : tapez ce que vous voulez faire.
+**Palette de commandes** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) : tapez ce que vous voulez faire.
 
 ![Palette de commandes](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Tous les raccourcis sont modifiables dans Paramètres › Raccourcis.
 
 | Touches | Action |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> ou <kbd>F1</kbd> | Palette de commandes (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> depuis n'importe quelle appli) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> ou <kbd>F1</kbd> | Palette de commandes |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> | Lince Mini, depuis n'importe quelle appli |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F</kbd> | Recherche / recherche avancée |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Aller à un dossier |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Nouvel onglet / fermer l'onglet |

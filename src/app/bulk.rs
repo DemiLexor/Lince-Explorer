@@ -185,6 +185,7 @@ impl ExplorerApp {
                 let pairs: Vec<(PathBuf, PathBuf)> = b.paths.iter().zip(&names).filter(|(p, n)| p.file_name().is_some_and(|f| f.to_string_lossy() != n.as_str())).map(|(p, n)| (p.clone(), p.with_file_name(n))).collect();
                 for (a, z) in &pairs {
                     self.tags.renamed(a, z);
+                    crate::identity::renamed(a, z);
                 }
                 let tx = self.tx.clone();
                 spawn("renombrar", move || match rename_all(&pairs) {

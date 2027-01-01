@@ -14,7 +14,7 @@ pub(super) struct Bg {
     /// Cerrar de verdad (Ctrl+Q, o con el segundo plano apagado).
     pub quitting: bool,
     /// Se pidió cerrar: se esconde en `logic`.
-    hide_pending: bool,
+    pub hide_pending: bool,
     /// Última vez que hubo entrada (ratón, teclado) o trabajo; y si ya se recortó desde entonces.
     last_active: Option<Instant>,
     idle_trimmed: bool,
@@ -22,7 +22,7 @@ pub(super) struct Bg {
     pub hidden: Option<Instant>,
     /// Se pidió abrir algo estando escondida: se enseña en cuanto esté cargado (o pasado un
     /// momento, si tarda).
-    reveal: Option<Instant>,
+    pub reveal: Option<Instant>,
 }
 
 impl ExplorerApp {

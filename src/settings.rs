@@ -103,6 +103,8 @@ pub struct Settings {
     pub phone_dest: Option<PathBuf>,
     /// Ctrl+Alt+Espacio abre la paleta desde cualquier aplicación.
     pub global_hotkey: bool,
+    /// El atajo global abre Lince Mini (si no, la ventana entera con la paleta).
+    pub hotkey_mini: bool,
     /// Equipos de la red visitados (`\\nombre`), para la sección «Red».
     pub servers: Vec<String>,
     /// Al cerrar la ventana se queda en segundo plano: volver a abrirla es instantáneo.
@@ -141,6 +143,7 @@ impl Default for Settings {
             index_sleep_min: 5,
             phone_dest: None,
             global_hotkey: true,
+            hotkey_mini: true,
             servers: Vec::new(),
             background: true,
             shortcuts: HashMap::new(),

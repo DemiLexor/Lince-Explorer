@@ -64,14 +64,11 @@
 > Ilova hali kod imzosiga ega boʻlmagani uchun Windows SmartScreen birinchi marta “Windows kompyuteringizni himoya qildi” deyishi mumkin:
 > **Batafsil**, soʻng **Baribir ishga tushirish** tugmasini bosing.
 
-## 0.1.12 versiyasida nima yangi
+## 0.1.13 versiyasida nima yangi
 
-- **Tartiblash**: buyruqlar panelidagi bitta tugma papkadagi tarqoq fayllarni turiga qarab ichki papkalarga ajratadi (pdf, html, jpg… yoki Rasmlar, Hujjatlar, Kod…).
-- **Javon**: bir nechta papkadan fayllarni yigʻing va hammasini birga boshqa papkaga tashlang.
-- **Avtomatik qoidalar**: "Yuklanmalar papkasiga nima tushsa, PDF boʻlsa, Hujjatlar\PDF ga ketadi".
-- Faylning **oldingi versiyalari** — Windows allaqachon saqlab qoʻyadigan nusxalardan.
-- **Shifrlangan seyflar**: parol bilan himoyalangan, boshqa papkalar kabi ochiladigan papka.
-- <kbd>Win</kbd>+<kbd>E</kbd> yangi Windows 11 yigʻmalarida yana Lince’ni ochadi.
+- **Lince Mini**: istalgan ilovada <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> ni bosing, faylni toping va uni toʻgʻridan-toʻgʻri Premiere, Blender yoki kod muharriringizga sudrab tashlang.
+- **Tanlanganga mos amallar**: rasmlar (formatga oʻtkazish, oʻlchamini oʻzgartirish, siqish, metamaʼlumotlar, solishtirish), arxivlar (ichini koʻrish, shu yerga chiqarish, tekshirish) va kod loyihalari (terminal, muharrir, Git holati va oʻzgarishlar).
+- **Papka qiyofasi**: papkaga oʻz rangi, nishoni, belgisi va fonini bering.
 
 Toʻliq roʻyxat [CHANGELOG.md](../../CHANGELOG.md) faylida.
 
@@ -219,9 +216,41 @@ Faylning **oldingi versiyalari** (oʻng tugma › Oldingi versiyalar): Windows F
 
 ![Faylning oldingi versiyalari](../capturas/versiones.png)
 
+### Lince Mini
+
+Video montaj qilayotganingizda, Blender’da modellashtirayotganingizda yoki kod yozayotganingizda <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> ni bosing: sichqoncha yonida, hamma narsaning ustida kichik Lince oynasi paydo boʻladi. Faylni topish uchun yozing (yoki javon, soʻnggi papkalaringiz va joylar orqali koʻrib chiqing) va uni ishlatayotgan ilovangizga toʻgʻridan-toʻgʻri sudrab tashlang. Oyna almashtirish ham, toʻliq fayl menejeri ham, diqqatni yoʻqotish ham yoʻq. <kbd>Ctrl</kbd>+bosish birga sudrash uchun bir nechta faylni tanlaydi, <kbd>Enter</kbd> ochadi, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> faylni toʻliq Lince’da koʻrsatadi, <kbd>Esc</kbd> yoki boshqa istalgan joyni bosish esa hammasini avvalgi holiga qaytaradi.
+
+![Lince Mini](../capturas/mini.png)
+
+### Tanlanganga mos amallar
+
+Oʻng tugma (yoki buyruqlar panelida paydo boʻladigan tugma) tanlangan narsa uchun mantiqli boʻlgan amallarni tepaga chiqaradi, ichki menyularsiz va keraksiz variantlarsiz:
+
+- **Rasmlar**: PNG, JPG, WebP, BMP, TIFF yoki GIF formatiga oʻtkazish; foiz boʻyicha yoki maksimal oʻlchamgacha oʻlchamini oʻzgartirish; JPG sifatida siqish; sarlavha, mualliflar, teglar, izohlar va reytingni tahrirlash; kamera, GPS va boshqa metamaʼlumotlarni qayta siqmasdan olib tashlash; ikkita rasmni yonma-yon solishtirish. Har doim asl fayl yonida yangi fayl yaratiladi va <kbd>Ctrl</kbd>+<kbd>Z</kbd> uni olib tashlaydi.
+- **Arxivlar**: ichini koʻrish, shu yerga chiqarish (ortiqcha papkasiz), papkaga chiqarish va hech narsa shikastlanmaganini tekshirish.
+- **Kod loyihalari** (Rust, Node.js, Python, .NET, Go, Unity… yoki istalgan Git repozitoriysi): terminal ochish, papkani VS Code, Cursor, VSCodium yoki Zed’da ochish, Git holatini (tarmoq, oʻzgargan fayllar, oxirgi commit) va oʻzgarishlarni rangli koʻrish.
+
+![Buyruqlar panelidagi rasm amallari](../capturas/acciones-imagen.png)
+
+![Uchta rasmning oʻlchamini birdaniga oʻzgartirish](../capturas/redimensionar.png)
+
+![Arxiv amallari](../capturas/acciones-zip.png)
+
+![Loyihaning Git oʻzgarishlari](../capturas/git.png)
+
+### Papkalaringiz — oʻzingiz xohlagandek
+
+**Papkani sozlash** (papkaga oʻng tugma): rang, nishon (rasmlar, musiqa, kod, Git, Blender, qulf…), belgi sifatida oʻz rasmingiz hamda papka ochilganda fon sifatida rang yoki rasm. Lince buni oʻzi saqlaydi, shuning uchun istalgan diskda ishlaydi, papkaga ham, uning `desktop.ini` fayliga ham tegmaydi va papka nomini oʻzgartirganingizda ham unga ergashadi.
+
+![Oʻz ranglari va nishonlari bor papkalar](../capturas/identidad.png)
+
+![Papkani sozlash](../capturas/personalizar.png)
+
+![Oʻz foni bor papka](../capturas/fondo.png)
+
 ### Barcha buyruqlar va yorliqlar
 
-**Buyruqlar palitrasi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>, yoki istalgan ilovadan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>): nima qilmoqchi ekaningizni yozing.
+**Buyruqlar palitrasi** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): nima qilmoqchi ekaningizni yozing.
 
 ![Buyruqlar palitrasi](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Har bir yorliqni Sozlamalar › Yorliqlar boʻlimida oʻzgartirish mumkin.
 
 | Tugmalar | Nima qiladi |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> yoki <kbd>F1</kbd> | Buyruqlar palitrasi (istalgan ilovadan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>) |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> yoki <kbd>F1</kbd> | Buyruqlar palitrasi |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> | Lince Mini, istalgan ilovadan |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Qidiruv / kengaytirilgan qidiruv |
 | <kbd>Ctrl</kbd>+<kbd>L</kbd> | Papkaga oʻtish |
 | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> | Yangi varaq / varaqni yopish |

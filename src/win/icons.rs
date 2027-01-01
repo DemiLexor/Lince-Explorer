@@ -46,6 +46,8 @@ pub enum IconKey {
     Thumb(PathBuf),
     /// La insignia de estilo Material de una extensión (esquina del icono en la vista de iconos).
     Badge(String),
+    /// Una carpeta personalizada por el usuario (color, insignia o imagen; ver `identity`).
+    Styled(String),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -57,7 +59,10 @@ pub enum IconSize {
 impl IconKey {
     pub fn for_entry(dir: &Path, name: &str, is_dir: bool, ext: &str) -> IconKey {
         if is_dir {
-            IconKey::Folder
+            match crate::identity::spec(&dir.join(name)) {
+                Some(s) => IconKey::Styled(s),
+                None => IconKey::Folder,
+            }
         } else if matches!(ext, "exe" | "ico" | "lnk" | "url" | "scr" | "cpl" | "msc") {
             IconKey::Path(dir.join(name))
         } else {
@@ -178,7 +183,7 @@ fn resolve(req: IconReq) -> Option<IconData> {
     }
     let key = req.key;
     let (path, attrs, flags): (String, FILE_FLAGS_AND_ATTRIBUTES, SHGFI_FLAGS) = match &key {
-        IconKey::Folder => ("carpeta".into(), FILE_ATTRIBUTE_DIRECTORY, SHGFI_USEFILEATTRIBUTES),
+        IconKey::Folder | IconKey::Styled(_) => ("carpeta".into(), FILE_ATTRIBUTE_DIRECTORY, SHGFI_USEFILEATTRIBUTES),
         IconKey::Ext(e) => (format!("archivo.{e}"), FILE_ATTRIBUTE_NORMAL, SHGFI_USEFILEATTRIBUTES),
         IconKey::Path(p) | IconKey::Thumb(p) => (p.display().to_string(), FILE_ATTRIBUTE_NORMAL, SHGFI_FLAGS(0)),
         IconKey::Badge(_) => return None,
@@ -198,6 +203,16 @@ fn resolve(req: IconReq) -> Option<IconData> {
         IconKey::Ext(e) => super::material::svg_for(e),
         _ => None,
     };
+    if let IconKey::Styled(spec) = &key {
+        let type_name = if ok != 0 { from_wide(&info.szTypeName) } else { String::new() };
+        if !info.hIcon.is_invalid() {
+            unsafe {
+                let _ = DestroyIcon(info.hIcon);
+            }
+        }
+        let (size, rgba) = crate::identity::render(spec, 32)?;
+        return Some(IconData { key, icon_size: IconSize::Small, size, rgba, premultiplied: true, type_name });
+    }
     if let Some(svg) = material {
         // Icono al estilo Material: el dibujo es nuestro; el nombre del tipo, el de Windows.
         let type_name = if ok != 0 { from_wide(&info.szTypeName) } else { String::new() };
@@ -226,6 +241,10 @@ fn resolve(req: IconReq) -> Option<IconData> {
 fn resolve_large(req: IconReq) -> Option<IconData> {
     if let IconKey::Badge(e) = &req.key {
         let (size, rgba) = super::material::rasterize(super::material::svg_for(e)?, 96, 1.0)?;
+        return Some(IconData { key: req.key, icon_size: IconSize::Large, size, rgba, premultiplied: true, type_name: String::new() });
+    }
+    if let IconKey::Styled(spec) = &req.key {
+        let (size, rgba) = crate::identity::render(spec, ICON_PX as u32)?;
         return Some(IconData { key: req.key, icon_size: IconSize::Large, size, rgba, premultiplied: true, type_name: String::new() });
     }
     // Modelos 3D: la miniatura que traiga el 3MF o el modelo dibujado.
@@ -261,7 +280,7 @@ fn resolve_large(req: IconReq) -> Option<IconData> {
             (crate::archive::materialize(p, 64 << 20).ok()?, SIIGBF_THUMBNAILONLY)
         }
         IconKey::Thumb(p) => (p.clone(), SIIGBF_THUMBNAILONLY),
-        IconKey::Badge(_) => return None,
+        IconKey::Badge(_) | IconKey::Styled(_) => return None,
     };
     let w = wide(&path);
     let bmp = unsafe {
@@ -407,7 +426,7 @@ fn cache_file() -> PathBuf {
 /// grandes solo de carpetas y extensiones (el del panel de la derecha).
 pub fn cacheable(d: &IconData) -> bool {
     let kind_ok = match d.icon_size {
-        IconSize::Small => !matches!(d.key, IconKey::Thumb(_)),
+        IconSize::Small => !matches!(d.key, IconKey::Thumb(_) | IconKey::Styled(_)),
         IconSize::Large => matches!(d.key, IconKey::Folder | IconKey::Ext(_)),
     };
     // Los de estilo Material no: se dibujan al momento y dependen del tema y del ajuste.
@@ -488,7 +507,7 @@ fn save_cache_to<'a>(f: &Path, items: impl Iterator<Item = &'a IconData>) -> std
             IconKey::Folder => (0u8, String::new()),
             IconKey::Ext(e) => (1, e.clone()),
             IconKey::Path(p) => (2, p.to_string_lossy().into_owned()),
-            IconKey::Thumb(_) | IconKey::Badge(_) => continue,
+            IconKey::Thumb(_) | IconKey::Badge(_) | IconKey::Styled(_) => continue,
         };
         b.push(kind | if d.icon_size == IconSize::Large { 0x80 } else { 0 });
         text(&mut b, &k);

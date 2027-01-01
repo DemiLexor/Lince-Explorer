@@ -93,6 +93,8 @@ impl UndoOp {
                 let there: Vec<PathBuf> = dest.iter().filter(|d| d.exists()).cloned().collect();
                 shell::recycle(&there)
             }
+            // «Extraer aquí» de un comprimido entero: se vuelve a extraer.
+            (UndoOp::ExtractedItems { items, .. }, true) if items.len() == 1 && crate::archive::split(&items[0]).is_some_and(|(_, inner)| inner.is_empty()) => crate::archive::extract_here(&items[0], &Default::default()).map(|_| ()),
             (UndoOp::ExtractedItems { items, dest }, true) => match dest.first().and_then(|d| d.parent()) {
                 Some(dir) => crate::archive::extract_items(items, dir, &Default::default()).map(|_| ()),
                 None => Ok(()),

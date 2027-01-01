@@ -24,6 +24,8 @@ mod archedit;
 mod background;
 mod shelf;
 mod tools2;
+mod smart;
+mod mini;
 pub(crate) mod places;
 mod look;
 mod ui;
@@ -103,6 +105,15 @@ pub enum Msg {
     VaultCreated(Result<PathBuf, String>),
     /// Terminó «Organizar»: lo movido y los errores.
     Organized(Vec<(PathBuf, PathBuf)>, Vec<String>),
+    /// Imágenes creadas con las herramientas de imagen (original, nueva) y los errores.
+    ImagesDone(Vec<(PathBuf, PathBuf)>, Vec<String>),
+    ExtractedHere(PathBuf, Result<Vec<PathBuf>, String>),
+    /// Resultado de comprobar un comprimido (archivos y bytes leídos).
+    Verified(PathBuf, Result<(usize, u64), String>),
+    /// Estado de Git y cambios de una carpeta.
+    Git(PathBuf, Result<crate::win::devtools::GitStatus, String>, Result<String, String>),
+    /// Archivos encontrados en Lince Mini para un texto.
+    MiniFiles(String, Vec<PathBuf>),
 }
 
 #[derive(Clone, Debug)]
@@ -240,6 +251,19 @@ pub enum Action {
     LockVault(PathBuf),
     /// Organizar la carpeta actual en subcarpetas por tipo de archivo.
     Organize,
+    /// Herramienta de imagen para lo elegido: 0 convertir, 1 redimensionar, 2 comprimir, 3 sin metadatos.
+    ImageTool(u8),
+    ImageMeta(PathBuf),
+    /// Comparar las dos imágenes elegidas (en la vista rápida).
+    CompareImages,
+    /// Extraer el contenido de un comprimido junto a él (sin carpeta nueva).
+    ExtractHere(PathBuf),
+    VerifyArchive(PathBuf),
+    OpenEditor(PathBuf),
+    /// La ventana de Git de una carpeta (0 archivos cambiados, 1 cambios).
+    GitWindow(PathBuf, u8),
+    /// Color, insignia, icono y fondo de una carpeta.
+    CustomizeFolder(PathBuf),
 }
 
 /// Lo que hay cargado de la vista previa de un archivo, en un hueco (panel, vista rápida, ratón).
@@ -357,6 +381,12 @@ pub struct ExplorerApp {
     pub versions: Option<tools2::VersionsDlg>,
     pub vault_new: Option<tools2::NewVault>,
     pub organize: Option<tools2::OrganizeDlg>,
+    /// Ventanas de las acciones contextuales y de «Personalizar carpeta».
+    pub smart: smart::Dialogs,
+    /// La carpeta que se ve tiene fondo propio (la lista no pinta rayas encima).
+    pub folder_bg: bool,
+    /// Lince Mini a la vista (la ventana en pequeño, encima de todo).
+    pub mini: Option<mini::Mini>,
     /// Tamaños de carpetas ya calculados.
     pub dir_sizes: HashMap<PathBuf, u64>,
     /// Hay un cálculo de tamaños en curso (se cancela si se pide otro).
@@ -404,6 +434,7 @@ impl ExplorerApp {
         if let Some(h) = hwnd {
             let tx = tx.clone();
             let c = ctx.clone();
+            crate::win::window::HOTKEY_MINI.store(settings.hotkey_mini, std::sync::atomic::Ordering::Relaxed);
             if settings.global_hotkey {
                 crate::win::window::global_hotkey(h, move || {
                     let _ = tx.send(Msg::Hotkey);
@@ -509,7 +540,10 @@ impl ExplorerApp {
             icon_cache: HashMap::new(),
             thumbs: 0,
             thumbs_checked: 0,
-            tags: Tags::load(),
+            tags: {
+                crate::identity::load();
+                Tags::load()
+            },
             pal,
             grid_cols: 1,
             preview,
@@ -583,6 +617,9 @@ impl ExplorerApp {
             versions: None,
             vault_new: None,
             organize: None,
+            smart: Default::default(),
+            folder_bg: false,
+            mini: None,
             settings,
         };
         app.restart_rules();
@@ -832,6 +869,11 @@ impl ExplorerApp {
                 Msg::VersionDone(r, restored) => self.version_done(r, restored),
                 Msg::VaultCreated(r) => self.vault_created(r),
                 Msg::Organized(done, errors) => self.organized(done, errors),
+                Msg::ImagesDone(done, errors) => self.images_done(done, errors),
+                Msg::ExtractedHere(a, r) => self.extracted_here(a, r),
+                Msg::Verified(a, r) => self.verified(a, r),
+                Msg::Git(dir, st, diff) => self.git_loaded(dir, st, diff),
+                Msg::MiniFiles(q, files) => self.mini_files(q, files),
                 Msg::Undoable(op) => {
                     self.select_after(&op.result_paths(true));
                     self.record(op);
@@ -866,6 +908,7 @@ impl ExplorerApp {
                         crate::win::window::bring_to_front(h);
                     }
                 }
+                Msg::Hotkey if self.settings.hotkey_mini => self.toggle_mini(),
                 Msg::Hotkey => {
                     self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                     if self.palette.is_none() {
@@ -1838,6 +1881,14 @@ impl ExplorerApp {
             }
             Action::NewVault => self.new_vault_dialog(),
             Action::Organize => self.open_organize(),
+            Action::ImageTool(k) => self.open_image_tool(k),
+            Action::ImageMeta(p) => self.open_image_meta(p),
+            Action::CompareImages => self.compare_images(),
+            Action::ExtractHere(a) => self.extract_here(a),
+            Action::VerifyArchive(a) => self.verify_archive(a),
+            Action::OpenEditor(p) => self.open_editor(p),
+            Action::GitWindow(p, tab) => self.open_git(p, tab),
+            Action::CustomizeFolder(p) => self.open_identity(p),
             Action::LockVault(p) => {
                 let v = if p.as_os_str().is_empty() { self.current_vault() } else { Some(p) };
                 if let Some(v) = v {
@@ -2131,6 +2182,7 @@ impl ExplorerApp {
         match std::fs::rename(crate::win::wide::long_path(&old), crate::win::wide::long_path(&new)) {
             Ok(()) => {
                 self.tags.renamed(&old, &new);
+                crate::identity::renamed(&old, &new);
                 self.undo.push(UndoOp::Renamed(vec![(old.clone(), new.clone())]));
                 self.redo.clear();
                 let Some(t) = self.tabs.iter_mut().find(|t| t.id == r.tab) else { return };

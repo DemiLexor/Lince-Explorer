@@ -64,14 +64,11 @@
 > Beim ersten Start meldet Windows SmartScreen eventuell „Der Computer wurde durch Windows geschützt“, weil die App noch nicht signiert ist: Klicke auf
 > **Weitere Informationen** und dann auf **Trotzdem ausführen**.
 
-## Neu in 0.1.12
+## Neu in 0.1.13
 
-- **Organisieren**: Ein Knopf in der Befehlsleiste sortiert die losen Dateien eines Ordners nach Typ in Unterordner (pdf, html, jpg… oder Bilder, Dokumente, Code…).
-- **Ablage**: Sammle Dateien aus mehreren Ordnern und lege sie alle zusammen in einem anderen ab.
-- **Automatische Regeln**: „Was in Downloads landet, kommt nach Dokumente\PDF, wenn es ein PDF ist“.
-- **Vorgängerversionen** einer Datei, aus den Kopien, die Windows ohnehin aufbewahrt.
-- **Verschlüsselte Tresore**: ein passwortgeschützter Ordner, der sich wie jeder andere öffnen lässt.
-- <kbd>Win</kbd>+<kbd>E</kbd> öffnet Lince wieder auf aktuellen Builds von Windows 11.
+- **Lince Mini**: Drücke <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Leertaste</kbd> in einer beliebigen App, finde eine Datei und ziehe sie direkt in Premiere, Blender oder deinen Code-Editor.
+- **Aktionen, die zur Auswahl passen**: Bilder (konvertieren, Größe ändern, komprimieren, Metadaten, vergleichen), Archive (hineinschauen, hier extrahieren, prüfen) und Code-Projekte (Terminal, Editor, Git-Status und Änderungen).
+- **Ordner-Identität**: Gib einem Ordner eine eigene Farbe, ein Abzeichen, ein Symbol und einen Hintergrund.
 
 Die vollständige Liste steht in [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -219,9 +216,41 @@ Alles ist mit einem Klick im Menü **Werkzeuge** (der Schraubenschlüssel) errei
 
 ![Vorgängerversionen einer Datei](../capturas/versiones.png)
 
+### Lince Mini
+
+Drücke <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Leertaste</kbd>, während du ein Video schneidest, in Blender modellierst oder Code schreibst: Neben der Maus erscheint ein kleines Lince-Fenster, über allem anderen. Tippe, um eine Datei zu finden (oder stöbere in der Ablage, deinen zuletzt besuchten Ordnern und Orten), und ziehe sie direkt in die App, mit der du gerade gearbeitet hast. Kein Fensterwechsel, kein vollständiger Explorer, kein verlorener Fokus. <kbd>Strg</kbd>+Klick wählt mehrere aus, um sie zusammen zu ziehen, <kbd>Eingabe</kbd> öffnet, <kbd>Strg</kbd>+<kbd>Eingabe</kbd> zeigt die Datei im vollständigen Lince, und <kbd>Esc</kbd> oder ein Klick irgendwo anders stellt alles wieder so her, wie es war.
+
+![Lince Mini](../capturas/mini.png)
+
+### Aktionen, die zur Auswahl passen
+
+Ein Rechtsklick (oder die Schaltfläche, die in der Befehlsleiste erscheint) zeigt ganz oben, was für die Auswahl sinnvoll ist, ohne Untermenüs und ohne Optionen, die nicht passen:
+
+- **Bilder**: in PNG, JPG, WebP, BMP, TIFF oder GIF konvertieren; die Größe prozentual oder auf eine Maximalgröße ändern; als JPG komprimieren; Titel, Autoren, Markierungen, Kommentare und Bewertung bearbeiten; Kamera-, GPS- und andere Metadaten ohne erneutes Komprimieren entfernen; zwei nebeneinander vergleichen. Es wird immer eine neue Datei neben dem Original erstellt, und <kbd>Strg</kbd>+<kbd>Z</kbd> entfernt sie wieder.
+- **Archive**: hineinschauen, hier extrahieren (ohne zusätzlichen Ordner), in einen Ordner extrahieren und prüfen, ob nichts beschädigt ist.
+- **Code-Projekte** (Rust, Node.js, Python, .NET, Go, Unity… oder jedes Git-Repository): ein Terminal öffnen, den Ordner in VS Code, Cursor, VSCodium oder Zed öffnen, den Git-Status (Branch, geänderte Dateien, letzter Commit) und die Änderungen farbig anzeigen.
+
+![Bildaktionen in der Befehlsleiste](../capturas/acciones-imagen.png)
+
+![Größe von drei Fotos auf einmal ändern](../capturas/redimensionar.png)
+
+![Archivaktionen](../capturas/acciones-zip.png)
+
+![Git-Änderungen eines Projekts](../capturas/git.png)
+
+### Deine Ordner, wie du sie willst
+
+**Ordner anpassen** (Rechtsklick auf einen Ordner): eine Farbe, ein Abzeichen (Bilder, Musik, Code, Git, Blender, ein Schloss…), ein eigenes Bild als Symbol und eine Farbe oder ein Bild als Hintergrund, wenn du ihn öffnest. Lince speichert das selbst, daher funktioniert es auf jedem Laufwerk, rührt weder den Ordner noch seine `desktop.ini` an und folgt dem Ordner, wenn du ihn umbenennst.
+
+![Ordner mit eigenen Farben und Abzeichen](../capturas/identidad.png)
+
+![Ordner anpassen](../capturas/personalizar.png)
+
+![Ein Ordner mit eigenem Hintergrund](../capturas/fondo.png)
+
 ### Alle Befehle und Tastenkürzel
 
-**Befehlspalette** (<kbd>Strg</kbd>+<kbd>P</kbd>, oder <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Leertaste</kbd> aus jeder App): Tippe ein, was du tun möchtest.
+**Befehlspalette** (<kbd>Strg</kbd>+<kbd>P</kbd>): Tippe ein, was du tun möchtest.
 
 ![Befehlspalette](../capturas/paleta.png)
 
@@ -317,7 +346,8 @@ Jedes Tastenkürzel lässt sich unter Einstellungen › Tastenkürzel ändern.
 
 | Tasten | Funktion |
 |---|---|
-| <kbd>Strg</kbd>+<kbd>P</kbd> oder <kbd>F1</kbd> | Befehlspalette (<kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Leertaste</kbd> aus jeder App) |
+| <kbd>Strg</kbd>+<kbd>P</kbd> oder <kbd>F1</kbd> | Befehlspalette |
+| <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Leertaste</kbd> | Lince Mini, aus jeder App |
 | <kbd>Strg</kbd>+<kbd>F</kbd> / <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd> | Suche / erweiterte Suche |
 | <kbd>Strg</kbd>+<kbd>L</kbd> | Zu einem Ordner wechseln |
 | <kbd>Strg</kbd>+<kbd>T</kbd> / <kbd>Strg</kbd>+<kbd>W</kbd> | Neuer Tab / Tab schließen |

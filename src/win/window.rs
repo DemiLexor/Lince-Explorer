@@ -52,13 +52,117 @@ pub fn global_hotkey(hwnd: isize, on_press: impl Fn() + Send + 'static) {
 
 /// Restaura la ventana si está minimizada y la pone delante.
 pub fn bring_to_front(hwnd: isize) {
-    use windows::Win32::UI::WindowsAndMessaging::{IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow};
+    use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+    use windows::Win32::UI::WindowsAndMessaging::{BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow};
     let h = HWND(hwnd as *mut _);
     unsafe {
         if IsIconic(h).as_bool() {
             let _ = ShowWindow(h, SW_RESTORE);
         }
-        let _ = SetForegroundWindow(h);
+        if SetForegroundWindow(h).as_bool() {
+            return;
+        }
+        // Windows no deja ponerse delante a quien no recibió la última tecla (pasa con Win+E,
+        // que llega por el gancho del teclado): se comparte la cola de entrada de la ventana de
+        // delante un momento y entonces sí.
+        let fg = GetForegroundWindow();
+        let theirs = GetWindowThreadProcessId(fg, None);
+        let ours = GetCurrentThreadId();
+        if theirs != 0 && theirs != ours && AttachThreadInput(ours, theirs, true).as_bool() {
+            let _ = BringWindowToTop(h);
+            let _ = SetForegroundWindow(h);
+            let _ = AttachThreadInput(ours, theirs, false);
+        }
+    }
+}
+
+/// Win+E es de Explorer: lo registra él y nadie más puede (`RegisterHotKey` falla), y en las
+/// versiones nuevas de Windows 11 ya no pasa por la clave del registro que lo redirigía. Así que,
+/// con la opción puesta y el explorador abierto (o en segundo plano), un gancho de teclado se
+/// queda con Win+E antes que Explorer y llama a `on_press`. Sin el explorador abierto queda la
+/// clave del registro, que sirve en las versiones que aún la miran.
+static WIN_E_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static WIN_E_PRESS: std::sync::OnceLock<Box<dyn Fn() + Send + Sync>> = std::sync::OnceLock::new();
+static WIN_E_THREAD: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// Se soltó la E: cada pulsación abre una sola vez (la tecla repite mientras se mantiene).
+static WIN_E_HELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+const WM_WIN_E: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 7;
+
+/// Lo que hace Win+E (al arrancar, una vez).
+pub fn win_e_action(on_press: impl Fn() + Send + Sync + 'static) {
+    let _ = WIN_E_PRESS.set(Box::new(on_press));
+}
+
+/// Enciende o apaga el gancho de Win+E. El hilo se crea la primera vez que se enciende; apagado
+/// solo deja pasar las teclas (y sin encenderlo nunca, no hay gancho).
+pub fn win_e_hook(on: bool) {
+    use std::sync::atomic::Ordering;
+    static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    WIN_E_ON.store(on, Ordering::Relaxed);
+    if !on || STARTED.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let _ = std::thread::Builder::new().name("win+e".into()).spawn(|| unsafe {
+        use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+        use windows::Win32::System::Threading::GetCurrentThreadId;
+        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, MSG, SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL};
+        WIN_E_THREAD.store(GetCurrentThreadId(), Ordering::Relaxed);
+        let module = GetModuleHandleW(None).ok().map(|m| m.into());
+        let Ok(_hook) = SetWindowsHookExW(WH_KEYBOARD_LL, Some(win_e_proc), module, 0) else { return };
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            if msg.message == WM_WIN_E {
+                // Fuera del gancho (que debe volver enseguida): una tecla que no hace nada para
+                // que al soltar Win no se abra el menú Inicio, y luego abrir.
+                mask_start_menu();
+                if let Some(f) = WIN_E_PRESS.get() {
+                    f();
+                }
+                continue;
+            }
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    });
+}
+
+unsafe extern "system" fn win_e_proc(code: i32, wparam: windows::Win32::Foundation::WPARAM, lparam: windows::Win32::Foundation::LPARAM) -> windows::Win32::Foundation::LRESULT {
+    use std::sync::atomic::Ordering;
+    use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT};
+    use windows::Win32::UI::WindowsAndMessaging::{CallNextHookEx, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_INJECTED, PostThreadMessageW, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP};
+    unsafe {
+        if code == HC_ACTION as i32 && WIN_E_ON.load(Ordering::Relaxed) {
+            let k = &*(lparam.0 as *const KBDLLHOOKSTRUCT);
+            let msg = wparam.0 as u32;
+            if k.vkCode == 'E' as u32 && (k.flags & LLKHF_INJECTED).0 == 0 {
+                let down = |vk: u16| GetAsyncKeyState(vk as i32) as u16 & 0x8000 != 0;
+                let win = down(VK_LWIN.0) || down(VK_RWIN.0);
+                let others = down(VK_CONTROL.0) || down(VK_MENU.0) || down(VK_SHIFT.0);
+                if msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN {
+                    if win && !others {
+                        if !WIN_E_HELD.swap(true, Ordering::Relaxed) {
+                            let _ = PostThreadMessageW(WIN_E_THREAD.load(Ordering::Relaxed), WM_WIN_E, WPARAM(0), LPARAM(0));
+                        }
+                        return LRESULT(1);
+                    }
+                } else if (msg == WM_KEYUP || msg == WM_SYSKEYUP) && WIN_E_HELD.swap(false, Ordering::Relaxed) {
+                    return LRESULT(1);
+                }
+            }
+        }
+        CallNextHookEx(None, code, wparam, lparam)
+    }
+}
+
+/// Pulsa y suelta una tecla sin asignar (0xE8): Windows ve que Win se usó en una combinación y
+/// no abre el menú Inicio al soltarla.
+fn mask_start_menu() {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY};
+    let key = |flags| INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: VIRTUAL_KEY(0xE8), dwFlags: flags, ..Default::default() } } };
+    let inputs = [key(Default::default()), key(KEYEVENTF_KEYUP)];
+    unsafe {
+        let _ = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
     }
 }
 

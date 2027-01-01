@@ -378,7 +378,7 @@ impl ExplorerApp {
         {
             let tx = tx.clone();
             let c = ctx.clone();
-            crate::win::instance::serve(move |p| {
+            let open = Arc::new(move |p: Option<PathBuf>| {
                 // A la vista: delante ya. Escondida (segundo plano): primero se carga la carpeta y
                 // se pinta, y luego se enseña (ver `background_logic`), sin pasar por lo de antes.
                 if let Some(h) = hwnd
@@ -389,6 +389,11 @@ impl ExplorerApp {
                 let _ = tx.send(Msg::OpenExternal(p));
                 c.request_repaint();
             });
+            let o = open.clone();
+            crate::win::instance::serve(move |p| o(p));
+            // Win+E abre «Este equipo» aquí, como haría la clave del registro.
+            crate::win::window::win_e_action(move || open(Some(PathBuf::from(places::COMPUTER))));
+            crate::win::window::win_e_hook(crate::win::registry::win_e_on(crate::win::registry::CLASSES));
         }
         crate::search::service::set_sleep_minutes(settings.index_sleep_min);
         let c = ctx.clone();

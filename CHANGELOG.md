@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.11 (2026-12-31)
+
+- Fixed: *Win+E opens this explorer* did nothing on recent Windows 11 builds, which no longer read the registry key for
+  that shortcut. While Lince is open or in the background it now takes Win+E itself (without opening the Start menu) and
+  shows *This PC*; the registry key stays as a fallback. Switching the option on or off applies at once.
+- The window comes to the front more reliably when another app or shortcut asks it to open a folder.
+
 ## 0.1.10 (2026-12-31)
 
 - Fixed: pictures in a subfolder of a ZIP (or other archive) showed a generic icon instead of their thumbnail and preview.

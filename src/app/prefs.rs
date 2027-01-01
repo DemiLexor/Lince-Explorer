@@ -291,7 +291,11 @@ impl ExplorerApp {
                             let mut wine = registry::win_e_on(base);
                             row(ui, "Win+E abre este explorador", "En «Este equipo», con tus unidades y carpetas. Al quitarlo vuelve el de Windows", |ui| {
                                 if ui.checkbox(&mut wine, "").changed() {
-                                    self.prefs.note = Some(match registry::set_win_e(wine, base) {
+                                    let r = registry::set_win_e(wine, base);
+                                    // El registro (para cuando el explorador está cerrado) y el gancho de
+                                    // teclado (Windows 11 reciente ya no mira el registro para Win+E).
+                                    crate::win::window::win_e_hook(wine && r.is_ok());
+                                    self.prefs.note = Some(match r {
                                         Ok(()) if wine => "Win+E abre ahora este explorador".into(),
                                         Ok(()) => "Win+E vuelve a abrir el Explorador de Windows".into(),
                                         Err(e) => e,

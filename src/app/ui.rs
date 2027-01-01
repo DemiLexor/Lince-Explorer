@@ -1125,7 +1125,7 @@ impl ExplorerApp {
                     let images = has_sel && !crate::archive::is_inside(&here) && sel.iter().all(|p| matches!(ext(p).as_str(), "jpg" | "jpeg" | "png" | "bmp" | "tif" | "tiff" | "gif"));
                     let archive = one && crate::archive::is_archive_path(&sel[0]) && !sel[0].is_dir() && !crate::archive::is_vault(&sel[0]);
                     let vault = crate::archive::split(&here).map(|(a, _)| a).filter(|a| crate::archive::is_vault(a));
-                    let smart = if in_trash || !folder { None } else { super::smart::current(&sel, &here) };
+                    let smart = if in_trash || !folder { None } else { super::smart::current(&sel, &here, ui.ctx()) };
 
                     let r = cmd_button(ui, &pal, '\u{E710}', Some("Nuevo"), true, folder);
                     if self.demo_menu("nuevo") {
@@ -3603,7 +3603,7 @@ pub(super) fn item_menu(ui: &mut Ui, path: &Path, is_dir: bool, search: bool, de
         push(ui, Action::OpenSelected);
     }
     // Lo propio de lo elegido (imagen, comprimido, proyecto): justo arriba, sin submenús.
-    if let Some(s) = super::smart::for_item(path) {
+    if let Some(s) = super::smart::for_item(path, ui.ctx()) {
         ui.separator();
         let mut picked = Vec::new();
         super::smart::menu_items(ui, &s, &mut picked);

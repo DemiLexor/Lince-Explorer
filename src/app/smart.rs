@@ -4,7 +4,9 @@
 //! ventana «Personalizar carpeta» (color, insignia, icono y fondo; ver `crate::identity`).
 
 use std::path::{Path, PathBuf};
+use std::collections::HashMap;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use egui::{self, Align2, Color32, RichText, Sense, TextureHandle, Ui, pos2, vec2};
 
@@ -49,39 +51,94 @@ pub fn detect(sel: &[PathBuf], here: &Path) -> Option<Smart> {
     Some(Smart::Project { dir, kind, git })
 }
 
-/// Lo elegido en la pestaña activa y lo que se dedujo (se recalcula solo si cambia).
-struct Cached {
-    sel: Vec<PathBuf>,
-    here: PathBuf,
-    smart: Option<Smart>,
+/// Lo deducido para cada selección. Se deduce en otro hilo: mirar el disco (si es carpeta, si hay
+/// `.git`, qué archivos de proyecto tiene) en un disco USB dormido o una unidad de red puede
+/// tardar segundos, y la ventana nunca debe esperar por eso.
+enum Known {
+    Pending,
+    Done(Instant, Option<Smart>),
 }
 
-static CURRENT: Mutex<Option<Cached>> = Mutex::new(None);
+type Key = (Vec<PathBuf>, PathBuf);
 
-/// Para la barra de comandos (cada fotograma): barato si no cambió la selección.
-pub fn current(sel: &[PathBuf], here: &Path) -> Option<Smart> {
-    let mut g = CURRENT.lock().unwrap();
-    if let Some(c) = g.as_ref().filter(|c| c.sel == sel && c.here == here) {
-        return c.smart.clone();
+static KNOWN: Mutex<Option<HashMap<Key, Known>>> = Mutex::new(None);
+/// La selección de la pestaña activa (la última que pidió la barra de comandos).
+static LAST: Mutex<Option<Key>> = Mutex::new(None);
+/// Lo deducido se vuelve a mirar pasado este tiempo (p. ej. tras un `git init`).
+const FRESH: Duration = Duration::from_secs(20);
+
+fn lookup(key: Key, ctx: &egui::Context) -> Option<Smart> {
+    let mut g = KNOWN.lock().unwrap();
+    let map = g.get_or_insert_with(HashMap::new);
+    match map.get(&key) {
+        Some(Known::Done(at, s)) if at.elapsed() < FRESH => return s.clone(),
+        Some(Known::Pending) => return None,
+        Some(Known::Done(_, s)) => {
+            // Caducado: se sigue enseñando lo de antes mientras se vuelve a mirar.
+            let old = s.clone();
+            map.insert(key.clone(), Known::Done(Instant::now(), old.clone()));
+            refresh(key, ctx);
+            return old;
+        }
+        None => {}
     }
-    let smart = detect(sel, here);
-    *g = Some(Cached { sel: sel.to_vec(), here: here.to_path_buf(), smart: smart.clone() });
-    smart
+    if map.len() > 256 {
+        map.retain(|_, v| matches!(v, Known::Done(at, _) if at.elapsed() < FRESH));
+    }
+    map.insert(key.clone(), Known::Pending);
+    drop(g);
+    refresh(key, ctx);
+    None
+}
+
+fn refresh(key: Key, ctx: &egui::Context) {
+    let ctx = ctx.clone();
+    spawn("acciones", move || {
+        let s = detect(&key.0, &key.1);
+        let changed = {
+            let mut g = KNOWN.lock().unwrap();
+            let map = g.get_or_insert_with(HashMap::new);
+            let changed = !matches!(map.get(&key), Some(Known::Done(_, old)) if *old == s);
+            map.insert(key, Known::Done(Instant::now(), s));
+            changed
+        };
+        if changed {
+            ctx.request_repaint();
+        }
+    });
+}
+
+/// Para la barra de comandos (cada fotograma). Nunca mira el disco aquí.
+pub fn current(sel: &[PathBuf], here: &Path, ctx: &egui::Context) -> Option<Smart> {
+    let key = (sel.to_vec(), here.to_path_buf());
+    {
+        let mut last = LAST.lock().unwrap();
+        if last.as_ref() != Some(&key) {
+            *last = Some(key.clone());
+        }
+    }
+    lookup(key, ctx)
 }
 
 /// Para el menú de un elemento: si es parte de la selección, lo de la selección; si no, él solo.
-pub fn for_item(path: &Path) -> Option<Smart> {
-    if let Some(c) = CURRENT.lock().unwrap().as_ref()
-        && c.sel.iter().any(|p| p == path)
-    {
-        return c.smart.clone();
-    }
-    detect(&[path.to_path_buf()], path.parent().unwrap_or(Path::new("")))
+pub fn for_item(path: &Path, ctx: &egui::Context) -> Option<Smart> {
+    let last = LAST.lock().unwrap().clone();
+    let key = match last {
+        Some(k) if k.0.iter().any(|p| p == path) => k,
+        _ => (vec![path.to_path_buf()], path.parent().unwrap_or(Path::new("")).to_path_buf()),
+    };
+    lookup(key, ctx)
 }
 
 /// Cuántas imágenes hay elegidas (para «Comparar», que necesita dos).
 fn selected_images() -> Vec<PathBuf> {
-    CURRENT.lock().unwrap().as_ref().map(|c| c.sel.iter().filter(|p| crate::imgtools::is_image(p)).cloned().collect()).unwrap_or_default()
+    LAST.lock().unwrap().as_ref().map(|k| k.0.iter().filter(|p| crate::imgtools::is_image(p)).cloned().collect()).unwrap_or_default()
+}
+
+/// El editor de código instalado, buscado una sola vez (recorre las carpetas del PATH).
+fn editor_name() -> Option<&'static str> {
+    static E: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
+    *E.get_or_init(|| crate::win::devtools::find_editor().map(|(_, n)| n))
 }
 
 fn row(ui: &mut Ui, glyph: char, text: &str) -> bool {
@@ -134,7 +191,7 @@ pub fn menu_items(ui: &mut Ui, s: &Smart, out: &mut Vec<Action>) {
             if row(ui, '\u{E756}', "Abrir terminal") {
                 out.push(Action::Terminal(dir.clone()));
             }
-            let editor = crate::win::devtools::find_editor().map_or("Abrir en el editor".to_string(), |(_, n)| format!("Abrir en {n}"));
+            let editor = editor_name().map_or("Abrir en el editor".to_string(), |n| format!("Abrir en {n}"));
             if row(ui, '\u{E943}', &editor) {
                 out.push(Action::OpenEditor(dir.clone()));
             }

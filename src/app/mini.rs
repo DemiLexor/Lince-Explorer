@@ -6,7 +6,7 @@
 //! Es la misma ventana de Lince, en pequeño: así no hay un segundo proceso ni otra ventana que
 //! cargar, y aparece al instante.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -30,6 +30,13 @@ pub struct Mini {
     /// Carpeta que se está viendo dentro de la ventanita (sin texto escrito).
     pub dir: Option<PathBuf>,
     pub listing: Vec<PathBuf>,
+    /// Sin nada escrito ni carpeta: estante, recientes y lugares.
+    pub home: Vec<PathBuf>,
+    /// Si es carpeta y cuánto ocupa cada ruta que se enseña. Se averigua en otro hilo junto con la
+    /// lista: la ventana nunca pregunta al disco (un USB dormido tarda segundos en contestar).
+    pub info: HashMap<PathBuf, (bool, u64)>,
+    /// Esperando lo que hay en `dir`.
+    pub loading: bool,
     pub cursor: usize,
     pub picked: BTreeSet<usize>,
     prev: Option<crate::win::window::Placement>,
@@ -42,23 +49,31 @@ fn name_of(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string())
 }
 
-/// Lo que hay en una carpeta: primero las carpetas, por nombre.
-fn list_dir(dir: &Path, hidden: bool) -> Vec<PathBuf> {
+/// Si es carpeta y su tamaño (con lo que ya da el listado, sin preguntar otra vez).
+pub type Info = Vec<(PathBuf, bool, u64)>;
+
+/// Lo que hay en una carpeta: primero las carpetas, por nombre. (En otro hilo.)
+fn list_dir(dir: &Path, hidden: bool) -> Info {
+    use std::os::windows::fs::MetadataExt;
     let Ok(rd) = std::fs::read_dir(dir) else { return Vec::new() };
-    let mut v: Vec<(bool, String, PathBuf)> = rd
+    let mut v: Vec<(bool, String, PathBuf, u64)> = rd
         .flatten()
         .filter(|e| hidden || !e.file_name().to_string_lossy().starts_with('.'))
-        .filter(|e| {
-            use std::os::windows::fs::MetadataExt;
-            hidden || e.metadata().is_ok_and(|m| m.file_attributes() & 0x6 == 0)
-        })
-        .map(|e| {
-            let p = e.path();
-            (!p.is_dir(), e.file_name().to_string_lossy().to_lowercase(), p)
+        .filter_map(|e| {
+            let m = e.metadata().ok()?;
+            if !hidden && m.file_attributes() & 0x6 != 0 {
+                return None;
+            }
+            Some((!m.is_dir(), e.file_name().to_string_lossy().to_lowercase(), e.path(), m.len()))
         })
         .collect();
     v.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
-    v.into_iter().map(|(_, _, p)| p).collect()
+    v.into_iter().map(|(file, _, p, n)| (p, !file, n)).collect()
+}
+
+/// Si es carpeta y tamaño de cada ruta (las que ya no existen se quitan). (En otro hilo.)
+fn stat_all(paths: Vec<PathBuf>) -> Info {
+    paths.into_iter().filter_map(|p| std::fs::metadata(&p).ok().map(|m| (p, m.is_dir(), m.len()))).collect()
 }
 
 /// Sin índice de unidades: se busca por nombre en las carpetas personales (hasta cierto límite).
@@ -115,6 +130,9 @@ impl ExplorerApp {
             searching: false,
             dir: None,
             listing: Vec::new(),
+            home: Vec::new(),
+            info: HashMap::new(),
+            loading: false,
             cursor: 0,
             picked: BTreeSet::new(),
             prev: Some(prev),
@@ -122,6 +140,20 @@ impl ExplorerApp {
             had_focus: false,
             focus_field: true,
         });
+        // Estante, recientes y lugares: se comprueba en otro hilo cuáles existen.
+        {
+            let mut v: Vec<PathBuf> = self.shelf.items.iter().cloned().collect();
+            for r in self.settings.recent.iter().take(8).chain(self.known.iter().map(|(_, p)| p)) {
+                if !v.contains(r) {
+                    v.push(r.clone());
+                }
+            }
+            let (tx, c) = (self.tx.clone(), self.ctx.clone());
+            super::spawn("lince mini", move || {
+                let _ = tx.send(Msg::MiniListing(None, stat_all(v)));
+                c.request_repaint();
+            });
+        }
         if was_hidden {
             // Se enseña con el primer fotograma ya pintado en pequeño (nunca se ve la ventana grande).
             self.bg.reveal = None;
@@ -157,22 +189,7 @@ impl ExplorerApp {
         if !q.is_empty() {
             return if m.files_for == q { m.files.clone() } else { Vec::new() };
         }
-        if m.dir.is_some() {
-            return m.listing.clone();
-        }
-        // Sin nada escrito: el estante, las carpetas recientes y los lugares.
-        let mut v: Vec<PathBuf> = self.shelf.items.iter().cloned().collect();
-        for r in self.settings.recent.iter().take(8) {
-            if !v.contains(r) {
-                v.push(r.clone());
-            }
-        }
-        for (_, p) in &self.known {
-            if !v.contains(p) && p.is_dir() {
-                v.push(p.clone());
-            }
-        }
-        v
+        if m.dir.is_some() { m.listing.clone() } else { m.home.clone() }
     }
 
     fn mini_search(&mut self) {
@@ -189,7 +206,7 @@ impl ExplorerApp {
         let scope = m.dir.clone();
         let mut roots: Vec<PathBuf> = scope.iter().cloned().collect();
         if roots.is_empty() {
-            roots = self.known.iter().map(|(_, p)| p.clone()).filter(|p| p.is_dir()).collect();
+            roots = self.known.iter().map(|(_, p)| p.clone()).collect();
         }
         super::spawn("lince mini", move || {
             let files = match (index, &scope) {
@@ -200,46 +217,68 @@ impl ExplorerApp {
                 (Some(index), Some(dir)) => Matcher::new(&q).and_then(|m| index.search(&m, dir, hidden, 60)).unwrap_or_default().into_iter().map(|h| h.path).collect(),
                 _ => search_places(&q, &roots, 60),
             };
-            let _ = tx.send(Msg::MiniFiles(q, files));
+            let _ = tx.send(Msg::MiniFiles(q, stat_all(files)));
             c.request_repaint();
         });
     }
 
-    pub(super) fn mini_files(&mut self, q: String, files: Vec<PathBuf>) {
+    pub(super) fn mini_files(&mut self, q: String, files: Info) {
         if let Some(m) = self.mini.as_mut() {
             m.searching = false;
             m.files_for = q;
-            m.files = files;
+            m.files = files.iter().map(|(p, _, _)| p.clone()).collect();
+            m.info.extend(files.into_iter().map(|(p, d, n)| (p, (d, n))));
             m.cursor = 0;
             m.picked.clear();
         }
     }
 
     pub(super) fn mini_enter(&mut self, p: PathBuf) {
-        let hidden = self.settings.show_hidden;
         if let Some(m) = self.mini.as_mut() {
-            m.listing = list_dir(&p, hidden);
-            m.dir = Some(p);
+            m.listing.clear();
+            m.loading = true;
+            m.dir = Some(p.clone());
             m.query.clear();
             m.files_for.clear();
             m.cursor = 0;
             m.picked.clear();
             m.focus_field = true;
         }
+        let (tx, c, hidden) = (self.tx.clone(), self.ctx.clone(), self.settings.show_hidden);
+        super::spawn("lince mini", move || {
+            let v = list_dir(&p, hidden);
+            let _ = tx.send(Msg::MiniListing(Some(p), v));
+            c.request_repaint();
+        });
+    }
+
+    /// Llegó lo que hay en una carpeta (o, con `None`, el inicio: estante, recientes y lugares).
+    pub(super) fn mini_listing(&mut self, dir: Option<PathBuf>, items: Info) {
+        let Some(m) = self.mini.as_mut() else { return };
+        let paths: Vec<PathBuf> = items.iter().map(|(p, _, _)| p.clone()).collect();
+        m.info.extend(items.into_iter().map(|(p, d, n)| (p, (d, n))));
+        match dir {
+            None => m.home = paths,
+            Some(d) if m.dir.as_ref() == Some(&d) => {
+                m.listing = paths;
+                m.loading = false;
+            }
+            Some(_) => {}
+        }
     }
 
     fn mini_back(&mut self) {
-        let hidden = self.settings.show_hidden;
-        if let Some(m) = self.mini.as_mut()
-            && let Some(d) = m.dir.take()
-        {
-            let up = d.parent().filter(|u| u.parent().is_some() || u.to_string_lossy().ends_with('\\')).map(Path::to_path_buf);
-            if let Some(u) = up.filter(|u| *u != d) {
-                m.listing = list_dir(&u, hidden);
-                m.dir = Some(u);
+        let Some(d) = self.mini.as_ref().and_then(|m| m.dir.clone()) else { return };
+        let up = d.parent().filter(|u| u.parent().is_some() || u.to_string_lossy().ends_with('\\')).map(Path::to_path_buf);
+        match up.filter(|u| *u != d) {
+            Some(u) => self.mini_enter(u),
+            None => {
+                if let Some(m) = self.mini.as_mut() {
+                    m.dir = None;
+                    m.cursor = 0;
+                    m.picked.clear();
+                }
             }
-            m.cursor = 0;
-            m.picked.clear();
         }
     }
 
@@ -256,14 +295,15 @@ impl ExplorerApp {
     }
 
     fn mini_open(&mut self, p: PathBuf, in_lince: bool) {
+        let is_dir = self.mini.as_ref().and_then(|m| m.info.get(&p)).map_or_else(|| p.is_dir(), |i| i.0);
         if in_lince {
             self.close_mini(true);
-            let (dir, name) = if p.is_dir() { (p.clone(), None) } else { (p.parent().map(Path::to_path_buf).unwrap_or_default(), Some(name_of(&p))) };
+            let (dir, name) = if is_dir { (p.clone(), None) } else { (p.parent().map(Path::to_path_buf).unwrap_or_default(), Some(name_of(&p))) };
             match name {
                 Some(n) => self.apply(super::Action::NavigateSelect(dir, n)),
                 None => self.apply(super::Action::Navigate(dir)),
             }
-        } else if p.is_dir() {
+        } else if is_dir {
             self.mini_enter(p);
         } else {
             if let Err(e) = crate::win::shell::open(&p) {
@@ -401,7 +441,7 @@ impl ExplorerApp {
         let mut double: Option<usize> = None;
         ui.scope_builder(egui::UiBuilder::new().max_rect(list), |ui| {
             if items.is_empty() {
-                let msg = if m.query.trim().is_empty() { "Carpeta vacía" } else if m.searching { "" } else { "Nada con ese nombre" };
+                let msg = if m.loading && m.query.trim().is_empty() { "Cargando…" } else if m.query.trim().is_empty() { "Carpeta vacía" } else if m.searching { "" } else { "Nada con ese nombre" };
                 ui.painter().text(list.center() - vec2(0.0, 30.0), Align2::CENTER_CENTER, msg, body(13.0), pal.text3);
                 return;
             }
@@ -418,7 +458,7 @@ impl ExplorerApp {
                     } else if resp.hovered() {
                         ui.painter().rect_filled(inner, 7.0, pal.control.gamma_multiply(0.6));
                     }
-                    let is_dir = p.is_dir();
+                    let (is_dir, size) = m.info.get(p).copied().unwrap_or((false, 0));
                     let name = name_of(p);
                     let ext = crate::core::entry::ext_of(&name);
                     let key = IconKey::for_entry(p.parent().unwrap_or(p), &name, is_dir, &ext);
@@ -433,7 +473,7 @@ impl ExplorerApp {
                     ui.painter().galley(pos2(tx, inner.top() + 3.0), g, pal.text);
                     let browsing = m.dir.is_some() && m.query.trim().is_empty();
                     let sub = if browsing {
-                        if is_dir { "Carpeta".to_string() } else { std::fs::metadata(p).map(|md| crate::core::format::size_human(md.len())).unwrap_or_default() }
+                        if is_dir { "Carpeta".to_string() } else { crate::core::format::size_human(size) }
                     } else if shelf.contains(p) { format!("En el estante · {}", p.parent().map(|d| d.display().to_string()).unwrap_or_default()) } else { p.parent().map(|d| d.display().to_string()).unwrap_or_else(|| "Unidad".into()) };
                     let g = galley_trunc(ui.painter(), &sub, body(11.0), pal.text3, w);
                     ui.painter().galley(pos2(tx, inner.bottom() - 3.0 - g.size().y), g, pal.text3);

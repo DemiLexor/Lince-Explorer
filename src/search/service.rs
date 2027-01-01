@@ -49,6 +49,8 @@ pub struct Slot {
     asleep: AtomicBool,
     /// Entradas del índice dormido (para la barra de estado).
     asleep_len: AtomicUsize,
+    /// Las últimas entradas contadas: lo que enseña la barra de estado si el índice está ocupado.
+    len_seen: AtomicUsize,
     /// Último uso, en segundos desde que arrancó el servicio.
     last_used: std::sync::atomic::AtomicU64,
     /// Marca del diario hasta la que llegó el índice al despertarlo (la recoge su hilo).
@@ -71,7 +73,16 @@ impl Slot {
         if self.asleep.load(Ordering::Relaxed) {
             return self.asleep_len.load(Ordering::Relaxed);
         }
-        self.index.read().ok().and_then(|g| g.as_ref().map(|i| i.len())).unwrap_or(0)
+        // Se llama desde la ventana en cada fotograma: nunca espera. Mientras el índice se pone al
+        // día o se guarda (en un disco USB dormido puede tardar segundos), vale la última cuenta.
+        match self.index.try_read() {
+            Ok(g) => {
+                let n = g.as_ref().map_or(0, |i| i.len());
+                self.len_seen.store(n, Ordering::Relaxed);
+                n
+            }
+            Err(_) => self.len_seen.load(Ordering::Relaxed),
+        }
     }
 
     pub fn is_asleep(&self) -> bool {
@@ -159,6 +170,7 @@ impl Service {
                     overflow: AtomicBool::new(false),
                     asleep: AtomicBool::new(false),
                     asleep_len: AtomicUsize::new(0),
+                    len_seen: AtomicUsize::new(0),
                     last_used: std::sync::atomic::AtomicU64::new(clock()),
                     woke: Mutex::new(None),
                     wake_lock: Mutex::new(()),

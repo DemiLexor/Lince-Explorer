@@ -113,7 +113,9 @@ pub enum Msg {
     /// Estado de Git y cambios de una carpeta.
     Git(PathBuf, Result<crate::win::devtools::GitStatus, String>, Result<String, String>),
     /// Archivos encontrados en Lince Mini para un texto.
-    MiniFiles(String, Vec<PathBuf>),
+    MiniFiles(String, mini::Info),
+    /// Lo que hay en una carpeta de Lince Mini (`None`: estante, recientes y lugares).
+    MiniListing(Option<PathBuf>, mini::Info),
 }
 
 #[derive(Clone, Debug)]
@@ -874,6 +876,7 @@ impl ExplorerApp {
                 Msg::Verified(a, r) => self.verified(a, r),
                 Msg::Git(dir, st, diff) => self.git_loaded(dir, st, diff),
                 Msg::MiniFiles(q, files) => self.mini_files(q, files),
+                Msg::MiniListing(dir, items) => self.mini_listing(dir, items),
                 Msg::Undoable(op) => {
                     self.select_after(&op.result_paths(true));
                     self.record(op);

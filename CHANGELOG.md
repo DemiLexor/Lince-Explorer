@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.14 (2026-12-31)
+
+- Fixed: the window could freeze ("Not responding") while searching on a slow or sleeping drive, such as an external USB
+  disk. The status bar waited for the search index of that drive while it was being updated or saved; it now never waits.
+- The contextual actions (right click and the command bar button) and Lince Mini no longer read the disk while drawing:
+  checking whether something is a folder, a project or a Git repository now happens in the background, so a slow disk
+  or a folder with thousands of files can't stall the window.
+
 ## 0.1.13 (2026-12-31)
 
 - **Lince Mini**: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> from any app shows a small Lince window next to the mouse,

@@ -20,6 +20,7 @@ pub mod shell;
 pub mod shellmenu;
 pub mod usn;
 pub mod devtools;
+pub mod fastindex;
 pub mod props;
 pub mod versions;
 pub mod wide;

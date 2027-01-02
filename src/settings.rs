@@ -134,6 +134,8 @@ pub struct Settings {
     pub searches: Vec<SavedSearch>,
     /// Minutos sin buscar en una unidad antes de soltar su índice de la memoria.
     pub index_sleep_min: u32,
+    /// Índice rápido: diario USN en vivo y MFT sin preguntar (ver `win::fastindex`).
+    pub fast_index: bool,
     /// Dónde se guarda lo que llega del teléfono (`None` = Descargas\Del teléfono).
     pub phone_dest: Option<PathBuf>,
     /// Ctrl+Alt+Espacio abre la paleta desde cualquier aplicación.
@@ -183,6 +185,7 @@ impl Default for Settings {
             searches: Vec::new(),
             tab_info: Vec::new(),
             index_sleep_min: 5,
+            fast_index: false,
             phone_dest: None,
             global_hotkey: true,
             hotkey_mini: true,

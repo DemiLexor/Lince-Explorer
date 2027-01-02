@@ -29,6 +29,15 @@ pub enum State {
 /// Los índices se cargan unos segundos después de abrir: leer cientos de MB del disco no compite
 /// con la primera ventana. Una búsqueda que lo necesita antes lo pide aquí.
 static WANTED: AtomicBool = AtomicBool::new(false);
+
+/// Índice rápido (Configuración › Búsqueda): en las unidades NTFS, los cambios se siguen leyendo
+/// el diario USN (no con un vigilante de la unidad entera) y los índices se rehacen desde la MFT
+/// con el ayudante de [`crate::win::fastindex`]. Se lee al arrancar el servicio.
+static LIVE: AtomicBool = AtomicBool::new(false);
+
+pub fn set_live(on: bool) {
+    LIVE.store(on, Ordering::Relaxed);
+}
 const START_DELAY: Duration = Duration::from_secs(4);
 
 pub struct Slot {
@@ -332,9 +341,15 @@ fn index_file(dir: &Path, root: &Path) -> PathBuf {
 /// índice de cada unidad NTFS fija leyendo su MFT y lo deja donde lo busca el servicio, con la
 /// marca del diario para seguir al día desde ahí. Devuelve un resumen por unidad.
 pub fn build_from_mft(dir: &Path) -> String {
+    build_from_mft_for(dir, None)
+}
+
+/// Como [`build_from_mft`], solo con las unidades de `roots` (si se dan).
+pub fn build_from_mft_for(dir: &Path, roots: Option<&[PathBuf]>) -> String {
     let _ = std::fs::create_dir_all(dir);
     let mut out = String::new();
-    for d in crate::win::drives::list().into_iter().filter(|d| d.kind == crate::win::drives::DriveKind::Fixed && d.total > 0) {
+    let wanted = |r: &Path| roots.is_none_or(|rs| rs.iter().any(|x| x.as_os_str().eq_ignore_ascii_case(r.as_os_str())));
+    for d in crate::win::drives::list().into_iter().filter(|d| d.kind == crate::win::drives::DriveKind::Fixed && d.total > 0 && wanted(&d.root)) {
         let t = Instant::now();
         let mark = usn::current(&d.root);
         if mark.is_none() {
@@ -361,6 +376,16 @@ pub fn build_from_mft(dir: &Path) -> String {
         }
     }
     out
+}
+
+/// Rehace el índice de la unidad con el ayudante del índice rápido (MFT, sin preguntar nada).
+/// `None` si no se puede: quien llama recorre la unidad como siempre.
+fn mft_rebuild(slot: &Slot, cancel: &AtomicBool) -> Option<(Index, usn::Mark)> {
+    let dir = slot.file.parent()?;
+    crate::win::fastindex::run(dir, std::slice::from_ref(&slot.root), cancel).ok()?;
+    let ix = Index::load(&slot.file, &slot.root)?;
+    let m = load_mark(&mark_file(slot))?;
+    Some((ix, m))
 }
 
 fn mark_file(slot: &Slot) -> PathBuf {
@@ -415,7 +440,11 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
         *slot.index.write().unwrap() = Some(ix);
         slot.set_state(State::Ready);
     }
-    let _watcher = watch(&slot, ignore);
+    // Con el índice rápido y diario en la unidad, el diario sustituye al vigilante.
+    let live = LIVE.load(Ordering::Relaxed) && applied.is_some();
+    let _watcher = if live { None } else { watch(&slot, ignore.clone()) };
+    // Hasta dónde se ha leído el diario (solo con `live`).
+    let mut read_mark = applied;
 
     let mut last_save = Instant::now();
     // La marca de hace una vuelta: lo anterior a ella ya lo ha avisado el vigilante seguro.
@@ -430,17 +459,35 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
             let before = usn::current(&slot.root);
             // Una unidad cada vez: con todas a la vez se suman los picos de memoria de cada
             // recorrido (el índice viejo sigue en uso mientras se hace el nuevo).
+            let mut from_mft = None;
             let built = {
                 let letter = slot.root.to_string_lossy().chars().next().unwrap_or('Z').to_ascii_uppercase();
                 let _turn = Turn::wait(letter);
-                Index::build(&slot.root, &cancel, &slot.progress)
+                match live.then(|| mft_rebuild(&slot, &cancel)).flatten() {
+                    Some((ix, m)) => {
+                        from_mft = Some(m);
+                        Some(ix)
+                    }
+                    None => Index::build(&slot.root, &cancel, &slot.progress),
+                }
             };
             release_free_memory();
             match built {
+                Some(fresh) if from_mft.is_some() => {
+                    // Ya guardado por el ayudante con su marca: lo posterior lo dirá el diario.
+                    applied = from_mft;
+                    prev = from_mft;
+                    read_mark = from_mft;
+                    last_save = Instant::now();
+                    *slot.index.write().unwrap() = Some(fresh);
+                    slot.set_state(State::Ready);
+                    release_free_memory();
+                }
                 Some(mut fresh) => {
-                    // Lo que cambie durante el recorrido lo recoge el vigilante.
+                    // Lo que cambie durante el recorrido lo recoge el vigilante (o el diario).
                     applied = before;
                     prev = before;
+                    read_mark = before;
                     save_with_mark(&slot, &mut fresh, applied);
                     last_save = Instant::now();
                     // El viejo se suelta aquí.
@@ -463,6 +510,7 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
         if let Some(m) = slot.woke.lock().unwrap().take() {
             applied = Some(m);
             prev = Some(m);
+            read_mark = Some(m);
             last_save = Instant::now();
         }
         if slot.asleep.load(Ordering::Relaxed) {
@@ -494,7 +542,20 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
             }
         }
 
-        let now = usn::current(&slot.root);
+        let now = if live { None } else { usn::current(&slot.root) };
+        // Con el índice rápido, el diario dice qué carpetas volver a listar.
+        let mut read_to = None;
+        if live && let Some(m) = read_mark {
+            match usn::changes_from(&slot.root, m, 50_000) {
+                (usn::Changes::Dirs(dirs), next) => {
+                    let mut d = slot.dirty.lock().unwrap();
+                    d.extend(dirs.into_iter().filter(|p| !p.starts_with(&ignore)));
+                    read_to = Some(next);
+                }
+                // El diario dio la vuelta o cambió: hay que rehacer el índice (desde la MFT).
+                (usn::Changes::Unknown, _) => slot.overflow.store(true, Ordering::Relaxed),
+            }
+        }
         // Solo con el índice cargado: si se está despertando, los cambios esperan a la vuelta siguiente.
         // Lo lento (listar las carpetas en el disco) se hace sin bloquear el índice: solo se bloquea
         // un momento para saber qué listar y otro para aplicarlo. Así una búsqueda nunca espera a
@@ -513,11 +574,19 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
                 targets = ix.apply_listings(lists);
             }
         }
-        // Todo lo anterior a la marca de la vuelta pasada ya llegó por el vigilante y está aplicado.
-        if prev.is_some() && applied.is_some() {
-            applied = prev;
+        if live {
+            // Lo leído del diario ya está aplicado.
+            if read_to.is_some() {
+                read_mark = read_to;
+                applied = read_to;
+            }
+        } else {
+            // Todo lo anterior a la marca de la vuelta pasada ya llegó por el vigilante y está aplicado.
+            if prev.is_some() && applied.is_some() {
+                applied = prev;
+            }
+            prev = now;
         }
-        prev = now;
         if last_save.elapsed() > Duration::from_secs(600)
             && let Ok(mut g) = slot.index.write()
             && let Some(ix) = g.as_mut()
@@ -527,5 +596,53 @@ fn run(slot: Arc<Slot>, cancel: Arc<AtomicBool>, ignore: PathBuf) {
             last_save = Instant::now();
         }
         std::thread::sleep(Duration::from_secs(1));
+    }
+}
+
+#[cfg(test)]
+mod live_tests {
+    use super::*;
+
+    /// El índice rápido sigue los cambios con el diario USN, sin vigilante.
+    /// `cargo test -- --ignored live_usn_service --nocapture`
+    #[test]
+    #[ignore]
+    fn live_usn_service() {
+        let base = std::env::temp_dir().join(format!("lince-vivo-{}", std::process::id()));
+        let root = base.join("raiz");
+        std::fs::create_dir_all(root.join("sub")).unwrap();
+        std::fs::write(root.join("sub").join("viejo.txt"), "x").unwrap();
+        set_live(true);
+        WANTED.store(true, Ordering::Relaxed);
+        let svc = Service::start(vec![root.clone()], base.join("indices"));
+        let find = |q: &str| -> Option<usize> {
+            let m = Matcher::new(q).unwrap();
+            svc.search(&m, &root, true, 100).map(|h| h.len())
+        };
+        let wait = |q: &str, want: usize| {
+            let t = Instant::now();
+            while t.elapsed() < Duration::from_secs(10) {
+                if find(q) == Some(want) {
+                    return t.elapsed();
+                }
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            panic!("«{q}»: se esperaban {want}, hay {:?}", find(q));
+        };
+        wait("viejo", 1);
+        std::fs::write(root.join("sub").join("nuevo-vivo.txt"), "x").unwrap();
+        println!("creado visto en {:?}", wait("nuevo-vivo", 1));
+        std::fs::create_dir_all(root.join("sub").join("hondo").join("mas")).unwrap();
+        std::fs::write(root.join("sub").join("hondo").join("mas").join("dentro-vivo.txt"), "x").unwrap();
+        println!("hondo visto en {:?}", wait("dentro-vivo", 1));
+        std::fs::rename(root.join("sub").join("nuevo-vivo.txt"), root.join("sub").join("renombrado-vivo.txt")).unwrap();
+        wait("renombrado-vivo", 1);
+        wait("nuevo-vivo", 0);
+        std::fs::remove_file(root.join("sub").join("viejo.txt")).unwrap();
+        println!("borrado visto en {:?}", wait("viejo", 0));
+        svc.stop();
+        set_live(false);
+        std::thread::sleep(Duration::from_millis(300));
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

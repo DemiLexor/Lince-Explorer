@@ -170,11 +170,44 @@ impl ExplorerApp {
                                 r.on_hover_text("0 = nunca");
                             });
                             let running = self.mft_running;
-                            row(ui, "Indexar desde la MFT", "Lee la tabla maestra de NTFS como Everything: segundos en vez de minutos. Pide permiso de administrador una vez", |ui| {
-                                if ui.add_enabled(!running, egui::Button::new(if running { "Indexando…" } else { "Indexar ahora" })).clicked() {
-                                    actions.push(Action::MftIndex);
+                            let fast = self.settings.fast_index;
+                            row(
+                                ui,
+                                "Índice rápido (MFT + diario USN)",
+                                "Como Everything: sigue los cambios con el diario de NTFS en vez de vigilar carpetas y rehace el índice leyendo la MFT, sin volver a pedir permiso. Windows pide permiso al activarlo y al quitarlo",
+                                |ui| {
+                                    let mut b = fast;
+                                    if ui.add_enabled(!running, egui::Checkbox::new(&mut b, "")).changed() {
+                                        actions.push(Action::FastIndex(b));
+                                    }
+                                },
+                            );
+                            if fast {
+                                let here = env!("CARGO_PKG_VERSION");
+                                match crate::win::fastindex::installed_version() {
+                                    None => row(ui, "El ayudante no está", "Se quitó por fuera: mientras tanto se busca como siempre", |ui| {
+                                        if ui.add_enabled(!running, egui::Button::new("Volver a ponerlo")).clicked() {
+                                            actions.push(Action::FastIndex(true));
+                                        }
+                                    }),
+                                    Some(v) if v != here => row(ui, &format!("Ayudante de la versión {v}"), "Lince se actualizó: conviene poner el ayudante de esta versión (pide permiso)", |ui| {
+                                        if ui.add_enabled(!running, egui::Button::new("Actualizar")).clicked() {
+                                            actions.push(Action::FastIndex(true));
+                                        }
+                                    }),
+                                    Some(_) => {}
                                 }
-                            });
+                            }
+                            row(
+                                ui,
+                                "Indexar desde la MFT",
+                                if fast { "Rehace ya los índices de todas las unidades NTFS leyendo la MFT" } else { "Lee la tabla maestra de NTFS como Everything: segundos en vez de minutos. Pide permiso de administrador" },
+                                |ui| {
+                                    if ui.add_enabled(!running, egui::Button::new(if running { "Indexando…" } else { "Indexar ahora" })).clicked() {
+                                        actions.push(Action::MftIndex);
+                                    }
+                                },
+                            );
                             row(ui, "Dónde buscar por defecto", "", |ui| {
                                 for (s, name) in [(Scope::ThisFolder, "Solo la carpeta"), (Scope::Subfolders, "Carpeta y subcarpetas"), (Scope::Everywhere, "Este equipo")] {
                                     if ui.selectable_label(self.settings.scope == s, name).clicked() {

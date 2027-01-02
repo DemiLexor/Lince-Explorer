@@ -152,7 +152,7 @@ RAR is read by a reader written in Rust; no WinRAR needed.
 
 ### Search
 
-**Instant search** across whole drives: Lince keeps its own index of file names (like Everything) and updates it from the NTFS change journal. Search in this folder, in its subfolders or everywhere.
+**Instant search** across whole drives: Lince keeps its own index of file names (like Everything) and updates it from the NTFS change journal. Search in this folder, in its subfolders or everywhere. Turn on **Fast index** in Settings › Search and it works like Everything all the time: indexes are rebuilt by reading the NTFS Master File Table (seconds instead of minutes) and kept up to date by following the change journal live, without watching whole drives. Windows asks for permission once, when you turn it on.
 
 ![Search results](docs/capturas/buscar.png)
 

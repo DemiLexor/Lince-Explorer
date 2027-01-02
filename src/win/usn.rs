@@ -77,10 +77,16 @@ pub enum Changes {
 
 /// Qué cambió desde `since`. `limit`: con más carpetas que esto sale más a cuenta recorrer.
 pub fn changes_since(root: &Path, since: Mark, limit: usize) -> Changes {
-    let Some(v) = open_volume(root) else { return Changes::Unknown };
-    let Some(now) = current(root) else { return Changes::Unknown };
+    changes_from(root, since, limit).0
+}
+
+/// Como [`changes_since`], y además hasta dónde se leyó el diario: la marca desde la que seguir
+/// la próxima vez (para seguir los cambios en vivo sin perder ni repetir registros).
+pub fn changes_from(root: &Path, since: Mark, limit: usize) -> (Changes, Mark) {
+    let Some(v) = open_volume(root) else { return (Changes::Unknown, since) };
+    let Some(now) = current(root) else { return (Changes::Unknown, since) };
     if now.journal != since.journal || since.next > now.next {
-        return Changes::Unknown;
+        return (Changes::Unknown, since);
     }
     let mut parents: HashSet<u64> = HashSet::new();
     let mut start = since.next;
@@ -102,7 +108,7 @@ pub fn changes_since(root: &Path, since: Mark, limit: usize) -> Changes {
         };
         if ok.is_err() {
             // ERROR_JOURNAL_ENTRY_DELETED: se perdieron registros (el diario dio la vuelta).
-            return Changes::Unknown;
+            return (Changes::Unknown, since);
         }
         let got = got as usize;
         if got < 8 {
@@ -128,10 +134,10 @@ pub fn changes_since(root: &Path, since: Mark, limit: usize) -> Changes {
             off += len;
         }
         if parents.len() > limit {
-            return Changes::Unknown;
+            return (Changes::Unknown, since);
         }
         if next <= start || next >= now.next {
-            start = next;
+            start = start.max(next);
             break;
         }
         start = next;
@@ -143,8 +149,7 @@ pub fn changes_since(root: &Path, since: Mark, limit: usize) -> Changes {
             dirs.push(p);
         }
     }
-    let _ = start;
-    Changes::Dirs(dirs)
+    (Changes::Dirs(dirs), Mark { journal: since.journal, next: start })
 }
 
 /// Un archivo que cambió hace poco según el diario.
@@ -299,6 +304,36 @@ mod manual {
             }
             Changes::Unknown => panic!("no se pudo leer el diario"),
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Seguir el diario en vivo: cada lectura empieza donde acabó la anterior.
+    /// `cargo test -- --ignored usn_live --nocapture`
+    #[test]
+    #[ignore]
+    fn usn_live() {
+        let root = Path::new(r"C:\");
+        let dir = std::env::temp_dir().join(format!("exr-usn-vivo-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let same = |p: &PathBuf| p.to_string_lossy().eq_ignore_ascii_case(&dir.to_string_lossy());
+        let m0 = current(root).expect("sin diario");
+        std::fs::write(dir.join("a.txt"), "a").unwrap();
+        let (c1, m1) = changes_from(root, m0, 50_000);
+        let Changes::Dirs(d1) = c1 else { panic!("no se pudo leer el diario") };
+        assert!(d1.iter().any(same), "falta la carpeta tras crear");
+        assert!(m1.next > m0.next);
+        // Sin tocar la carpeta, la siguiente lectura no la repite.
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        let (c2, m2) = changes_from(root, m1, 50_000);
+        let Changes::Dirs(d2) = c2 else { panic!() };
+        assert!(!d2.iter().any(same), "se repitió un cambio ya leído");
+        std::fs::rename(dir.join("a.txt"), dir.join("b.txt")).unwrap();
+        let (c3, m3) = changes_from(root, m2, 50_000);
+        let Changes::Dirs(d3) = c3 else { panic!() };
+        assert!(d3.iter().any(same), "falta la carpeta tras renombrar");
+        assert!(m3.next >= m2.next);
+        // Otro diario: hay que rehacer.
+        assert!(matches!(changes_from(root, Mark { journal: m0.journal ^ 1, next: m0.next }, 10).0, Changes::Unknown));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

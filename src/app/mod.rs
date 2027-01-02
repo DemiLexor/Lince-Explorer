@@ -85,6 +85,8 @@ pub enum Msg {
     Computers(Vec<String>),
     /// Terminó el ayudante que indexa desde la MFT (su resumen).
     MftDone(Result<String, String>),
+    /// Terminó de activarse (`true`) o quitarse el índice rápido; `bool` final: indexar después.
+    FastIndexDone(bool, Result<String, String>, bool),
     /// Archivos (nombre en minúsculas) cuyo contenido difiere entre los dos lados, y cuántos se leyeron.
     CompareContent(Vec<String>, usize),
     SyncPlan(u64, sync::Plan),
@@ -209,6 +211,8 @@ pub enum Action {
     ConnectServer,
     /// Rehacer los índices leyendo la MFT (pide permiso de administrador).
     MftIndex,
+    /// Activar o quitar el índice rápido (MFT + diario USN; pide permiso de administrador).
+    FastIndex(bool),
     /// Comparar los dos lados de la vista doble.
     Compare,
     SyncSides,
@@ -546,6 +550,7 @@ impl ExplorerApp {
             crate::win::window::win_e_hook(crate::win::registry::win_e_on(crate::win::registry::CLASSES));
         }
         crate::search::service::set_sleep_minutes(settings.index_sleep_min);
+        crate::search::service::set_live(settings.fast_index && crate::win::fastindex::installed());
         let c = ctx.clone();
         let icons = IconWorker::start(move || c.request_repaint());
         let c = ctx.clone();
@@ -939,6 +944,29 @@ impl ExplorerApp {
                             self.notify(format!("Índice desde la MFT listo · {first}"), false);
                         }
                         Err(e) => self.notify(format!("No se pudo indexar con la MFT: {e}"), true),
+                    }
+                }
+                Msg::FastIndexDone(on, r, index_after) => {
+                    self.mft_running = false;
+                    let ok = r.is_ok();
+                    if ok || !on {
+                        self.settings.fast_index = on && ok;
+                    }
+                    crate::search::service::set_live(self.settings.fast_index && crate::win::fastindex::installed());
+                    // El servicio vuelve a arrancar con el modo elegido (y carga los índices nuevos).
+                    if index_after {
+                        self.set_index(true);
+                    } else {
+                        self.settings.save();
+                    }
+                    match (on, r) {
+                        (true, Ok(s)) => {
+                            self.prefs.note = Some(s.trim().to_string());
+                            self.notify("Índice rápido activado: MFT + diario USN", false);
+                        }
+                        (true, Err(e)) => self.notify(format!("No se pudo activar el índice rápido: {e}"), true),
+                        (false, Ok(_)) => self.notify("Índice rápido desactivado", false),
+                        (false, Err(e)) => self.notify(format!("No se pudo quitar el ayudante del índice rápido: {e}"), true),
                     }
                 }
                 Msg::OpDone(r) => {
@@ -1518,6 +1546,40 @@ impl ExplorerApp {
                 }
                 self.ops.push(if mv { crate::ops::Kind::Move } else { crate::ops::Kind::Copy }, paths, dest);
             }
+            Action::FastIndex(on) => {
+                if self.mft_running {
+                    return;
+                }
+                self.mft_running = true;
+                // Con el índice rápido se indexa siempre; al quitarlo, se deja como estaba.
+                let index_after = on || self.settings.index_drives;
+                // El servicio se para para que no pise los archivos mientras el ayudante escribe.
+                self.set_index(false);
+                self.notify(if on { "Activando el índice rápido (Windows pedirá permiso)…" } else { "Quitando el índice rápido (Windows pedirá permiso)…" }, false);
+                let tx = self.tx.clone();
+                let ctx = self.ctx.clone();
+                spawn("indice rapido", move || {
+                    let dir = crate::settings::index_dir();
+                    let _ = std::fs::create_dir_all(&dir);
+                    let r = if on {
+                        let _ = std::fs::remove_file(dir.join("mft.log"));
+                        crate::win::shell::run_self_elevated(&format!("--activar-indice-rapido \"{}\"", dir.display())).and_then(|code| {
+                            let log = std::fs::read_to_string(dir.join("mft.log")).unwrap_or_default().replace("-- fin --", "");
+                            let log = log.trim().to_string();
+                            // Puesto el ayudante (aunque alguna unidad no se pudiera leer) vale.
+                            if code == 0 || (code == 1 && crate::win::fastindex::installed()) {
+                                Ok(log)
+                            } else {
+                                Err(if log.is_empty() { format!("el ayudante terminó con {code}") } else { log.replace('\n', " · ") })
+                            }
+                        })
+                    } else {
+                        crate::win::shell::run_self_elevated("--desactivar-indice-rapido").and_then(|code| if code == 0 { Ok(String::new()) } else { Err(format!("el ayudante terminó con {code}")) })
+                    };
+                    let _ = tx.send(Msg::FastIndexDone(on, r, index_after));
+                    ctx.request_repaint();
+                });
+            }
             Action::MftIndex => {
                 if self.mft_running {
                     return;
@@ -1529,6 +1591,19 @@ impl ExplorerApp {
                 let tx = self.tx.clone();
                 let ctx = self.ctx.clone();
                 spawn("mft", move || {
+                    // Con el índice rápido, el ayudante ya tiene permiso: no se pregunta nada.
+                    if crate::win::fastindex::installed() {
+                        let roots: Vec<PathBuf> = crate::win::drives::list()
+                            .into_iter()
+                            .filter(|d| d.kind == crate::win::drives::DriveKind::Fixed && d.total > 0)
+                            .map(|d| d.root)
+                            .collect();
+                        if let Ok(s) = crate::win::fastindex::run(&crate::settings::index_dir(), &roots, &std::sync::atomic::AtomicBool::new(false)) {
+                            let _ = tx.send(Msg::MftDone(Ok(s)));
+                            ctx.request_repaint();
+                            return;
+                        }
+                    }
                     let r = crate::win::shell::run_self_elevated("--indice-mft").and_then(|code| {
                         let log = std::fs::read_to_string(crate::settings::index_dir().join("mft.log")).unwrap_or_default();
                         if code == 0 { Ok(log) } else { Err(if log.trim().is_empty() { format!("el ayudante terminó con {code}") } else { log.trim().replace('\n', " · ") }) }

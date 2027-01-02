@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.18 (2027-01-02)
+
+- **Fast index** (optional, Settings › Search): works like Everything. On NTFS drives the search index follows changes
+  by reading the NTFS change journal live, instead of watching every folder of the drive, and is rebuilt by reading the
+  Master File Table (seconds instead of minutes) whenever it has to start over. Windows asks for permission once, when
+  you turn it on: Lince places a helper in Program Files (where only an administrator can change it) and a scheduled
+  task that runs it when needed, so it never asks again. Turning it off, or uninstalling Lince, removes both.
+- *Index from the MFT* no longer asks for permission when the fast index is on.
+
 ## 0.1.17 (2027-01-01)
 
 - **Choose the style of the interface** in the new Settings › Appearance tab:

@@ -31,6 +31,25 @@ fn main() -> Result<(), String> {
         let _ = std::fs::write(dir.join("mft.log"), &log);
         std::process::exit(if log.contains(" entradas en ") { 0 } else { 1 });
     }
+    // El índice rápido (ver `win::fastindex`). La copia elevada que lanza la tarea programada:
+    if let Some(i) = args.iter().position(|a| a == "--indice-mft-tarea") {
+        let Some(dir) = args.get(i + 1) else { std::process::exit(2) };
+        std::process::exit(win::fastindex::task_main(std::path::Path::new(dir)));
+    }
+    // Activarlo (con permisos de administrador): pone el ayudante y crea ya los índices.
+    if let Some(i) = args.iter().position(|a| a == "--activar-indice-rapido") {
+        let Some(dir) = args.get(i + 1) else { std::process::exit(2) };
+        let dir = std::path::Path::new(dir);
+        let _ = std::fs::create_dir_all(dir);
+        if let Err(e) = win::fastindex::install(dir) {
+            let _ = std::fs::write(dir.join("mft.log"), format!("{e}\n"));
+            std::process::exit(4);
+        }
+        std::process::exit(win::fastindex::task_main(dir));
+    }
+    if args.iter().any(|a| a == "--desactivar-indice-rapido") {
+        std::process::exit(if win::fastindex::uninstall().is_ok() { 0 } else { 1 });
+    }
     // El instalador: `--integrar menu,wine,predeterminado` activa la integración con Windows y
     // `--desintegrar` la quita (al desinstalar). Solo toca la del usuario y termina.
     if let Some(i) = args.iter().position(|a| a == "--integrar") {
@@ -49,6 +68,10 @@ fn main() -> Result<(), String> {
         let _ = set_default(false, CLASSES);
         let _ = set_win_e(false, CLASSES);
         let _ = set_context_menu(false, CLASSES);
+        // El ayudante del índice rápido vive fuera de la carpeta de Lince: quitarlo pide permiso.
+        if win::fastindex::installed() {
+            let _ = win::shell::run_self_elevated("--desactivar-indice-rapido");
+        }
         std::process::exit(0);
     }
     // Una carpeta se abre; un archivo abre su carpeta con él seleccionado.

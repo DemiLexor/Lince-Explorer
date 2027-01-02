@@ -191,13 +191,15 @@ pub fn task_main(index_dir: &Path) -> i32 {
     if log.contains(" entradas en ") { 0 } else { 1 }
 }
 
-/// ¿Es `dir` una carpeta de verdad, sin enlaces ni uniones en el camino?
+/// ¿Es `dir` una carpeta de verdad, sin enlaces ni uniones en el camino? (Se mira cada carpeta:
+/// comparar con la ruta resuelta fallaría con los nombres cortos, como «RUNNER~1».)
 fn real_dir(dir: &Path) -> bool {
-    let Ok(c) = std::fs::canonicalize(dir) else { return false };
-    let c = c.to_string_lossy().to_string();
-    let c = c.strip_prefix(r"\\?\").unwrap_or(&c);
-    let d = dir.to_string_lossy();
-    c.trim_end_matches('\\').eq_ignore_ascii_case(d.trim_end_matches('\\'))
+    if !dir.is_absolute() || !dir.is_dir() {
+        return false;
+    }
+    dir.ancestors()
+        .filter(|a| a.parent().is_some())
+        .all(|a| std::fs::symlink_metadata(a).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink()))
 }
 
 /// Pide a la tarea los índices de `roots` desde la MFT, sin preguntar nada, y espera a que acabe.

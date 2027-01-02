@@ -410,6 +410,9 @@ mod tests {
     fn follows_moved_folders() {
         TESTING.store(true, Ordering::Relaxed);
         let base = std::env::temp_dir().join(format!("lince-identidad-{}", std::process::id()));
+        std::fs::create_dir_all(&base).unwrap();
+        // Con nombres largos, como los que da Windows (la carpeta temporal puede venir con «RUNNER~1»).
+        let base = PathBuf::from(std::fs::canonicalize(&base).unwrap().to_string_lossy().trim_start_matches(r"\\?\").to_string());
         let a = base.join("antes");
         std::fs::create_dir_all(a.join("dentro")).unwrap();
         std::fs::create_dir_all(base.join("otra")).unwrap();

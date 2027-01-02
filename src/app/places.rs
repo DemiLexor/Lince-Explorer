@@ -17,6 +17,15 @@ use crate::core::format::size_human;
 use crate::win::drives::DriveKind;
 use crate::win::trash::{self, Trashed};
 
+/// Un borrado para siempre en marcha.
+pub struct PurgeRun {
+    pub p: Arc<trash::Purge>,
+    pub total: usize,
+    pub bytes: u64,
+    pub all: bool,
+    pub started: std::time::Instant,
+}
+
 pub const COMPUTER: &str = "shell:MyComputerFolder";
 pub const TRASH: &str = "shell:RecycleBinFolder";
 
@@ -120,6 +129,10 @@ impl ExplorerApp {
                 });
                 true
             }
+            Action::Recycle | Action::AskDelete | Action::TrashEmpty if self.trash_purge.is_some() => {
+                self.notify("Espera a que termine de borrar lo anterior", false);
+                true
+            }
             Action::Recycle | Action::AskDelete => {
                 let items = self.trash_selection(false);
                 if !items.is_empty() {
@@ -146,6 +159,8 @@ impl ExplorerApp {
     }
 
     pub(super) fn trash_changed(&mut self, r: Result<String, String>) {
+        self.purge_tick();
+        self.trash_purge = None;
         match r {
             Ok(m) => self.notify(m, false),
             Err(e) => self.notify(e, true),
@@ -165,13 +180,46 @@ impl ExplorerApp {
         ui.painter().rect_filled(bar, 0.0, pal.toolbar);
         ui.painter().hline(bar.x_range(), bar.bottom() - 0.5, Stroke::new(1.0, pal.sep));
         let t = self.tab();
-        let n = t.trash.len();
-        let total: u64 = t.trash.iter().map(|x| x.size).sum();
+        // Sin contar lo que ya se borró y aún no se ha vuelto a listar.
+        let n = t.trash.len() - t.gone.len().min(t.trash.len());
+        let total: u64 = t.trash.iter().enumerate().filter(|(i, _)| !t.gone.contains(&(*i as u32))).map(|(_, x)| x.size).sum();
         let sel = t.selected.len();
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(bar.shrink2(vec2(12.0, 4.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
         child.label(RichText::new("Papelera").font(semibold(12.0)).color(pal.text));
         let what = if n == 0 { "· vacía".to_string() } else { format!("· {n} elementos, {}", size_human(total)) };
         child.label(RichText::new(what).font(body(12.0)).color(pal.text2));
+        if let Some(run) = &self.trash_purge {
+            // Borrando: el progreso en lugar de los botones.
+            let p = run.p.clone();
+            let (total, bytes, all) = (run.total, run.bytes, run.all);
+            let secs = run.started.elapsed().as_secs_f32();
+            child.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let cancelling = p.cancel.load(std::sync::atomic::Ordering::Relaxed);
+                if ui.add_enabled(!cancelling, egui::Button::new(if cancelling { "Cancelando…" } else { "Cancelar" })).clicked() {
+                    p.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+                }
+                let done = p.done.load(std::sync::atomic::Ordering::Relaxed);
+                let files = p.files.load(std::sync::atomic::Ordering::Relaxed);
+                let gone_bytes = p.bytes.load(std::sync::atomic::Ordering::Relaxed).min(bytes);
+                let frac = if bytes > 0 { gone_bytes as f32 / bytes as f32 } else { done as f32 / total.max(1) as f32 };
+                let rate = if secs > 0.5 { files as f32 / secs } else { 0.0 };
+                let left = if frac > 0.02 && secs > 1.0 { Some(secs / frac - secs) } else { None };
+                let mut info = format!("{} de {total} · {} restantes", done, size_human(bytes - gone_bytes));
+                if rate > 0.0 {
+                    info.push_str(&format!(" · {:.0} archivos/s", rate));
+                }
+                if let Some(l) = left {
+                    info.push_str(&if l < 60.0 { format!(" · ~{:.0} s", l.max(1.0)) } else { format!(" · ~{:.0} min", l / 60.0) });
+                }
+                ui.add(egui::ProgressBar::new(frac.clamp(0.0, 1.0)).desired_width(180.0).desired_height(8.0).corner_radius(4.0));
+                ui.label(RichText::new(info).font(body(11.5)).color(pal.text2));
+                let cur = p.current.lock().map(|c| c.clone()).unwrap_or_default();
+                let what = if all { "Vaciando" } else { "Eliminando" };
+                ui.label(RichText::new(format!("{what}: {cur}")).font(body(11.5)).color(pal.text));
+            });
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+            return Rect::from_min_max(pos2(full.left(), bar.bottom()), full.max);
+        }
         child.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.add_enabled(n > 0, egui::Button::new("Vaciar la Papelera")).clicked() {
                 actions.push(Action::TrashEmpty);
@@ -184,6 +232,23 @@ impl ExplorerApp {
             }
         });
         Rect::from_min_max(pos2(full.left(), bar.bottom()), full.max)
+    }
+
+    /// Quita de la lista lo que ya se borró (se llama en cada fotograma mientras se borra).
+    pub(super) fn purge_tick(&mut self) {
+        let Some(run) = &self.trash_purge else { return };
+        let gone: std::collections::HashSet<PathBuf> = std::mem::take(&mut *run.p.gone.lock().unwrap()).into_iter().collect();
+        if gone.is_empty() {
+            return;
+        }
+        for t in self.tabs.iter_mut().filter(|t| t.mode == Mode::Trash) {
+            let idx: Vec<u32> = t.trash.iter().enumerate().filter(|(_, x)| gone.contains(&x.data)).map(|(i, _)| i as u32).collect();
+            if idx.is_empty() {
+                continue;
+            }
+            t.gone.extend(idx);
+            t.apply_filter();
+        }
     }
 
     pub(super) fn trash_dialog(&mut self, ctx: &egui::Context) {
@@ -212,12 +277,26 @@ impl ExplorerApp {
                 }
             });
         });
-        if decided == Some(true) {
+        if decided == Some(true) && self.trash_purge.is_none() {
             let tx = self.tx.clone();
+            let p = Arc::new(trash::Purge::default());
+            self.trash_purge = Some(PurgeRun { p: p.clone(), total: items.len(), bytes: items.iter().map(|t| t.size).sum(), all, started: std::time::Instant::now() });
+            let ctx = self.ctx.clone();
             spawn("vaciar papelera", move || {
-                // Vaciar entera con el motor de Windows (también lo de otros programas); lo elegido, a mano.
-                let r = if all { trash::empty_all().map(|_| "Papelera vaciada".to_string()) } else { trash::purge(&items).map(|_| format!("{} eliminado(s)", items.len())) };
+                // Uno a uno, contando: la lista se va vaciando y se ve cuánto falta.
+                let r = trash::purge_with(&items, &p);
+                let cancelled = p.cancel.load(std::sync::atomic::Ordering::Relaxed);
+                // Vaciar entera: lo que quede (de otros programas, fichas sueltas) con el motor de Windows.
+                if all && !cancelled && r.is_ok() {
+                    let _ = trash::empty_all();
+                }
+                let r = r.map(|n| match (all, cancelled) {
+                    (_, true) => format!("Cancelado: {n} de {} eliminado(s)", items.len()),
+                    (true, false) => "Papelera vaciada".to_string(),
+                    (false, false) => format!("{n} eliminado(s)"),
+                });
                 let _ = tx.send(Msg::TrashChanged(r));
+                ctx.request_repaint();
             });
         }
         if decided.is_some() {

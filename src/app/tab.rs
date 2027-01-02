@@ -89,6 +89,8 @@ pub struct Tab {
     pub in_archive: bool,
     /// En la Papelera: lo borrado, en el mismo orden que `items`.
     pub trash: Vec<crate::win::trash::Trashed>,
+    /// Elementos ya borrados que aún están en `items` (se ocultan hasta volver a listar).
+    pub gone: HashSet<u32>,
 }
 
 impl Tab {
@@ -128,6 +130,7 @@ impl Tab {
             search_note: None,
             in_archive: false,
             trash: Vec::new(),
+            gone: HashSet::new(),
         }
     }
 
@@ -179,6 +182,7 @@ impl Tab {
         self.cancel = Arc::new(AtomicBool::new(false));
         self.generation += 1;
         self.items.clear();
+        self.gone.clear();
         self.order.clear();
         self.view.clear();
         self.selected.clear();
@@ -266,6 +270,10 @@ impl Tab {
                     .collect();
             }
             None => self.view = self.order.clone(),
+        }
+        if !self.gone.is_empty() {
+            let gone = &self.gone;
+            self.view.retain(|i| !gone.contains(i));
         }
         let visible: HashSet<u32> = self.view.iter().copied().collect();
         self.selected.retain(|i| visible.contains(i));

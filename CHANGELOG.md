@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.19 (2027-01-02)
+
+- **Deleting from the Recycle Bin shows its progress**: deleting items for good or emptying the bin now works item by
+  item, with a progress bar in the Recycle Bin bar (what is being deleted, how many are left, space left, files per
+  second and the time remaining) and a *Cancel* button. Items disappear from the list as they are deleted. Read-only
+  files are deleted too.
+- **Folder icons**: the badge on a customised folder now takes the folder's colour (a white disc with the symbol in the
+  same tone), like in macOS.
+- **Customised folders keep their colour and icon when moved**: moving them with Lince (also to another drive) or
+  renaming them keeps their style, and so does moving them with File Explorer or any other app on the same drive
+  (Lince finds them again by their NTFS file ID).
+- Selecting a ZIP or another archive no longer asks Windows (or the installed archiver) for its thumbnail and
+  properties, which could take a while with big archives and make the window flicker; Lince lists what is inside on
+  its own.
+
 ## 0.1.18 (2027-01-02)
 
 - **Fast index** (optional, Settings › Search): works like Everything. On NTFS drives the search index follows changes

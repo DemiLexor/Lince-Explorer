@@ -369,6 +369,8 @@ fn transfer(job: &Job, src: &Path, target: &Path, changed: &(dyn Fn() + Sync)) -
     if job.kind == Kind::Move && same_volume(src, &target) && !target.exists() {
         *job.current.lock().unwrap() = src.file_name().unwrap_or_default().to_string_lossy().into_owned();
         std::fs::rename(long_path(src), long_path(&target)).map_err(|e| format!("{}: {e}", src.display()))?;
+        // La carpeta (y lo de dentro) conserva su color, insignia e icono.
+        crate::identity::renamed(src, &target);
         let mut b = 0;
         let mut f = 0;
         count(&target, &mut b, &mut f, job);
@@ -385,6 +387,7 @@ fn transfer(job: &Job, src: &Path, target: &Path, changed: &(dyn Fn() + Sync)) -
         // Mover entre unidades: se borra el origen solo si todo llegó.
         let r = if meta.is_dir() { std::fs::remove_dir_all(long_path(src)) } else { std::fs::remove_file(long_path(src)) };
         r.map_err(|e| format!("{}: {e}", src.display()))?;
+        crate::identity::renamed(src, &target);
     }
     Ok(Some(target))
 }

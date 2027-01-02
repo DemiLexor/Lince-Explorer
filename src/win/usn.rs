@@ -252,6 +252,29 @@ pub fn recent(root: &Path, since_ms: i64, limit: usize) -> Option<(Vec<Recent>, 
     Some((out, covered))
 }
 
+/// El número de serie del volumen y el número de referencia (NTFS) de un archivo o carpeta: no
+/// cambian al cambiarle el nombre o moverlo dentro de la misma unidad.
+pub fn file_id(p: &Path) -> Option<(u32, u64)> {
+    use windows::Win32::Storage::FileSystem::{BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle};
+    let v = open_volume(p)?;
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    unsafe { GetFileInformationByHandle(v.0, &mut info).ok()? };
+    Some((info.dwVolumeSerialNumber, ((info.nFileIndexHigh as u64) << 32) | info.nFileIndexLow as u64))
+}
+
+/// Dónde está ahora, en la unidad `root`, lo que tenía ese número de referencia. `None` si ya no
+/// existe o la unidad no es la misma (otro disco con la misma letra).
+pub fn path_of_id(root: &Path, serial: u32, frn: u64) -> Option<PathBuf> {
+    use windows::Win32::Storage::FileSystem::{BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle};
+    let v = open_volume(root)?;
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    unsafe { GetFileInformationByHandle(v.0, &mut info).ok()? };
+    if info.dwVolumeSerialNumber != serial {
+        return None;
+    }
+    path_of(&v, root, frn)
+}
+
 /// La ruta de un archivo o carpeta por su número de referencia.
 fn path_of(v: &Volume, root: &Path, frn: u64) -> Option<PathBuf> {
     let id = FILE_ID_DESCRIPTOR { dwSize: std::mem::size_of::<FILE_ID_DESCRIPTOR>() as u32, Type: FileIdType, Anonymous: FILE_ID_DESCRIPTOR_0 { FileId: frn as i64 } };

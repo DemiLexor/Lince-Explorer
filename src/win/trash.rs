@@ -246,23 +246,116 @@ pub fn retrash(items: &[Trashed]) -> Result<(), String> {
     if errs.is_empty() { Ok(()) } else { Err(errs.join("; ")) }
 }
 
-/// Borra para siempre lo indicado de la Papelera.
-pub fn purge(items: &[Trashed]) -> Result<(), String> {
+/// Cómo va un borrado para siempre (lo lee la ventana en cada fotograma).
+#[derive(Default)]
+pub struct Purge {
+    /// Elementos de la Papelera ya borrados del todo.
+    pub done: std::sync::atomic::AtomicUsize,
+    /// Archivos borrados (también los de dentro de las carpetas) y sus bytes.
+    pub files: std::sync::atomic::AtomicU64,
+    pub bytes: std::sync::atomic::AtomicU64,
+    /// Lo que se está borrando ahora.
+    pub current: std::sync::Mutex<String>,
+    /// Los `$R…` ya borrados, para quitarlos de la lista al momento (la ventana los recoge).
+    pub gone: std::sync::Mutex<Vec<PathBuf>>,
+    pub cancel: std::sync::atomic::AtomicBool,
+}
+
+/// Como [`purge`], contando por dónde va en `p` y parando si se cancela. Devuelve cuántos
+/// elementos quedaron borrados.
+pub fn purge_with(items: &[Trashed], p: &Purge) -> Result<usize, String> {
+    use std::sync::atomic::Ordering;
     let mut errs = Vec::new();
+    let mut done = Vec::new();
     for t in items {
-        let r = if t.is_dir { std::fs::remove_dir_all(&t.data) } else { std::fs::remove_file(&t.data) };
+        if p.cancel.load(Ordering::Relaxed) {
+            break;
+        }
+        *p.current.lock().unwrap() = t.original.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let r = if t.is_dir { delete_tree(&t.data, p) } else { delete_file(&t.data, t.size, p) };
         match r {
-            Ok(()) => {
-                let _ = std::fs::remove_file(&t.info);
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => break,
+            Err(e) => {
+                errs.push(format!("{}: {e}", t.original.display()));
+                continue;
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                let _ = std::fs::remove_file(&t.info);
+        }
+        let _ = std::fs::remove_file(&t.info);
+        p.gone.lock().unwrap().push(t.data.clone());
+        p.done.fetch_add(1, Ordering::Relaxed);
+        done.push(t.clone());
+    }
+    notify(&done, false);
+    if errs.is_empty() {
+        Ok(done.len())
+    } else {
+        let more = if errs.len() > 3 { format!(" (y {} más)", errs.len() - 3) } else { String::new() };
+        errs.truncate(3);
+        Err(format!("{}{more}", errs.join("; ")))
+    }
+}
+
+fn delete_file(path: &Path, size: u64, p: &Purge) -> std::io::Result<()> {
+    use std::sync::atomic::Ordering;
+    let r = std::fs::remove_file(path).or_else(|e| {
+        // Los de solo lectura: se les quita la marca y otra vez.
+        if e.kind() == std::io::ErrorKind::PermissionDenied
+            && let Ok(m) = std::fs::symlink_metadata(path)
+            && m.permissions().readonly()
+        {
+            let mut perm = m.permissions();
+            #[allow(clippy::permissions_set_readonly_false)]
+            perm.set_readonly(false);
+            std::fs::set_permissions(path, perm)?;
+            return std::fs::remove_file(path);
+        }
+        Err(e)
+    });
+    if r.is_ok() {
+        p.files.fetch_add(1, Ordering::Relaxed);
+        p.bytes.fetch_add(size, Ordering::Relaxed);
+    }
+    r
+}
+
+/// Borra una carpeta entera archivo a archivo (para contar y poder cancelar). Los enlaces y
+/// uniones se quitan sin entrar en ellos.
+fn delete_tree(dir: &Path, p: &Purge) -> std::io::Result<()> {
+    use std::sync::atomic::Ordering;
+    for e in std::fs::read_dir(dir)? {
+        if p.cancel.load(Ordering::Relaxed) {
+            return Err(std::io::Error::new(std::io::ErrorKind::Interrupted, "cancelado"));
+        }
+        let e = e?;
+        let path = e.path();
+        let ft = e.file_type()?;
+        if ft.is_symlink() {
+            // Un enlace a carpeta se quita como carpeta (vacía), sin tocar a dónde apunta.
+            let _ = std::fs::remove_dir(&path).or_else(|_| std::fs::remove_file(&path));
+        } else if ft.is_dir() {
+            delete_tree(&path, p)?;
+        } else {
+            let size = e.metadata().map(|m| m.len()).unwrap_or(0);
+            match delete_file(&path, size, p) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+                _ => {}
             }
-            Err(e) => errs.push(format!("{}: {e}", t.original.display())),
         }
     }
-    notify(items, false);
-    if errs.is_empty() { Ok(()) } else { Err(errs.join("; ")) }
+    std::fs::remove_dir(dir).or_else(|e| {
+        if let Ok(m) = std::fs::symlink_metadata(dir)
+            && m.permissions().readonly()
+        {
+            let mut perm = m.permissions();
+            #[allow(clippy::permissions_set_readonly_false)]
+            perm.set_readonly(false);
+            std::fs::set_permissions(dir, perm)?;
+            return std::fs::remove_dir(dir);
+        }
+        Err(e)
+    })
 }
 
 /// Todo lo que hay en la Papelera de este usuario, en todas las unidades.
@@ -363,7 +456,7 @@ mod tests {
         eprintln!("motor de Windows: {:?}", t.elapsed());
         let theirs: Vec<Trashed> = list().into_iter().filter(|t| t.original == dir).collect();
         assert_eq!(theirs.len(), 1, "la Papelera de Windows usa el mismo formato");
-        purge(&theirs).unwrap();
+        purge_with(&theirs, &Purge::default()).unwrap();
         let _ = std::fs::remove_dir_all(&base);
     }
 }
@@ -465,6 +558,51 @@ mod medir {
         eprintln!("carpeta vacía a la papelera {:?}", t.elapsed());
         let _ = std::fs::remove_dir(bin.join("$RVACIA"));
         let _ = std::fs::remove_file(bin.join("$IPRUEBA"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
+#[cfg(test)]
+mod borrar {
+    use super::*;
+    use std::sync::atomic::Ordering;
+
+    fn fake(base: &Path, name: &str, files: usize) -> Trashed {
+        let data = base.join(format!("$R{name}"));
+        for i in 0..files {
+            let sub = data.join(format!("d{}", i % 3)).join("hondo");
+            std::fs::create_dir_all(&sub).unwrap();
+            std::fs::write(sub.join(format!("f{i}.txt")), [b'x'; 10]).unwrap();
+        }
+        // Uno de solo lectura, que `remove_file` no borra a la primera.
+        let ro = data.join("solo-lectura.txt");
+        std::fs::write(&ro, b"x").unwrap();
+        let mut perm = std::fs::metadata(&ro).unwrap().permissions();
+        perm.set_readonly(true);
+        std::fs::set_permissions(&ro, perm).unwrap();
+        let info = base.join(format!("$I{name}"));
+        std::fs::write(&info, b"ficha").unwrap();
+        Trashed { original: base.join("original").join(name), data, info, size: files as u64 * 10 + 1, deleted: 0, is_dir: true }
+    }
+
+    #[test]
+    fn purge_counts_and_removes() {
+        let base = std::env::temp_dir().join(format!("lince-purga-{}", std::process::id()));
+        let items = vec![fake(&base, "uno", 30), fake(&base, "dos", 5)];
+        let p = Purge::default();
+        assert_eq!(purge_with(&items, &p).unwrap(), 2);
+        assert_eq!(p.files.load(Ordering::Relaxed), 37);
+        assert_eq!(p.done.load(Ordering::Relaxed), 2);
+        assert_eq!(p.gone.lock().unwrap().len(), 2);
+        for t in &items {
+            assert!(!t.data.exists() && !t.info.exists());
+        }
+        // Cancelado antes de empezar: no se toca nada.
+        let items = vec![fake(&base, "tres", 3)];
+        let p = Purge::default();
+        p.cancel.store(true, Ordering::Relaxed);
+        assert_eq!(purge_with(&items, &p).unwrap(), 0);
+        assert!(items[0].data.exists() && items[0].info.exists());
         let _ = std::fs::remove_dir_all(&base);
     }
 }

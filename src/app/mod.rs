@@ -350,6 +350,8 @@ pub struct ExplorerApp {
     pub confirm_delete: Option<Vec<PathBuf>>,
     /// Confirmar eliminar de la Papelera (lo elegido, o vaciarla entera).
     pub trash_confirm: Option<(Vec<crate::win::trash::Trashed>, bool)>,
+    /// El borrado para siempre en marcha (desde la Papelera), con su progreso.
+    pub trash_purge: Option<places::PurgeRun>,
     pub status: Option<(String, bool, Instant)>,
     pub cut: HashSet<PathBuf>,
     pub search_due: Option<Instant>,
@@ -699,6 +701,7 @@ impl ExplorerApp {
             bg: Default::default(),
             frames: 0,
             trash_confirm: None,
+            trash_purge: None,
             shelf: shelf::Shelf { items: shelf::load(), ..Default::default() },
             rules_dlg: None,
             rule_watch: None,
@@ -970,6 +973,7 @@ impl ExplorerApp {
                     }
                 }
                 Msg::OpDone(r) => {
+                    reconcile_identity(self.ctx.clone());
                     if let Err(e) = r {
                         self.notify(e, true);
                     }
@@ -2596,6 +2600,24 @@ pub(crate) fn icon_lookup(
             None
         }
     }
+}
+
+/// Sigue en segundo plano a las carpetas personalizadas que cambiaron de sitio (ver
+/// [`crate::identity::reconcile`]). Como mucho una vez cada 2 s.
+pub(crate) fn reconcile_identity(ctx: egui::Context) {
+    static LAST: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+    {
+        let mut g = LAST.lock().unwrap();
+        if g.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(2)) {
+            return;
+        }
+        *g = Some(Instant::now());
+    }
+    spawn("identidad", move || {
+        if crate::identity::reconcile() {
+            ctx.request_repaint();
+        }
+    });
 }
 
 fn start_index() -> Service {

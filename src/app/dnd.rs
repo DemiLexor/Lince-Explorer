@@ -277,6 +277,8 @@ impl ExplorerApp {
         let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
         if focused && !self.was_focused {
             self.focused_at = Instant::now();
+            // Al volver a Lince: las carpetas personalizadas que se movieron fuera conservan su estilo.
+            super::reconcile_identity(ctx.clone());
         }
         self.was_focused = focused;
         let Some((tab, i, path, at)) = self.rename_click.clone() else { return };

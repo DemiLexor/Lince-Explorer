@@ -162,10 +162,15 @@ fn run_at(req: &PreviewReq, virt: &PathBuf, alive: &dyn Fn() -> bool, send: &dyn
     let path = &req.path;
     let ext = crate::core::entry::ext_of(&path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
     let font = req.image_px > 0 && super::fontview::is_font(&ext);
+    // Un comprimido no se le pasa al shell (miniatura ni propiedades): Windows (o el compresor que
+    // haya instalado) lo abre como carpeta para eso, lo que en un .zip grande tarda, puede enseñar
+    // su propia ventana de progreso y hace parpadear la nuestra. Lo de dentro ya lo lista Lince.
+    let archive = crate::archive::is_archive_path(path) && !path.is_dir();
     if font && let Some(frame) = super::fontview::render(path, req.image_px.min(1000)) {
         // Una hoja de muestra de la fuente, sin instalarla.
         send(PreviewMsg::Image { slot: req.slot, path: virt.clone(), frame });
     } else if req.image_px > 0
+        && !archive
         && let Some(frame) = shell_image(path, req.image_px)
     {
         send(PreviewMsg::Image { slot: req.slot, path: virt.clone(), frame });
@@ -173,7 +178,7 @@ fn run_at(req: &PreviewReq, virt: &PathBuf, alive: &dyn Fn() -> bool, send: &dyn
     if !alive() {
         return;
     }
-    if req.props {
+    if req.props && !archive {
         let mut props = properties(path);
         if virt != path {
             // La fecha de creación sería la del temporal extraído, no la del archivo.

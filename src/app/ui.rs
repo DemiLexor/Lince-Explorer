@@ -616,6 +616,7 @@ impl ExplorerApp {
             .show(ui, |ui| self.central(ui, &mut actions));
         self.quick_look(&ctx, &mut actions);
         self.dialogs(&ctx);
+        self.purge_tick();
         self.trash_dialog(&ctx);
         self.bulk_dialog(&ctx);
         self.palette_ui(&ctx);

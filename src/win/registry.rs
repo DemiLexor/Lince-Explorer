@@ -163,3 +163,36 @@ mod tests {
         assert!(get(&base, "").is_none());
     }
 }
+
+/// Un número (DWORD) de `HKEY_CURRENT_USER`.
+pub fn read_dword(key: &str, name: &str) -> Option<u32> {
+    read_dword_in(HKEY_CURRENT_USER, key, name)
+}
+
+fn read_dword_in(root: HKEY, key: &str, name: &str) -> Option<u32> {
+    use windows::Win32::System::Registry::RRF_RT_REG_DWORD;
+    unsafe {
+        let k = wide(key);
+        let n = wide(name);
+        let mut data: u32 = 0;
+        let mut len = 4u32;
+        let r = RegGetValueW(root, PCWSTR(k.as_ptr()), PCWSTR(n.as_ptr()), RRF_RT_REG_DWORD, None, Some(&mut data as *mut u32 as *mut _), Some(&mut len));
+        (r == ERROR_SUCCESS).then_some(data)
+    }
+}
+
+/// El número de compilación de Windows (22621 = Windows 11 22H2).
+pub fn windows_build() -> Option<u32> {
+    use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ};
+    unsafe {
+        let k = wide(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+        let n = wide("CurrentBuildNumber");
+        let mut buf = vec![0u16; 64];
+        let mut len = (buf.len() * 2) as u32;
+        let r = RegGetValueW(HKEY_LOCAL_MACHINE, PCWSTR(k.as_ptr()), PCWSTR(n.as_ptr()), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr() as *mut _), Some(&mut len));
+        if r != ERROR_SUCCESS {
+            return None;
+        }
+        super::wide::from_wide(&buf).trim().parse().ok()
+    }
+}

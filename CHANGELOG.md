@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.17 (2027-01-01)
+
+- **Choose the style of the interface** in the new Settings › Appearance tab:
+  - **Windows 11** (WinUI 3), now the default: Mica behind the window, selection with the accent bar on the left, thin
+    borders and small corners, like File Explorer.
+  - **Material 3**: tonal surfaces generated from the accent colour, pill-shaped selection and buttons, bigger corners.
+  - **macOS**: the Finder look, with **Liquid Glass** (translucent bars and glass controls over a blurred desktop).
+- **More to customise**: accent colour (the Windows one, a palette or any colour), transparency (none, Mica or
+  Acrylic/Liquid Glass) and its intensity, corner roundness, the size of the whole interface (90–150 %) and alternating
+  rows in the list. Changes apply instantly.
+- Real Windows 11 materials: the window is drawn with DirectComposition, so Mica and Acrylic show through wherever Lince
+  doesn't paint. On Windows 10 (or over Remote Desktop) it stays opaque.
+
 ## 0.1.16 (2027-01-01)
 
 - **Drag and drop to folders**: drag files onto a folder in the list (any view), in the sidebar (favourites and drives),

@@ -89,6 +89,8 @@ fn main() -> Result<(), String> {
         .with_min_inner_size([640.0, 400.0])
         // Sin la barra de título de Windows: la dibujamos nosotros, al estilo de macOS.
         .with_decorations(false)
+        // Para que el material de Windows 11 (Mica, Acrylic) se vea donde no se pinta.
+        .with_transparent(true)
         .with_drag_and_drop(true);
     trace::mark("abriendo la ventana");
     // Ctrl+C/X/V llegan como teclas (`false`): fuera de un cuadro de texto copian archivos.

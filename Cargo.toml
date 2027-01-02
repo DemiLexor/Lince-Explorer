@@ -1,6 +1,6 @@
 [package]
 name = "lince-explorer"
-version = "0.1.16"
+version = "0.1.17"
 authors = ["DemiLexor", "CloudBird Technologies"]
 description = "Lince Explorer: explorador de archivos para Windows, rápido y que nunca espera al disco"
 repository = "https://github.com/DemiLexor/Lince-Explorer"
@@ -73,6 +73,7 @@ windows = { version = "0.62", features = [
     "Win32_Graphics_Dxgi",
     "Win32_Graphics_Dxgi_Common",
     "Win32_Graphics_Dwm",
+    "Win32_Graphics_DirectComposition",
     "Win32_System_LibraryLoader",
     "Win32_Media_MediaFoundation",
     "Win32_Storage_EnhancedStorage",

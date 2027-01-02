@@ -6,10 +6,12 @@ use egui::{self, Align2, RichText, vec2};
 use super::ui::{body, semibold, wide_button};
 use super::keymap::{self, Keymap};
 use super::{Action, ExplorerApp};
-use crate::settings::{Scope, Theme, ViewMode};
+use crate::settings::{Scope, ViewMode};
 use crate::win::registry;
 
-const TABS: [(&str, &str); 5] = [("\u{E713}", "General"), ("\u{E721}", "Búsqueda"), ("\u{E8EA}", "Teléfono"), ("\u{E765}", "Atajos"), ("\u{E770}", "Sistema")];
+const TABS: [(&str, &str); 6] = [("\u{E713}", "General"), ("\u{E721}", "Búsqueda"), ("\u{E8EA}", "Teléfono"), ("\u{E765}", "Atajos"), ("\u{E770}", "Sistema"), ("\u{E790}", "Apariencia")];
+/// Orden en pantalla (los números de pestaña se quedan como estaban).
+const ORDER: [usize; 6] = [0, 5, 1, 2, 3, 4];
 
 
 #[derive(Default)]
@@ -73,7 +75,8 @@ impl ExplorerApp {
                 // Pestañas con icono, como en los Ajustes de macOS.
                 ui.horizontal(|ui| {
                     let w = 560.0 / TABS.len() as f32;
-                    for (k, (g, name)) in TABS.iter().enumerate() {
+                    for k in ORDER {
+                        let (g, name) = TABS[k];
                         let on = self.prefs.tab == k;
                         let (rect, r) = ui.allocate_exact_size(vec2(w - 6.0, 48.0), egui::Sense::click());
                         if on {
@@ -94,13 +97,6 @@ impl ExplorerApp {
                 egui::ScrollArea::vertical().max_height(330.0).auto_shrink(false).show(ui, |ui| {
                     match self.prefs.tab {
                         0 => {
-                            row(ui, "Apariencia", "Clara, oscura o como esté Windows", |ui| {
-                                for (th, name) in [(Theme::System, "Como Windows"), (Theme::Dark, "Oscura"), (Theme::Light, "Clara")] {
-                                    if ui.selectable_label(self.settings.theme == th, name).clicked() {
-                                        actions.push(Action::SetTheme(th));
-                                    }
-                                }
-                            });
                             row(ui, "Botones de la ventana", "Cerrar, minimizar y maximizar", |ui| {
                                 for (right, name) in [(true, "A la derecha"), (false, "A la izquierda")] {
                                     if ui.selectable_label(self.settings.controls_right == right, name).clicked() {
@@ -152,6 +148,9 @@ impl ExplorerApp {
                                     save = true;
                                 }
                             });
+                        }
+                        5 => {
+                            save |= self.appearance_tab(ui);
                         }
                         1 => {
                             let mut b = self.settings.index_drives;

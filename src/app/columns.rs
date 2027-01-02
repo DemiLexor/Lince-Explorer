@@ -127,16 +127,16 @@ impl ExplorerApp {
         egui::ScrollArea::horizontal().id_salt(("columnas", tab_id)).stick_to_right(true).auto_shrink(false).show(ui, |ui| {
             let (area, _) = ui.allocate_exact_size(vec2(width, full.height()), Sense::hover());
             let col_rect = |k: usize| Rect::from_min_size(pos2(area.left() + k as f32 * COL_W, area.top()), vec2(COL_W, area.height()));
-            let (sel_bg, sel_fg) = ctx_dark_selection(focused, &pal);
+            let (_, sel_fg) = ctx_dark_selection(focused, &pal);
             let path_bg = pal.sel_inactive;
 
             // Una fila: icono, nombre y ▸ si es carpeta.
             let row = |ui: &mut Ui, rect: Rect, dir: &Path, name: &str, is_dir: bool, state: u8, icon_cache: &mut HashMap<(IconKey, IconSize), Option<egui::TextureHandle>>| {
                 // state: 0 nada, 1 seleccionado, 2 en el camino.
                 if state == 1 {
-                    ui.painter().rect_filled(rect.shrink2(vec2(5.0, 1.0)), 5.0, sel_bg);
+                    pal.paint_selection(ui.painter(), rect.shrink2(vec2(5.0, 1.0)), focused, None);
                 } else if state == 2 {
-                    ui.painter().rect_filled(rect.shrink2(vec2(5.0, 1.0)), 5.0, path_bg);
+                    pal.paint_hover(ui.painter(), rect.shrink2(vec2(5.0, 1.0)), path_bg);
                 }
                 let fg = if state == 1 { sel_fg } else { pal.text };
                 let ext = crate::core::entry::ext_of(name);

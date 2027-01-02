@@ -30,7 +30,12 @@ struct Texture {
 pub struct Painter {
     device: ID3D11Device,
     ctx: ID3D11DeviceContext,
-    swap: IDXGISwapChain1,
+    swap: Option<IDXGISwapChain1>,
+    /// Con fondo translúcido: la cadena va por DirectComposition (con alfa) en vez de a la ventana.
+    comp: Option<Comp>,
+    hwnd: HWND,
+    /// Lo que no se pinta deja ver el fondo de Windows (Mica, Acrylic) detrás.
+    pub translucent: bool,
     rtv: Option<ID3D11RenderTargetView>,
     size: [u32; 2],
     vs: ID3D11VertexShader,
@@ -47,6 +52,16 @@ pub struct Painter {
     /// Copia de las texturas (solo en el arranque con WARP, para pasarlas a la tarjeta).
     copies: Option<HashMap<TextureId, egui::epaint::ImageDelta>>,
 }
+
+/// El árbol de DirectComposition que pone la cadena de intercambio encima de la ventana.
+struct Comp {
+    _device: windows::Win32::Graphics::DirectComposition::IDCompositionDevice,
+    _target: windows::Win32::Graphics::DirectComposition::IDCompositionTarget,
+    _visual: windows::Win32::Graphics::DirectComposition::IDCompositionVisual,
+}
+
+/// Con fondo translúcido (lo pide la aplicación antes de crear la ventana o al cambiarlo).
+pub static TRANSLUCENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn out<T>(f: impl FnOnce(*mut Option<T>) -> windows::core::Result<()>) -> windows::core::Result<T> {
     let mut v = None;
@@ -100,7 +115,7 @@ impl Device {
         use windows::core::w;
         unsafe {
             let Ok(hwnd) = CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), None, WS_POPUP, 0, 0, 8, 8, None, None, None, None) else { return };
-            if let Ok(p) = Painter::new(hwnd, [8, 8], Device { device: self.device.clone(), ctx: self.ctx.clone(), warp: self.warp }, false) {
+            if let Ok(p) = Painter::new_with(hwnd, [8, 8], Device { device: self.device.clone(), ctx: self.ctx.clone(), warp: self.warp }, false, false) {
                 drop(p);
             }
             let _ = DestroyWindow(hwnd);
@@ -111,12 +126,18 @@ impl Device {
 impl Painter {
     /// `keep`: guardar copia de las texturas para pasarlas a otro dispositivo después.
     pub fn new(hwnd: HWND, size: [u32; 2], dev: Device, keep: bool) -> windows::core::Result<Self> {
+        Self::new_with(hwnd, size, dev, keep, TRANSLUCENT.load(std::sync::atomic::Ordering::Relaxed))
+    }
+
+    /// La cadena de intercambio: a la ventana (opaca) o por DirectComposition con alfa
+    /// premultiplicado, para que Windows pinte su material (Mica, Acrylic) donde no hay nada.
+    fn make_swap(device: &ID3D11Device, hwnd: HWND, size: [u32; 2], translucent: bool) -> windows::core::Result<(IDXGISwapChain1, Option<Comp>)> {
+        use windows::Win32::Graphics::DirectComposition::*;
         unsafe {
-            let Device { device, ctx, warp } = dev;
             let dxgi: IDXGIDevice = device.cast()?;
             let adapter = dxgi.GetAdapter()?;
             let factory: IDXGIFactory2 = adapter.GetParent()?;
-            let desc = DXGI_SWAP_CHAIN_DESC1 {
+            let mut desc = DXGI_SWAP_CHAIN_DESC1 {
                 Width: size[0].max(1),
                 Height: size[1].max(1),
                 Format: DXGI_FORMAT_B8G8R8A8_UNORM,
@@ -129,9 +150,36 @@ impl Painter {
                 Flags: 0,
                 ..Default::default()
             };
-            let swap = factory.CreateSwapChainForHwnd(&device, hwnd, &desc, None, None)?;
+            if translucent {
+                desc.AlphaMode = DXGI_ALPHA_MODE_PREMULTIPLIED;
+                let swap = factory.CreateSwapChainForComposition(device, &desc, None)?;
+                let cdev: IDCompositionDevice = DCompositionCreateDevice(&dxgi)?;
+                let target = cdev.CreateTargetForHwnd(hwnd, true)?;
+                let visual = cdev.CreateVisual()?;
+                visual.SetContent(&swap)?;
+                target.SetRoot(&visual)?;
+                cdev.Commit()?;
+                return Ok((swap, Some(Comp { _device: cdev, _target: target, _visual: visual })));
+            }
+            let swap = factory.CreateSwapChainForHwnd(device, hwnd, &desc, None, None)?;
             let _ = factory.MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
-            crate::trace::mark("d3d: cadena de intercambio");
+            Ok((swap, None))
+        }
+    }
+
+    pub fn new_with(hwnd: HWND, size: [u32; 2], dev: Device, keep: bool, translucent: bool) -> windows::core::Result<Self> {
+        unsafe {
+            let Device { device, ctx, warp } = dev;
+            // Si la composición falla (equipos muy antiguos, escritorio remoto), opaca.
+            let (swap, comp, translucent) = match Self::make_swap(&device, hwnd, size, translucent) {
+                Ok((s, c)) => (s, c, translucent),
+                Err(_) if translucent => {
+                    let (s, c) = Self::make_swap(&device, hwnd, size, false)?;
+                    (s, c, false)
+                }
+                Err(e) => return Err(e),
+            };
+            crate::trace::mark(if translucent { "d3d: cadena de intercambio (translúcida)" } else { "d3d: cadena de intercambio" });
 
             let vs = out(|p| device.CreateVertexShader(VS, None, Some(p)))?;
             let ps = out(|p| device.CreatePixelShader(PS, None, Some(p)))?;
@@ -184,7 +232,10 @@ impl Painter {
             let mut s = Self {
                 device,
                 ctx,
-                swap,
+                swap: Some(swap),
+                comp,
+                hwnd,
+                translucent,
                 rtv: None,
                 size: [size[0].max(1), size[1].max(1)],
                 vs,
@@ -207,7 +258,8 @@ impl Painter {
 
     fn make_rtv(&mut self) -> windows::core::Result<()> {
         unsafe {
-            let back: ID3D11Texture2D = self.swap.GetBuffer(0)?;
+            let Some(swap) = &self.swap else { return Ok(()) };
+            let back: ID3D11Texture2D = swap.GetBuffer(0)?;
             self.rtv = Some(out(|p| self.device.CreateRenderTargetView(&back, None, Some(p)))?);
         }
         Ok(())
@@ -223,7 +275,9 @@ impl Painter {
         unsafe {
             self.ctx.OMSetRenderTargets(None, None);
             self.ctx.Flush();
-            if self.swap.ResizeBuffers(0, size[0], size[1], DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG(0)).is_ok() {
+            if let Some(swap) = &self.swap
+                && swap.ResizeBuffers(0, size[0], size[1], DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG(0)).is_ok()
+            {
                 let _ = self.make_rtv();
             }
         }
@@ -446,7 +500,32 @@ impl Painter {
         // Sin esperar al refresco de la pantalla: el bucle ya no pinta más de un fotograma por
         // refresco (ver `Runner::frame_interval`), y así el hilo de la interfaz nunca se queda
         // parado aquí hasta 16 ms mientras llegan listados o mensajes.
-        let _ = unsafe { self.swap.Present(0, DXGI_PRESENT(0)) };
+        if let Some(swap) = &self.swap {
+            let _ = unsafe { swap.Present(0, DXGI_PRESENT(0)) };
+        }
+    }
+
+    /// Cambia entre opaca y translúcida rehaciendo la cadena de intercambio.
+    pub fn set_translucent(&mut self, on: bool) {
+        if on == self.translucent {
+            return;
+        }
+        self.rtv = None;
+        unsafe {
+            self.ctx.OMSetRenderTargets(None, None);
+            self.ctx.ClearState();
+            self.ctx.Flush();
+        }
+        self.comp = None;
+        self.swap = None;
+        let made = Self::make_swap(&self.device, self.hwnd, self.size, on).map(|(s, c)| (s, c, on)).or_else(|_| Self::make_swap(&self.device, self.hwnd, self.size, false).map(|(s, c)| (s, c, false)));
+        crate::trace::mark(&format!("d3d: translúcida {on} -> {:?}", made.as_ref().map(|m| m.2)));
+        if let Ok((s, c, t)) = made {
+            self.swap = Some(s);
+            self.comp = c;
+            self.translucent = t;
+            let _ = self.make_rtv();
+        }
     }
 
     /// Las texturas guardadas, para dárselas al dispositivo siguiente.

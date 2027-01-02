@@ -27,6 +27,7 @@ mod tools2;
 mod smart;
 mod mini;
 mod dnd;
+mod looks;
 pub(crate) mod places;
 mod look;
 mod ui;
@@ -399,6 +400,8 @@ pub struct ExplorerApp {
     was_focused: bool,
     /// Demostración: arrastrando lo seleccionado sobre la carpeta con este nombre.
     demo_drag: Option<String>,
+    /// Fotogramas hasta volver a pedir el material de fondo (cuando winit ya cambió el tema).
+    pub backdrop_due: u8,
     /// Lince Mini a la vista (la ventana en pequeño, encima de todo).
     pub mini: Option<mini::Mini>,
     /// Tamaños de carpetas ya calculados.
@@ -429,20 +432,86 @@ pub struct ExplorerApp {
     frames: u32,
 }
 
+/// El aspecto que piden los ajustes (estilo, claro u oscuro, acento, esquinas, cristal).
+pub(crate) fn look_for(settings: &Settings) -> ui::Look {
+    use crate::settings::{Backdrop, UiStyle};
+    let style = settings.ui_style;
+    let fallback = match style {
+        UiStyle::Mac => [0, 122, 255],
+        UiStyle::WinUi => [0, 103, 192],
+        UiStyle::Material => [103, 80, 164],
+    };
+    let glass_ok = settings.backdrop != Backdrop::Off && crate::win::window::has_backdrop() && std::env::var_os("LINCE_SIN_CRISTAL").is_none();
+    ui::Look {
+        style,
+        dark: settings.is_dark(),
+        accent: settings.accent.or_else(crate::win::window::system_accent).unwrap_or(fallback),
+        round: settings.roundness.clamp(0.0, 2.5),
+        glass: glass_ok.then_some(settings.glass),
+        stripes: settings.stripes.unwrap_or(style == UiStyle::Mac),
+    }
+}
+
+/// Pide a Windows el material de detrás (o ninguno) y la cadena de intercambio que toca.
+fn apply_backdrop(hwnd: isize, settings: &Settings, look: ui::Look) {
+    use crate::settings::Backdrop;
+    let kind = match (look.glass.is_some(), settings.backdrop) {
+        (false, _) | (_, Backdrop::Off) => 0,
+        (true, Backdrop::Mica) => 2,
+        (true, Backdrop::Acrylic) => 3,
+    };
+    crate::gfx::TRANSLUCENT.store(kind != 0, std::sync::atomic::Ordering::Relaxed);
+    crate::trace::mark(&format!("material de fondo {kind}"));
+    crate::win::window::set_backdrop(hwnd, kind, look.dark);
+}
+
 impl ExplorerApp {
+    /// Unos fotogramas después de cambiar el tema: el material otra vez, ya con el tema nuevo.
+    pub(super) fn backdrop_tick(&mut self) {
+        if self.backdrop_due == 0 {
+            return;
+        }
+        self.backdrop_due -= 1;
+        if self.backdrop_due == 0 {
+            if let Some(h) = self.hwnd {
+                apply_backdrop(h, &self.settings, look_for(&self.settings));
+            }
+        } else {
+            self.ctx.request_repaint();
+        }
+    }
+
+    /// Vuelve a calcular colores y formas tras cambiar algo de la apariencia.
+    pub(super) fn apply_look(&mut self) {
+        let look = look_for(&self.settings);
+        self.pal = ui::apply_theme(&self.ctx, look);
+        if let Some(h) = self.hwnd {
+            apply_backdrop(h, &self.settings, look);
+        }
+        self.ctx.set_zoom_factor(self.settings.ui_scale.clamp(0.8, 1.5));
+        // Que winit no le vuelva a poner a la ventana el tema de Windows (el material se tiñe así).
+        self.ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(if look.dark { egui::SystemTheme::Dark } else { egui::SystemTheme::Light }));
+        self.backdrop_due = 3;
+        self.ctx.request_repaint();
+    }
+
     pub fn new(cc: &crate::gfx::CreationContext, settings: Settings, start: Option<PathBuf>, query: Option<String>) -> Self {
         spawn("limpiar temporales", crate::archive::clean_temp);
         let ctx = cc.egui_ctx.clone();
         crate::trace::mark("new: empieza");
         ui::setup_fonts(&ctx);
         crate::trace::mark("new: fuentes");
-        let pal = ui::apply_theme(&ctx, settings.is_dark());
+        let look = look_for(&settings);
+        let pal = ui::apply_theme(&ctx, look);
         crate::win::material::configure(settings.material_icons, !settings.is_dark());
         crate::trace::mark("new: tema");
         let hwnd = cc.hwnd;
         if let Some(h) = hwnd {
             crate::win::window::round_corners(h);
+            apply_backdrop(h, &settings, look);
         }
+        ctx.set_zoom_factor(settings.ui_scale.clamp(0.8, 1.5));
+        ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(if look.dark { egui::SystemTheme::Dark } else { egui::SystemTheme::Light }));
 
         let (tx, rx) = unbounded();
         if let Some(h) = hwnd {
@@ -638,6 +707,7 @@ impl ExplorerApp {
             focused_at: Instant::now(),
             was_focused: false,
             demo_drag: None,
+            backdrop_due: 3,
             mini: None,
             settings,
         };
@@ -1784,7 +1854,8 @@ impl ExplorerApp {
             }
             Action::SetTheme(th) => {
                 self.settings.theme = th;
-                self.pal = ui::apply_theme(&self.ctx, self.settings.is_dark());
+                self.apply_look();
+                crate::win::material::configure(self.settings.material_icons, !self.settings.is_dark());
                 self.settings.save();
             }
             Action::ToggleTag(tag) => {

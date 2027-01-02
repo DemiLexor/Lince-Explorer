@@ -1959,7 +1959,7 @@ dependencies = [
 
 [[package]]
 name = "lince-explorer"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "bzip2",
  "chrono",

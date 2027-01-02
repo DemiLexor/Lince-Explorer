@@ -86,6 +86,8 @@ Tabs sit at the very top, the toolbar spans the window and the sidebar holds you
 
 ![Command bar with the Sort menu](docs/capturas/barra-comandos.png)
 
+**Three styles, your way** (Settings › Appearance): **Windows 11** (WinUI 3 with Mica, the default), **Material 3** (tonal colours from your accent, pill-shaped selection) or **macOS** (the Finder look, with **Liquid Glass**). Pick light, dark or like Windows, any accent colour (or the one Windows uses), the transparency (none, Mica or Acrylic/Liquid Glass) and how much shows through, how round the corners are, the size of the whole interface and alternating rows. Every change shows instantly.
+
 **Drag and drop.** Drag files onto any folder (in the list, the sidebar, the path bar, a tab or the other side of the split view) and it lights up: on the same drive they move, to another drive they are copied, like in Windows; hold <kbd>Ctrl</kbd> to copy or <kbd>Shift</kbd> to move. Drop them on *Recycle Bin* to delete, or drag them out of the window into any other app. **Rename** with a click on the name of the selected file, like in the Finder, or with <kbd>F2</kbd>.
 
 ### Four ways to see a folder

@@ -23,6 +23,47 @@ pub fn round_corners(hwnd: isize) {
     }
 }
 
+/// El material de Windows 11 detrás de la ventana: 0 ninguno, 2 Mica, 3 Acrylic, 4 Mica Alt.
+/// Se ve donde la aplicación no pinta (con la cadena de intercambio translúcida). `dark` hace
+/// que Windows lo tiña oscuro. En Windows 10 no hace nada (queda opaca).
+pub fn set_backdrop(hwnd: isize, kind: u32, dark: bool) {
+    use windows::Win32::Graphics::Dwm::{DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE};
+    let hwnd = HWND(hwnd as *mut _);
+    unsafe {
+        let d: i32 = dark.into();
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &d as *const _ as *const _, 4);
+        // Primero ninguno y luego el pedido: así DWM vuelve a teñirlo con el tema de ahora.
+        let none: i32 = 1;
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &none as *const _ as *const _, 4);
+        let k: i32 = if kind == 0 { 1 } else { kind as i32 };
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &k as *const _ as *const _, 4);
+        // Todo el cliente como «marco»: DWM pone el material debajo de lo que no es opaco. Sin la
+        // franja de arriba (con ella, DWM dibujaría sus botones de la ventana sobre los nuestros):
+        // las de los lados y la de abajo, tan anchas, ya lo cubren todo.
+        let m = if kind == 0 {
+            MARGINS { cxLeftWidth: 0, cxRightWidth: 0, cyTopHeight: 1, cyBottomHeight: 0 }
+        } else {
+            MARGINS { cxLeftWidth: 10000, cxRightWidth: 10000, cyTopHeight: 0, cyBottomHeight: 10000 }
+        };
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
+        // Que DWM vuelva a mirar el marco (si no, a veces sigue con el tema de antes).
+        use windows::Win32::UI::WindowsAndMessaging::{SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos};
+        let _ = SetWindowPos(hwnd, None, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+}
+
+/// Windows 11 22H2 o más nuevo (el material de fondo de DWM).
+pub fn has_backdrop() -> bool {
+    crate::win::registry::windows_build().is_some_and(|b| b >= 22621)
+}
+
+/// El color de acento de Windows (Configuración › Personalización › Colores).
+pub fn system_accent() -> Option<[u8; 3]> {
+    let v = crate::win::registry::read_dword(r"Software\Microsoft\Windows\DWM", "AccentColor")?;
+    // ABGR
+    Some([(v & 0xFF) as u8, ((v >> 8) & 0xFF) as u8, ((v >> 16) & 0xFF) as u8])
+}
+
 /// Atajo global Ctrl+Alt+Espacio: trae la ventana al frente desde cualquier aplicación y llama
 /// a `on_press` (que abre la paleta). En su propio hilo, que recibe el WM_HOTKEY.
 /// (Alt+Espacio a secas es el menú de ventana de Windows y suele usarlo PowerToys Run.)

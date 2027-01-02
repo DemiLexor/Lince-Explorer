@@ -17,7 +17,7 @@ use super::tab::{Mode, SortCol};
 use super::{Action, ExplorerApp, icon_lookup};
 use crate::core::format;
 use crate::search::service::State;
-use crate::settings::{Scope, TagDef, Theme, ViewMode};
+use crate::settings::{Scope, TagDef, Theme, UiStyle, ViewMode};
 use crate::win::drives::DriveKind;
 use crate::win::icons::{IconKey, IconSize, has_thumbnail};
 
@@ -41,10 +41,27 @@ fn cell_metrics(s: f32) -> (f32, f32, bool) {
 
 // --- Colores ---
 
-/// Colores de macOS (claro y oscuro), tomados del Finder.
+/// Lo que define el aspecto: estilo, claro u oscuro, acento, esquinas y cristal.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Look {
+    pub style: UiStyle,
+    pub dark: bool,
+    pub accent: [u8; 3],
+    pub round: f32,
+    /// Cuánto se transparenta la ventana (`None` = opaca).
+    pub glass: Option<f32>,
+    pub stripes: bool,
+}
+
+/// Colores y formas de la interfaz para un [`Look`].
 #[derive(Clone)]
 pub struct Palette {
     pub dark: bool,
+    pub style: UiStyle,
+    /// Multiplicador de las esquinas (el del estilo por el que elige el usuario).
+    pub round: f32,
+    /// La ventana deja ver el material de Windows detrás.
+    pub glass: bool,
     pub bg: Color32,
     pub sidebar: Color32,
     pub sidebar_sel: Color32,
@@ -54,7 +71,11 @@ pub struct Palette {
     pub text2: Color32,
     pub text3: Color32,
     pub accent: Color32,
+    /// Texto encima del acento (botón principal).
+    pub on_accent: Color32,
     pub sel: Color32,
+    /// Texto de lo seleccionado (blanco en macOS; en WinUI y Material, el normal o el tonal).
+    pub sel_text: Color32,
     pub sel_inactive: Color32,
     pub stripe: Color32,
     pub sep: Color32,
@@ -64,56 +85,196 @@ pub struct Palette {
     pub red: Color32,
     /// Fondo del panel de vista previa (un poco distinto de la lista, como en Reeder).
     pub preview_bg: Color32,
+    /// Fondo de ventanas y menús (siempre opaco).
+    pub window: Color32,
+}
+
+fn rgb(c: [u8; 3]) -> Color32 {
+    Color32::from_rgb(c[0], c[1], c[2])
+}
+
+/// Mezcla `a` con `b` (`t` = 0 todo `a`, 1 todo `b`).
+pub(super) fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let f = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round().clamp(0.0, 255.0) as u8;
+    Color32::from_rgb(f(a.r(), b.r()), f(a.g(), b.g()), f(a.b(), b.b()))
+}
+
+fn luma(c: Color32) -> f32 {
+    (0.2126 * c.r() as f32 + 0.7152 * c.g() as f32 + 0.0722 * c.b() as f32) / 255.0
+}
+
+/// Un color con algo de transparencia (premultiplicado, como quiere egui).
+fn alpha(c: Color32, a: f32) -> Color32 {
+    let a = a.clamp(0.0, 1.0);
+    Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), (a * 255.0).round() as u8)
 }
 
 impl Palette {
-    fn new(dark: bool) -> Palette {
+    pub fn new(look: Look) -> Palette {
         let c = Color32::from_rgb;
-        if dark {
-            Palette {
-                dark,
-                bg: c(30, 30, 30),
-                sidebar: c(40, 40, 42),
-                sidebar_sel: c(70, 70, 74),
-                toolbar: c(44, 44, 46),
-                tabs_bg: c(32, 32, 34),
-                text: c(229, 229, 231),
-                text2: c(152, 152, 157),
-                text3: c(110, 110, 115),
-                accent: c(10, 132, 255),
-                sel: c(0, 88, 208),
-                sel_inactive: c(70, 70, 74),
-                stripe: c(36, 36, 37),
-                sep: c(58, 58, 60),
-                control: c(58, 58, 60),
-                control_hover: c(72, 72, 75),
-                field: c(54, 54, 57),
-                red: c(255, 69, 58),
-                preview_bg: c(36, 36, 38),
+        let dark = look.dark;
+        let seed = rgb(look.accent);
+        let white = Color32::WHITE;
+        let mut p = match look.style {
+            UiStyle::Mac => {
+                let accent = if dark { mix(seed, white, 0.08) } else { seed };
+                if dark {
+                    Palette {
+                        dark, style: look.style, round: 1.0, glass: false,
+                        bg: c(30, 30, 30), sidebar: c(40, 40, 42), sidebar_sel: c(70, 70, 74), toolbar: c(44, 44, 46), tabs_bg: c(32, 32, 34),
+                        text: c(229, 229, 231), text2: c(152, 152, 157), text3: c(110, 110, 115),
+                        accent, on_accent: white, sel: mix(seed, Color32::BLACK, 0.2), sel_text: white, sel_inactive: c(70, 70, 74),
+                        stripe: c(36, 36, 37), sep: c(58, 58, 60), control: c(58, 58, 60), control_hover: c(72, 72, 75), field: c(54, 54, 57),
+                        red: c(255, 69, 58), preview_bg: c(36, 36, 38), window: c(44, 44, 46),
+                    }
+                } else {
+                    Palette {
+                        dark, style: look.style, round: 1.0, glass: false,
+                        bg: c(255, 255, 255), sidebar: c(239, 239, 242), sidebar_sel: c(218, 218, 223), toolbar: c(255, 255, 255), tabs_bg: c(228, 228, 231),
+                        text: c(29, 29, 31), text2: c(110, 110, 115), text3: c(150, 150, 156),
+                        accent, on_accent: white, sel: mix(seed, Color32::BLACK, 0.12), sel_text: white, sel_inactive: c(220, 220, 224),
+                        stripe: c(245, 245, 247), sep: c(226, 226, 229), control: c(240, 240, 243), control_hover: c(226, 226, 231), field: c(236, 236, 240),
+                        red: c(255, 59, 48), preview_bg: c(249, 249, 250), window: c(246, 246, 248),
+                    }
+                }
             }
-        } else {
-            Palette {
-                dark,
-                bg: c(255, 255, 255),
-                sidebar: c(239, 239, 242),
-                sidebar_sel: c(218, 218, 223),
-                toolbar: c(255, 255, 255),
-                tabs_bg: c(228, 228, 231),
-                text: c(29, 29, 31),
-                text2: c(110, 110, 115),
-                text3: c(150, 150, 156),
-                accent: c(0, 122, 255),
-                sel: c(10, 100, 217),
-                sel_inactive: c(220, 220, 224),
-                stripe: c(245, 245, 247),
-                sep: c(226, 226, 229),
-                control: c(240, 240, 243),
-                control_hover: c(226, 226, 231),
-                field: c(236, 236, 240),
-                red: c(255, 59, 48),
-                preview_bg: c(249, 249, 250),
+            UiStyle::WinUi => {
+                // Los tonos de Fluent 2 (WinUI 3): capas casi blancas o casi negras sobre Mica.
+                if dark {
+                    let accent = mix(seed, white, 0.35);
+                    let bg = c(28, 28, 28);
+                    Palette {
+                        dark, style: look.style, round: 0.67, glass: false,
+                        bg, sidebar: c(32, 32, 32), sidebar_sel: c(45, 45, 45), toolbar: c(43, 43, 43), tabs_bg: c(32, 32, 32),
+                        text: c(255, 255, 255), text2: c(207, 207, 207), text3: c(150, 150, 150),
+                        accent, on_accent: if luma(accent) > 0.55 { Color32::BLACK } else { white }, sel: mix(bg, seed, 0.28), sel_text: white, sel_inactive: c(50, 50, 50),
+                        stripe: c(33, 33, 33), sep: c(56, 56, 56), control: c(45, 45, 45), control_hover: c(55, 55, 55), field: c(45, 45, 45),
+                        red: c(255, 153, 164), preview_bg: c(32, 32, 32), window: c(44, 44, 44),
+                    }
+                } else {
+                    let bg = c(255, 255, 255);
+                    Palette {
+                        dark, style: look.style, round: 0.67, glass: false,
+                        bg, sidebar: c(249, 249, 249), sidebar_sel: c(234, 234, 234), toolbar: c(249, 249, 249), tabs_bg: c(238, 238, 238),
+                        text: c(27, 27, 27), text2: c(96, 96, 96), text3: c(140, 140, 140),
+                        accent: mix(seed, Color32::BLACK, 0.1), on_accent: white, sel: mix(bg, seed, 0.16), sel_text: c(27, 27, 27), sel_inactive: c(236, 236, 236),
+                        stripe: c(250, 250, 250), sep: c(229, 229, 229), control: c(240, 240, 240), control_hover: c(230, 230, 230), field: c(255, 255, 255),
+                        red: c(196, 43, 28), preview_bg: c(249, 249, 249), window: c(249, 249, 249),
+                    }
+                }
+            }
+            UiStyle::Material => {
+                // Material 3: superficies tonales sacadas del acento (la «semilla»).
+                if dark {
+                    let base = c(20, 18, 24);
+                    let t = |k: f32| mix(base, seed, k);
+                    let primary = mix(seed, white, 0.45);
+                    Palette {
+                        dark, style: look.style, round: 1.5, glass: false,
+                        bg: t(0.05), sidebar: t(0.09), sidebar_sel: t(0.38), toolbar: t(0.07), tabs_bg: t(0.04),
+                        text: c(230, 225, 229), text2: c(202, 196, 208), text3: c(147, 143, 153),
+                        accent: primary, on_accent: mix(seed, Color32::BLACK, 0.7), sel: t(0.38), sel_text: mix(white, seed, 0.12), sel_inactive: t(0.18),
+                        stripe: t(0.07), sep: t(0.2), control: t(0.14), control_hover: t(0.22), field: t(0.16),
+                        red: c(242, 184, 181), preview_bg: t(0.07), window: t(0.12),
+                    }
+                } else {
+                    let t = |k: f32| mix(white, seed, k);
+                    let primary = if luma(seed) > 0.6 { mix(seed, Color32::BLACK, 0.45) } else { seed };
+                    Palette {
+                        dark, style: look.style, round: 1.5, glass: false,
+                        bg: t(0.025), sidebar: t(0.07), sidebar_sel: t(0.28), toolbar: t(0.045), tabs_bg: t(0.1),
+                        text: mix(c(28, 27, 31), seed, 0.06), text2: mix(c(73, 69, 79), seed, 0.06), text3: c(121, 116, 126),
+                        accent: primary, on_accent: white, sel: t(0.28), sel_text: mix(seed, Color32::BLACK, 0.65), sel_inactive: t(0.14),
+                        stripe: t(0.05), sep: t(0.16), control: t(0.1), control_hover: t(0.17), field: t(0.12),
+                        red: c(179, 38, 30), preview_bg: t(0.05), window: t(0.06),
+                    }
+                }
+            }
+        };
+        p.round *= look.round;
+        if !look.stripes {
+            p.stripe = p.bg;
+        }
+        if let Some(g) = look.glass {
+            // Lo de fondo se transparenta; lo que flota (menús, ventanas) sigue opaco.
+            p.glass = true;
+            let g = g.clamp(0.0, 1.0);
+            let (tabs, side, tool, body) = match look.style {
+                // Como Windows 11: la franja de pestañas es Mica pura; el resto, capas encima.
+                UiStyle::WinUi => (1.0, 0.85 * g + 0.1, 0.55 * g, 0.5 * g),
+                UiStyle::Material => (0.9 * g + 0.1, 0.8 * g + 0.1, 0.55 * g, 0.45 * g),
+                // Liquid Glass: barra lateral y barras de cristal, la lista algo más sólida.
+                UiStyle::Mac => (0.85 * g + 0.15, 0.9 * g + 0.1, 0.75 * g + 0.1, 0.5 * g),
+            };
+            p.tabs_bg = alpha(p.tabs_bg, 1.0 - tabs);
+            p.sidebar = alpha(p.sidebar, 1.0 - side);
+            p.toolbar = alpha(p.toolbar, 1.0 - tool);
+            p.preview_bg = alpha(p.preview_bg, 1.0 - tool);
+            p.bg = alpha(p.bg, 1.0 - body);
+            p.stripe = alpha(p.stripe, 1.0 - body);
+        }
+        p
+    }
+
+    /// Radio de una esquina: `base` es el de macOS; cada estilo lo escala.
+    pub fn r(&self, base: f32) -> f32 {
+        (base * self.round).max(0.0)
+    }
+
+    pub fn cr(&self, base: f32) -> CornerRadius {
+        CornerRadius::same(self.r(base).round().min(255.0) as u8)
+    }
+
+    /// Radio para algo de alto `h`: en Material, cápsula.
+    pub fn pill(&self, base: f32, h: f32) -> f32 {
+        if self.style == UiStyle::Material { (h / 2.0).min(self.r(base * 2.5)) } else { self.r(base) }
+    }
+
+    /// Fondo de una fila o un elemento seleccionado, según el estilo: macOS relleno de acento;
+    /// WinUI gris suave con la barrita de acento a la izquierda; Material cápsula tonal.
+    pub fn paint_selection(&self, p: &egui::Painter, rect: Rect, focused: bool, cr: Option<CornerRadius>) {
+        match self.style {
+            UiStyle::Mac => {
+                p.rect_filled(rect, cr.unwrap_or(self.cr(5.0)), if focused { self.sel } else { self.sel_inactive });
+            }
+            UiStyle::WinUi => {
+                p.rect_filled(rect, self.cr(6.0), if focused { self.sel } else { self.sel_inactive });
+                let h = (rect.height() - 10.0).clamp(8.0, 16.0);
+                let pill = Rect::from_center_size(pos2(rect.left() + 1.5, rect.center().y), vec2(3.0, h));
+                p.rect_filled(pill, 1.5, if focused { self.accent } else { self.text3 });
+            }
+            UiStyle::Material => {
+                p.rect_filled(rect, self.pill(8.0, rect.height()), if focused { self.sel } else { self.sel_inactive });
             }
         }
+    }
+
+    /// Fondo de algo bajo el ratón (filas, elementos de la barra lateral).
+    pub fn paint_hover(&self, p: &egui::Painter, rect: Rect, color: Color32) {
+        p.rect_filled(rect, if self.style == UiStyle::Material { self.pill(8.0, rect.height()) } else { self.r(6.0) }, color);
+    }
+
+    /// Los colores de lo seleccionado: (fondo, texto).
+    pub fn selection(&self, focused: bool) -> (Color32, Color32) {
+        match self.style {
+            UiStyle::Mac if focused => (self.sel, self.sel_text),
+            UiStyle::Mac => (self.sel_inactive, self.text),
+            _ if focused => (self.sel, self.sel_text),
+            _ => (self.sel_inactive, self.text),
+        }
+    }
+
+    /// Relleno de cristal para lo que flota sobre las barras (Liquid Glass): blanco translúcido
+    /// con un filo claro arriba.
+    pub fn paint_glass(&self, p: &egui::Painter, rect: Rect, radius: f32) -> bool {
+        if !(self.glass && self.style == UiStyle::Mac) {
+            return false;
+        }
+        let (fill, edge) = if self.dark { (alpha(Color32::WHITE, 0.08), alpha(Color32::WHITE, 0.16)) } else { (alpha(Color32::WHITE, 0.5), alpha(Color32::WHITE, 0.9)) };
+        p.rect_filled(rect.translate(vec2(0.0, 1.0)), radius, Color32::from_black_alpha(if self.dark { 40 } else { 14 }));
+        p.rect_filled(rect, radius, fill);
+        p.rect_stroke(rect, radius, Stroke::new(1.0, edge), StrokeKind::Inside);
+        true
     }
 }
 
@@ -200,14 +361,15 @@ pub fn setup_fonts(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
 }
 
-pub fn apply_theme(ctx: &egui::Context, dark: bool) -> Palette {
-    let p = Palette::new(dark);
+pub fn apply_theme(ctx: &egui::Context, look: Look) -> Palette {
+    let p = Palette::new(look);
+    let dark = look.dark;
     let mut v = if dark { egui::Visuals::dark() } else { egui::Visuals::light() };
     v.panel_fill = p.bg;
-    v.window_fill = if dark { Color32::from_rgb(44, 44, 46) } else { Color32::from_rgb(246, 246, 248) };
+    v.window_fill = p.window;
     v.window_stroke = Stroke::new(1.0, p.sep);
-    v.window_corner_radius = CornerRadius::same(12);
-    v.menu_corner_radius = CornerRadius::same(8);
+    v.window_corner_radius = p.cr(12.0);
+    v.menu_corner_radius = p.cr(8.0);
     v.window_shadow = Shadow { offset: [0, 10], blur: 34, spread: 0, color: Color32::from_black_alpha(if dark { 120 } else { 60 }) };
     v.popup_shadow = Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(if dark { 100 } else { 40 }) };
     v.extreme_bg_color = p.field;
@@ -220,17 +382,23 @@ pub fn apply_theme(ctx: &egui::Context, dark: bool) -> Palette {
     v.override_text_color = None;
     v.weak_text_color = Some(p.text2);
     let w = &mut v.widgets;
+    let wr = if p.style == UiStyle::Material { CornerRadius::same(((p.r(6.0)) * 2.0).min(14.0) as u8) } else { p.cr(6.0) };
     for (wv, fill) in [(&mut w.inactive, p.control), (&mut w.hovered, p.control_hover), (&mut w.active, p.control_hover), (&mut w.open, p.control_hover)] {
         wv.bg_fill = fill;
         wv.weak_bg_fill = fill;
         wv.bg_stroke = Stroke::NONE;
-        wv.corner_radius = CornerRadius::same(6);
+        wv.corner_radius = wr;
         wv.fg_stroke = Stroke::new(1.0, p.text);
         wv.expansion = 0.0;
     }
+    if p.style == UiStyle::WinUi {
+        // Los controles de WinUI llevan un filo fino.
+        w.inactive.bg_stroke = Stroke::new(1.0, p.sep);
+        w.hovered.bg_stroke = Stroke::new(1.0, p.sep);
+    }
     w.noninteractive.bg_stroke = Stroke::new(1.0, p.sep);
     w.noninteractive.fg_stroke = Stroke::new(1.0, p.text);
-    w.noninteractive.corner_radius = CornerRadius::same(6);
+    w.noninteractive.corner_radius = p.cr(6.0);
     w.inactive.weak_bg_fill = Color32::TRANSPARENT; // botones sin fondo hasta pasar por encima
     ctx.set_visuals(v);
     ctx.global_style_mut(|s| {
@@ -341,10 +509,15 @@ pub(super) fn draw_ico(p: &egui::Painter, c: Pos2, ico: Ico, color: Color32) {
 /// Botón de icono de la barra: sin fondo hasta pasar por encima, como en macOS.
 pub(super) fn tool_button(ui: &mut Ui, pal: &Palette, ico: Ico, enabled: bool, selected: bool, w: f32) -> egui::Response {
     let (rect, r) = ui.allocate_exact_size(vec2(w, 30.0), if enabled { Sense::click() } else { Sense::hover() });
+    let rad = pal.pill(7.0, 28.0);
     if selected {
-        ui.painter().rect_filled(rect.shrink(1.0), 7.0, pal.control_hover);
+        if pal.style == UiStyle::Material {
+            ui.painter().rect_filled(rect.shrink(1.0), rad, pal.sel);
+        } else {
+            ui.painter().rect_filled(rect.shrink(1.0), rad, pal.control_hover);
+        }
     } else if enabled && r.hovered() {
-        ui.painter().rect_filled(rect.shrink(1.0), 7.0, pal.control);
+        ui.painter().rect_filled(rect.shrink(1.0), rad, pal.control);
     }
     let color = if !enabled { pal.text3 } else if selected { pal.text } else { pal.text2 };
     draw_ico(ui.painter(), rect.center(), ico, color);
@@ -355,7 +528,7 @@ pub(super) fn tool_button(ui: &mut Ui, pal: &Palette, ico: Ico, enabled: bool, s
 pub(super) fn glyph_button(ui: &mut Ui, pal: &Palette, glyph: char, enabled: bool, w: f32) -> egui::Response {
     let (rect, r) = ui.allocate_exact_size(vec2(w, 30.0), if enabled { Sense::click() } else { Sense::hover() });
     if enabled && r.hovered() {
-        ui.painter().rect_filled(rect.shrink(1.0), 7.0, if r.is_pointer_button_down_on() { pal.control_hover } else { pal.control });
+        ui.painter().rect_filled(rect.shrink(1.0), pal.pill(7.0, 28.0), if r.is_pointer_button_down_on() { pal.control_hover } else { pal.control });
     }
     let color = if enabled { pal.text2 } else { pal.text3 };
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, glyph, glyph_font(15.0), color);
@@ -397,7 +570,7 @@ fn slow_click_on(resp: &egui::Response, name: Rect, selected: bool, n_selected: 
 }
 
 pub(super) fn ctx_dark_selection(focused: bool, pal: &Palette) -> (Color32, Color32) {
-    if focused { (pal.sel, Color32::WHITE) } else { (pal.sel_inactive, pal.text) }
+    pal.selection(focused)
 }
 
 impl ExplorerApp {
@@ -416,6 +589,7 @@ impl ExplorerApp {
         // Las zonas donde soltar se vuelven a apuntar al dibujar (lo de arriba usó las anteriores).
         super::dnd::begin_frame();
         self.slow_click_tick(&ctx);
+        self.backdrop_tick();
         self.keyboard(&ctx, &mut actions);
         self.window_edges(&ctx);
 
@@ -1012,7 +1186,10 @@ impl ExplorerApp {
                     let can_fwd = !t.fwd.is_empty();
                     // Atrás y adelante juntos en una cápsula.
                     let cap = Rect::from_min_size(ui.cursor().min + vec2(0.0, (ui.available_height() - 30.0) / 2.0), vec2(64.0, 30.0));
-                    ui.painter().rect_filled(cap, 15.0, pal.control);
+                    // Atrás y adelante: cápsula (de cristal con Liquid Glass; sin fondo en WinUI).
+                    if !pal.paint_glass(ui.painter(), cap, 15.0) && pal.style != UiStyle::WinUi {
+                        ui.painter().rect_filled(cap, 15.0, pal.control);
+                    }
                     if tool_button(ui, &pal, Ico::Back, can_back, false, 32.0).on_hover_text("Atrás (Alt+←)").clicked() {
                         actions.push(Action::Back);
                     }
@@ -1374,9 +1551,23 @@ impl ExplorerApp {
         let focused = ui.ctx().memory(|m| m.has_focus(id));
         let w = if focused || !self.tabs[self.active].filter.is_empty() { 260.0 } else if self.compact_bar { 150.0 } else { 200.0 };
         let (rect, _) = ui.allocate_exact_size(vec2(w, 30.0), Sense::hover());
-        ui.painter().rect_filled(rect, 8.0, pal.field);
-        if focused {
-            ui.painter().rect_stroke(rect.expand(1.5), 9.5, Stroke::new(2.5, pal.accent.gamma_multiply(0.5)), StrokeKind::Outside);
+        let rad = pal.pill(8.0, rect.height());
+        match pal.style {
+            UiStyle::WinUi => {
+                // Cuadro de texto de WinUI: filo fino y, con el foco, la raya de acento abajo.
+                ui.painter().rect_filled(rect, rad, if focused { pal.bg } else { pal.field });
+                ui.painter().rect_stroke(rect, rad, Stroke::new(1.0, pal.sep), StrokeKind::Inside);
+                let line = Rect::from_min_max(pos2(rect.left() + rad, rect.bottom() - if focused { 2.0 } else { 1.0 }), pos2(rect.right() - rad, rect.bottom()));
+                ui.painter().rect_filled(line, 0.0, if focused { pal.accent } else { pal.text3.gamma_multiply(0.6) });
+            }
+            _ => {
+                if !pal.paint_glass(ui.painter(), rect, rad) {
+                    ui.painter().rect_filled(rect, rad, pal.field);
+                }
+                if focused {
+                    ui.painter().rect_stroke(rect.expand(1.5), rad + 1.5, Stroke::new(2.5, pal.accent.gamma_multiply(0.5)), StrokeKind::Outside);
+                }
+            }
         }
         draw_ico(ui.painter(), pos2(rect.left() + 16.0, rect.center().y), Ico::Search, pal.text2);
         let has_text = !self.tabs[self.active].filter.is_empty();
@@ -1616,7 +1807,8 @@ impl ExplorerApp {
                 x += tw;
             }
             let mut dragging: Option<(usize, f32)> = None;
-            let round = CornerRadius { nw: 8, ne: 8, sw: 0, se: 0 };
+            let k = pal.r(8.0).round().min(14.0) as u8;
+            let round = CornerRadius { nw: k, ne: k, sw: 0, se: 0 };
             for i in 0..n {
                 let rect = rects[i];
                 let id = self.tabs[i].id;
@@ -2376,16 +2568,21 @@ impl ExplorerApp {
                     ui.painter().rect_filled(rect, 0.0, pal.stripe);
                 }
                 let (sel_bg, sel_fg) = ctx_dark_selection(focused, &pal);
-                if selected {
+                if selected && pal.style == UiStyle::Mac {
                     let mut sr = rect.shrink2(vec2(6.0, 0.0));
                     // Selecciones seguidas se juntan en un solo bloque, como en el Finder.
                     let prev = r > 0 && t.selected.contains(&t.view[r - 1]);
                     let next = r + 1 < total && t.selected.contains(&t.view[r + 1]);
-                    let cr = CornerRadius { nw: if prev { 0 } else { 5 }, ne: if prev { 0 } else { 5 }, sw: if next { 0 } else { 5 }, se: if next { 0 } else { 5 } };
+                    let k = pal.r(5.0).round() as u8;
+                    let cr = CornerRadius { nw: if prev { 0 } else { k }, ne: if prev { 0 } else { k }, sw: if next { 0 } else { k }, se: if next { 0 } else { k } };
                     if !prev {
                         sr.min.y += 0.5;
                     }
-                    ui.painter().rect_filled(sr, cr, sel_bg);
+                    pal.paint_selection(ui.painter(), sr, focused, Some(cr));
+                } else if selected {
+                    pal.paint_selection(ui.painter(), rect.shrink2(vec2(6.0, 1.0)), focused, None);
+                } else if resp.hovered() && pal.style != UiStyle::Mac {
+                    pal.paint_hover(ui.painter(), rect.shrink2(vec2(6.0, 1.0)), pal.control);
                 }
                 let fg = if selected { sel_fg } else if dim { pal.text3 } else { pal.text };
                 let fg2 = if selected { sel_fg } else { pal.text2 };
@@ -2725,11 +2922,21 @@ impl ExplorerApp {
                     }
                     let mut name_r = Rect::NOTHING;
 
-                    if selected && !inline {
-                        ui.painter().rect_filled(icon_rect.expand(6.0), 8.0, pal.sel_inactive.gamma_multiply(if pal.dark { 1.0 } else { 0.9 }));
-                    } else if inline && (selected || resp.hovered()) {
+                    if selected && !inline && pal.style == UiStyle::Mac {
+                        ui.painter().rect_filled(icon_rect.expand(6.0), pal.r(8.0), pal.sel_inactive.gamma_multiply(if pal.dark { 1.0 } else { 0.9 }));
+                    } else if selected && !inline {
+                        // WinUI y Material: todo el elemento, icono y nombre, en un bloque.
                         let (sel_bg, _) = ctx_dark_selection(focused, &pal);
-                        ui.painter().rect_filled(hit, 4.0, if selected { sel_bg } else { pal.control });
+                        ui.painter().rect_filled(hit, pal.r(if pal.style == UiStyle::Material { 12.0 } else { 6.0 }), sel_bg);
+                        if pal.style == UiStyle::WinUi {
+                            ui.painter().rect_stroke(hit, pal.r(6.0), Stroke::new(1.0, pal.accent.gamma_multiply(if focused { 0.55 } else { 0.0 })), StrokeKind::Inside);
+                        }
+                    } else if !inline && resp.hovered() && pal.style != UiStyle::Mac {
+                        ui.painter().rect_filled(hit, pal.r(if pal.style == UiStyle::Material { 12.0 } else { 6.0 }), pal.control);
+                    } else if inline && selected {
+                        pal.paint_selection(ui.painter(), hit, focused, None);
+                    } else if inline && resp.hovered() {
+                        pal.paint_hover(ui.painter(), hit, pal.control);
                     }
                     // Texturas: la pequeña (16 px) para los iconos pequeños; si no, la grande (128 px).
                     let tex_size = if big <= 20.0 { IconSize::Small } else { IconSize::Large };
@@ -2816,7 +3023,7 @@ impl ExplorerApp {
                         job.halign = if inline { Align::LEFT } else { Align::Center };
                         let g = ui.painter().layout_job(job);
                         let pos = if inline { pos2(icon_rect.right() + 6.0, cell.center().y - g.size().y / 2.0) } else { pos2(cell.center().x, name_top) };
-                        if selected && !inline {
+                        if selected && !inline && pal.style == UiStyle::Mac {
                             for row in &g.rows {
                                 let rr = row.rect().translate(pos.to_vec2()).expand2(vec2(5.0, 1.0));
                                 ui.painter().rect_filled(rr, 4.0, sel_bg);
@@ -3345,12 +3552,8 @@ enum SideIcon {
 
 /// Fila de la barra lateral: icono azul (o punto de color) y nombre; la elegida, en gris.
 fn side_item(ui: &mut Ui, pal: &Palette, icon: SideIcon, label: &str, selected: bool) -> egui::Response {
-    let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
-    if selected {
-        ui.painter().rect_filled(rect, 6.0, pal.sidebar_sel);
-    } else if r.hovered() {
-        ui.painter().rect_filled(rect, 6.0, pal.sidebar_sel.gamma_multiply(0.45));
-    }
+    let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), side_h(pal)), Sense::click());
+    paint_side_bg(ui.painter(), pal, rect, selected, r.hovered());
     let ic = pos2(rect.left() + 16.0, rect.center().y);
     match icon {
         SideIcon::Glyph(g) => {
@@ -3360,22 +3563,58 @@ fn side_item(ui: &mut Ui, pal: &Palette, icon: SideIcon, label: &str, selected: 
             ui.painter().circle_filled(ic, 5.5, c);
         }
     }
-    let g = galley_trunc(ui.painter(), label, body(13.0), pal.text, rect.width() - 56.0);
-    ui.painter().galley(pos2(rect.left() + 32.0, rect.center().y - g.size().y / 2.0), g, pal.text);
+    let fg = side_fg(pal, selected);
+    let g = galley_trunc(ui.painter(), label, body(13.0), fg, rect.width() - 56.0);
+    ui.painter().galley(pos2(rect.left() + 32.0, rect.center().y - g.size().y / 2.0), g, fg);
     r
+}
+
+/// Alto de una fila de la barra lateral: Material es más holgado.
+fn side_h(pal: &Palette) -> f32 {
+    if pal.style == UiStyle::Material { 34.0 } else { 28.0 }
+}
+
+pub(super) fn side_fg(pal: &Palette, selected: bool) -> Color32 {
+    if selected && pal.style == UiStyle::Material { pal.sel_text } else { pal.text }
+}
+
+/// Fondo de una fila de la barra lateral: macOS gris; WinUI gris con la barrita de acento;
+/// Material cápsula tonal.
+pub(super) fn paint_side_bg(p: &egui::Painter, pal: &Palette, rect: Rect, selected: bool, hovered: bool) {
+    match pal.style {
+        UiStyle::Mac => {
+            if selected {
+                p.rect_filled(rect, pal.r(6.0), pal.sidebar_sel);
+            } else if hovered {
+                p.rect_filled(rect, pal.r(6.0), pal.sidebar_sel.gamma_multiply(0.45));
+            }
+        }
+        UiStyle::WinUi => {
+            if selected || hovered {
+                p.rect_filled(rect, pal.r(6.0), if selected { pal.sidebar_sel } else { pal.sidebar_sel.gamma_multiply(0.6) });
+            }
+            if selected {
+                let pill = Rect::from_center_size(pos2(rect.left() + 1.5, rect.center().y), vec2(3.0, 16.0));
+                p.rect_filled(pill, 1.5, pal.accent);
+            }
+        }
+        UiStyle::Material => {
+            if selected {
+                p.rect_filled(rect, pal.pill(8.0, rect.height()), pal.sidebar_sel);
+            } else if hovered {
+                p.rect_filled(rect, pal.pill(8.0, rect.height()), pal.control);
+            }
+        }
+    }
 }
 
 /// Un disco en la barra lateral, como en el Finder: su icono gris dibujado (disco duro,
 /// disco óptico, memoria USB o red), el nombre y debajo una barra fina con lo ocupado (roja si
 /// queda menos del 10 %).
 fn drive_item(ui: &mut Ui, pal: &Palette, kind: DriveKind, label: &str, used: Option<f32>, selected: bool) -> egui::Response {
-    let h = if used.is_some() { 34.0 } else { 28.0 };
+    let h = if used.is_some() { side_h(pal) + 6.0 } else { side_h(pal) };
     let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
-    if selected {
-        ui.painter().rect_filled(rect, 6.0, pal.sidebar_sel);
-    } else if r.hovered() {
-        ui.painter().rect_filled(rect, 6.0, pal.sidebar_sel.gamma_multiply(0.45));
-    }
+    paint_side_bg(ui.painter(), pal, rect, selected, r.hovered());
     let p = ui.painter();
     let ic = pos2(rect.left() + 16.0, rect.center().y);
     let ink = pal.text2;
@@ -3407,18 +3646,19 @@ fn drive_item(ui: &mut Ui, pal: &Palette, kind: DriveKind, label: &str, used: Op
     }
     let text_left = rect.left() + 32.0;
     let right = rect.right() - 10.0;
-    let g = galley_trunc(p, label, body(13.0), pal.text, right - text_left);
+    let fg = side_fg(pal, selected);
+    let g = galley_trunc(p, label, body(13.0), fg, right - text_left);
     match used {
         Some(frac) => {
             let gy = rect.center().y - 3.0 - g.size().y / 2.0;
-            p.galley(pos2(text_left, gy), g, pal.text);
+            p.galley(pos2(text_left, gy), g, fg);
             let bar = Rect::from_min_max(pos2(text_left, rect.bottom() - 9.0), pos2(right, rect.bottom() - 6.0));
             p.rect_filled(bar, 1.5, pal.sep);
             let color = if frac > 0.9 { pal.red } else { pal.accent };
             let fill = Rect::from_min_max(bar.min, pos2(bar.left() + bar.width() * frac.clamp(0.02, 1.0), bar.bottom()));
             p.rect_filled(fill, 1.5, color);
         }
-        None => p.galley(pos2(text_left, rect.center().y - g.size().y / 2.0), g, pal.text),
+        None => p.galley(pos2(text_left, rect.center().y - g.size().y / 2.0), g, fg),
     }
     r
 }
@@ -3509,7 +3749,7 @@ fn cmd_button(ui: &mut Ui, pal: &Palette, glyph: char, label: Option<&str>, drop
     let w = cmd_width(ui, label, dropdown) - 2.0;
     let (rect, r) = ui.allocate_exact_size(vec2(w, 32.0), if enabled { Sense::click() } else { Sense::hover() });
     if enabled && r.hovered() {
-        ui.painter().rect_filled(rect, 6.0, if r.is_pointer_button_down_on() { pal.control_hover } else { pal.control });
+        ui.painter().rect_filled(rect, pal.pill(6.0, rect.height()), if r.is_pointer_button_down_on() { pal.control_hover } else { pal.control });
     }
     let (fg, ico) = if enabled { (pal.text, pal.text2) } else { (pal.text3, pal.text3) };
     let gx = if g.is_some() { rect.left() + 12.0 + 9.0 } else { rect.center().x };
@@ -3784,14 +4024,14 @@ pub(super) fn alert_icon(ui: &mut Ui, pal: &Palette) {
 /// Botón de macOS: el principal, azul y con texto blanco.
 pub(super) fn mac_button(ui: &mut Ui, pal: &Palette, text: &str, primary: bool) -> egui::Response {
     let fill = if primary { pal.accent } else { pal.control_hover };
-    let color = if primary { Color32::WHITE } else { pal.text };
-    ui.add(egui::Button::new(RichText::new(text).color(color)).fill(fill).corner_radius(6).min_size(vec2(76.0, 26.0)))
+    let color = if primary { pal.on_accent } else { pal.text };
+    ui.add(egui::Button::new(RichText::new(text).color(color)).fill(fill).corner_radius(pal.pill(6.0, 26.0)).min_size(vec2(76.0, 26.0)))
 }
 
 pub(super) fn wide_button(ui: &mut Ui, pal: &Palette, text: &str, primary: bool) -> egui::Response {
     let fill = if primary { pal.accent } else { pal.control_hover };
-    let color = if primary { Color32::WHITE } else { pal.text };
-    ui.add_sized([ui.available_width(), 28.0], egui::Button::new(RichText::new(text).color(color)).fill(fill).corner_radius(7))
+    let color = if primary { pal.on_accent } else { pal.text };
+    ui.add_sized([ui.available_width(), 28.0], egui::Button::new(RichText::new(text).color(color)).fill(fill).corner_radius(pal.pill(7.0, 28.0)))
 }
 
 /// Carpetas de una ruta para la barra de ruta: ("C:", "C:\"), ("Users", "C:\Users")…

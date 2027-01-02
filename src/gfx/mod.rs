@@ -5,6 +5,7 @@
 //! Solo lo que usa el explorador: una ventana, sin ventanas hijas de egui.
 
 mod d3d;
+pub use d3d::TRANSLUCENT;
 
 use std::time::{Duration, Instant};
 
@@ -225,7 +226,14 @@ fn hwnd_of(w: &Window) -> Option<isize> {
 
 impl Runner {
     fn start(&mut self, el: &ActiveEventLoop) -> Result<(), String> {
-        let window = egui_winit::create_window(&self.ctx, el, &self.builder).map_err(|e| e.to_string())?;
+        // Sin el mapa de bits de redirección de GDI: lo pinta todo Direct3D y, con la cadena
+        // translúcida, debajo se ve el material de Windows 11 (y no un fondo blanco).
+        let attrs = {
+            use winit::platform::windows::WindowAttributesExtWindows;
+            egui_winit::apply_monitor_to_window_attributes(egui_winit::create_winit_window_attributes(&self.ctx, self.builder.clone()), &self.builder, el).with_no_redirection_bitmap(true)
+        };
+        let window = el.create_window(attrs).map_err(|e| e.to_string())?;
+        egui_winit::apply_viewport_builder_to_window(&self.ctx, &window, &self.builder);
         // El lince en la barra de tareas y Alt+Tab (64×64 RGBA ya decodificado: sin coste al abrir).
         if let Ok(icon) = winit::window::Icon::from_rgba(include_bytes!("../../assets/icono-64.rgba").to_vec(), 64, 64) {
             use winit::platform::windows::WindowExtWindows;
@@ -413,8 +421,9 @@ impl Running {
         let Some(p) = &mut self.painter else { return };
         let Some((prims, ppp)) = self.held.take() else { return };
         let deltas = std::mem::take(&mut self.held_textures);
+        p.set_translucent(d3d::TRANSLUCENT.load(std::sync::atomic::Ordering::Relaxed));
         p.resize(self.window.inner_size().into());
-        let clear = ctx.global_style().visuals.panel_fill.to_normalized_gamma_f32();
+        let clear = if p.translucent { [0.0; 4] } else { ctx.global_style().visuals.panel_fill.to_normalized_gamma_f32() };
         p.paint(clear, ppp, &prims, &deltas);
         self.painted = true;
     }

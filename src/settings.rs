@@ -32,6 +32,27 @@ pub enum Theme {
     System,
 }
 
+/// El aspecto de la interfaz.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum UiStyle {
+    /// Windows 11 (WinUI 3 / Fluent): Mica, selección con barrita de acento, esquinas pequeñas.
+    WinUi,
+    /// Material 3 (Android): colores tonales sacados del acento, cápsulas, esquinas grandes.
+    Material,
+    /// macOS (el Finder), con Liquid Glass si hay transparencia.
+    Mac,
+}
+
+/// El material de Windows 11 que se ve detrás de la ventana.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Backdrop {
+    Off,
+    /// Mica: el color del fondo de escritorio, muy suave.
+    Mica,
+    /// Acrylic: lo que hay detrás, desenfocado (el «cristal» de Liquid Glass).
+    Acrylic,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ViewMode {
     Icons,
@@ -68,6 +89,20 @@ pub struct TagDef {
 #[serde(default)]
 pub struct Settings {
     pub theme: Theme,
+    /// Estilo de la interfaz: Windows 11, Material 3 o macOS.
+    pub ui_style: UiStyle,
+    /// Color de acento propio (`None` = el de Windows).
+    pub accent: Option<[u8; 3]>,
+    /// Material translúcido de Windows 11 detrás de la ventana.
+    pub backdrop: Backdrop,
+    /// Cuánto se transparenta (0 casi opaco … 1 casi todo cristal).
+    pub glass: f32,
+    /// Redondez de las esquinas (0 cuadradas, 1 la del estilo, 2 el doble).
+    pub roundness: f32,
+    /// Tamaño de toda la interfaz (1 = 100 %).
+    pub ui_scale: f32,
+    /// Filas alternas en la lista (`None` = lo del estilo: solo en macOS).
+    pub stripes: Option<bool>,
     pub show_hidden: bool,
     /// Botones de la ventana a la derecha, como en Windows (si no, a la izquierda, como en macOS).
     pub controls_right: bool,
@@ -119,6 +154,13 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             theme: Theme::Light,
+            ui_style: UiStyle::WinUi,
+            accent: None,
+            backdrop: Backdrop::Mica,
+            glass: 0.5,
+            roundness: 1.0,
+            ui_scale: 1.0,
+            stripes: None,
             show_hidden: false,
             index_drives: true,
             scope: Scope::Subfolders,
